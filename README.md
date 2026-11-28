@@ -21,11 +21,24 @@ conda activate fair-calibrate
 
 As of around June 2024, the `R` environments no longer install properly from `conda`, so we'll need to do this manually.
 
-First, you'll require a version of `R` at least as new as 4.1.1 and `cmake` at least as new as 3.2. Depending on your Linux distribution this might do the trick
+First, you'll require a version of `R` at least as new as 4.1.1 and `cmake` at least as new as 3.2. 
+
+#### Linux
+
+Depending on your Linux distribution this might do the trick
 
 ```
 sudo apt install r-base-core
 sudo apt install cmake
+```
+
+#### Mac
+
+This seems the easiest way to get going
+
+```
+brew install r
+brew install cmake
 ```
 
 If not, grab `R` from https://www.r-project.org/. `cmake` is probably also freely distributed somewhere.
