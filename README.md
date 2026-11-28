@@ -15,7 +15,7 @@ First, create the `conda` environment for `python`. You will require an installa
 
  
 ```
-conda env create -f non-co2-forcing
+conda env create -f environment.yml
 conda activate fair-calibrate
 ```
 
