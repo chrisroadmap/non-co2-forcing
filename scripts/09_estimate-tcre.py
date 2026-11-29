@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -22,7 +22,7 @@ import pandas as pd
 import matplotlib.pyplot as pl
 
 # %%
-with open('../output/results.pickle', 'rb') as handle:
+with open('../output/results_historical.pickle', 'rb') as handle:
     data = pickle.load(handle)
 
 # %%
