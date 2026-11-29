@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -164,7 +164,7 @@ pl.rcParams['xtick.major.size'] = 0
 fig, ax = pl.subplots(figsize=(18/2.54, 10/2.54))
 imodel = 0
 for fillbounds in np.arange(-0.5, len(data.keys()), 2):
-    ax.fill_between([fillbounds, fillbounds+1], -0.75, 0.45, color='0.95')
+    ax.fill_between([fillbounds, fillbounds+1], -1, 0.45, color='0.95')
 for model, row in non_co2_fraction_mean_df.sort_values('historical').iterrows():
     # print(row.model, non_co2_fraction[row.model]['mean'])     
     for iscen, scenario in enumerate(scenarios):
@@ -185,7 +185,7 @@ ax.axhline(0, ls=':', color='k')
 ax.set_xticks(np.arange(len(non_co2_fraction_mean_df)));
 ax.set_xticklabels(non_co2_fraction_mean_df.sort_values('historical').index, rotation=90);
 ax.set_xlim(-0.8, len(non_co2_fraction_mean_df)-0.2)
-ax.set_ylim(-0.75, 0.45)
+ax.set_ylim(-1, 0.45)
 ax.set_title('non-CO$_2$ radiative forcing fraction in CMIP6 historical (2005-14) and future (2090-99) simulations')
 ax.legend(loc='lower right')
 fig.tight_layout()
@@ -198,7 +198,7 @@ pl.rcParams['xtick.top'] = True
 pl.rcParams['xtick.major.size'] = 3.5
 
 fig, ax = pl.subplots(figsize=(9/2.54, 9/2.54))
-for scenario in ['ssp370']:
+for scenario in scenarios_future:
     ax.scatter(non_co2_fraction_mean_df['historical'], non_co2_fraction_mean_df[scenario], facecolor='None', edgecolors=colors[scenario]) 
     mask = ~np.isnan(non_co2_fraction_mean_df['historical']) & ~np.isnan(non_co2_fraction_mean_df[scenario])
     lr = linregress(non_co2_fraction_mean_df['historical'][mask], non_co2_fraction_mean_df[scenario][mask])

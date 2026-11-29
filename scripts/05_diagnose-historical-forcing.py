@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -27,7 +27,7 @@ pl.rcParams['xtick.major.size'] = 0
 #pl.rcParams['xtick.bottom'] = False
 
 # %%
-with open('../output/results.pickle', 'rb') as handle:
+with open('../output/results_historical.pickle', 'rb') as handle:
     data = pickle.load(handle)
 
 # %%
@@ -106,7 +106,7 @@ pl.savefig('../plots/non-co2-fraction-historical.png')
 fig, ax = pl.subplots(figsize=(18/2.54, 10/2.54))
 imodel = 0
 for fillbounds in np.arange(-0.5, len(data.keys()), 2):
-    ax.fill_between([fillbounds, fillbounds+1], -0.8, 1, color='0.95')
+    ax.fill_between([fillbounds, fillbounds+1], -0.8, 1.2, color='0.95')
 for model, row in non_co2_absolute_mean_df.sort_values('mean').iterrows():
     # print(row.model, non_co2_fraction[row.model]['mean'])
     for run in data[model]['historical']:
@@ -115,12 +115,14 @@ for model, row in non_co2_absolute_mean_df.sort_values('mean').iterrows():
     imodel=imodel+1
 ax.axhline(0, ls=':', color='k')
 ax.set_xticks(np.arange(len(non_co2_absolute_mean_df)));
+ax.set_yticks(np.arange(-0.8, 1.4, 0.2));
 ax.set_xticklabels(non_co2_absolute_mean_df.sort_values('mean').index, rotation=90);
 ax.set_xlim(-0.8, len(data.keys())-0.2)
-ax.set_ylim(-0.8, 1.0)
+ax.set_ylim(-0.8, 1.2)
 ax.set_title('non-CO$_2$ forcing in CMIP6 historical simulations, 2005-14 relative to 1850')
 ax.set_ylabel('W m$^{-2}$')
 fig.tight_layout()
 pl.savefig('../plots/non-co2-absolute-historical.png')
 
 # %%
+non_co2_absolute['CMCC-CM2-SR5']
