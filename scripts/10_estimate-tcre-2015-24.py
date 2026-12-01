@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -200,6 +200,7 @@ for scenario in scenarios:
 ax.set_xlabel('TCRE, K (1000 GtC)$^{-1}$')
 ax.set_title(f'TCRE from {REF_START}-{REF_END} warming and non-CO$_2$ fraction')
 ax.legend()
+ax.set_xlim(0.7, 3.5)
 fig.tight_layout()
 
 # %%

@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -156,6 +156,12 @@ delta_T = df_hadcrut_rebased.loc[2005:2014].mean().mean()
 delta_T
 
 # %%
+df_hadcrut_rebased.loc[2005:2014].mean().median()
+
+# %%
+df_hadcrut_rebased.loc[2005:2014].mean().quantile((0.05, 0.95))
+
+# %%
 cumul_E = (df_gcb.cumsum().loc[2009] - df_gcb.cumsum().loc[1874]).sum()
 
 # %%
@@ -262,6 +268,12 @@ non_co2_absolute_mean_20052014_df = pd.DataFrame(non_co2_absolute_mean_20052014,
 pl.hist(non_co2_fraction_mean_20052014_df)
 
 # %%
+non_co2_fraction_mean_20052014_df.median()
+
+# %%
+non_co2_fraction_mean_20052014_df.quantile((0.05, 0.95))
+
+# %%
 non_co2_fraction_mean_20052014_df.mean()
 
 # %%
@@ -289,3 +301,5 @@ print(f'TCRE (K per 1000 GtC): mean {tcre_mc.mean():.3f}, 5-95% '
 # %%
 pl.hist(tcre_mc, bins=100)
 pl.xlabel('TCRE, K (1000 GtC)-1');
+
+# %%
