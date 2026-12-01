@@ -206,3 +206,66 @@ for scenario in scenarios_future:
     xmax = non_co2_fraction_mean_df['historical'].max()
     pl.plot(np.linspace(xmin, xmax), np.linspace(xmin, xmax) * lr.slope + lr.intercept, color=colors[scenario]) 
     print(scenario, lr)
+
+# %%
+# Emulator fit residuals: CMIP6 model minus two-layer EBM (ESM-calibrated) fit
+# left: TOA imbalance N; right: surface temperature T
+# thin lines: one per model (mean over its runs); white with black outline: multi-model mean
+# black: historical simulations, 1850-2014; coloured: SSP simulations, 2015-2100
+years_hist = np.arange(1850, 2015)
+years_fut = np.arange(2015, 2101)
+n_hist = len(years_hist)
+variables = (('toa', 0), ('temperature', 1))
+
+
+def model_residuals(scenario, length, sl):
+    """Per-model residual (truth - fitted), averaged over runs, for each variable."""
+    resid = {var: {} for var, _ in variables}
+    for model in data:
+        if scenario not in data[model]:
+            continue
+        if scenario != 'historical' and model in ['MPI-ESM-1-2-HAM', 'BCC-ESM1']:
+            continue
+        for var, _ in variables:
+            diffs = [
+                (run[f'{var}_truth'] - run[f'{var}_fitted'])[sl]
+                for run in data[model][scenario].values()
+                if len(run[f'{var}_truth']) == length
+            ]
+            if diffs:
+                resid[var][model] = np.mean(diffs, axis=0)
+    return resid
+
+
+def plot_mmm(a, x, y):
+    """Multi-model mean as a solid white line with a thin black outline."""
+    a.plot(x, y, color='k', lw=2.3)
+    a.plot(x, y, color='w', lw=1.5)
+
+
+fig, ax = pl.subplots(len(scenarios_future), 2, figsize=(18/2.54, 20/2.54), sharex=True, sharey='col')
+hist = model_residuals('historical', n_hist, slice(None))
+for irow, scenario in enumerate(scenarios_future):
+    fut = model_residuals(scenario, 251, slice(n_hist, None))
+    for var, icol in variables:
+        a = ax[irow, icol]
+        for diff in hist[var].values():
+            a.plot(years_hist, diff, color='k', lw=0.3, alpha=1)
+        plot_mmm(a, years_hist, np.nanmean(list(hist[var].values()), axis=0))
+        for diff in fut[var].values():
+            a.plot(years_fut, diff, color=colors[scenario], lw=0.3, alpha=1)
+        plot_mmm(a, years_fut, np.nanmean(list(fut[var].values()), axis=0))
+        a.axhline(0, ls=':', color='k')
+        a.set_xlim(1850, 2100)
+        a.text(0.98, 0.04, fullnames[scenario], transform=a.transAxes, ha='right', va='bottom')
+    ax[irow, 0].set_ylabel('W m$^{-2}$')
+    ax[irow, 1].set_ylabel('K')
+ax[0, 0].set_title('Top-of-atmosphere imbalance, ESM $-$ EBM')
+ax[0, 1].set_title('Surface temperature, ESM $-$ EBM')
+ax[-1, 0].set_xlabel('Year')
+ax[-1, 1].set_xlabel('Year')
+fig.tight_layout()
+pl.savefig('../plots/ebm-residuals-N-T.png')
+pl.savefig('../plots/ebm-residuals-N-T.pdf')
+
+# %%

@@ -113,6 +113,10 @@ pl.ylim(-1, 1)
 
 # %%
 df_gcb = pd.read_csv('../data/gcb_2025_v1.0.csv', index_col=0)
+# cement carbonation is a sink (positive = removal, blank before it is tabulated): net it off fossil
+# so that every column of df_gcb is a net emission and the row/column sums below stay correct
+df_gcb['fossil'] = df_gcb['fossil'] - df_gcb['cement_carbonation'].fillna(0)
+df_gcb = df_gcb.drop(columns='cement_carbonation')
 
 # %%
 df_gcb
@@ -160,6 +164,67 @@ df_gcb.cumsum().loc[2000:]
 # %%
 cumul_E
 
+# %% [markdown]
+# ## Monte Carlo uncertainty in cumulative CO2 emissions
+#
+# Following Friedlingstein et al. (2026, Global Carbon Budget 2025), all +/-1 sigma:
+# - fossil: +/-5% of annual emissions;
+# - land use (E_LUC): +/-0.7 GtC/yr from 1960; before 1960 a relative uncertainty
+#   (EMIS_LUC_REL_PRE1960) chosen so that cumulative 1850-2024 E_LUC is ~ +/-60 GtC
+#   as in the paper (the paper bases this on DGVM spread; value is my calibration);
+# - errors are fully correlated in time within each term and period (one draw each,
+#   so cumulative uncertainty grows linearly, not as sqrt(N)); terms and periods
+#   are independent of each other (the paper's quadrature sums imply this).
+
+# %%
+rng = np.random.default_rng(3211)
+N_MC = 100000
+FOSSIL_REL = 0.05
+LUC_ABS_POST1960 = 0.7  # GtC/yr
+LUC_REL_PRE1960 = 0.29
+
+years = df_gcb.index.values
+pre1960 = years < 1960
+fossil_c = df_gcb['fossil'].values
+land_c = df_gcb['land'].values
+
+eps_fossil = rng.standard_normal(N_MC)
+eps_luc_pre = rng.standard_normal(N_MC)
+eps_luc_post = rng.standard_normal(N_MC)
+
+# shape (N_MC, n_years)
+fossil_mc = fossil_c[None, :] * (1 + FOSSIL_REL * eps_fossil[:, None])
+land_mc = land_c[None, :] + np.where(
+    pre1960[None, :],
+    LUC_REL_PRE1960 * land_c[None, :] * eps_luc_pre[:, None],
+    LUC_ABS_POST1960 * eps_luc_post[:, None],
+)
+
+
+# %%
+def cumulative_mc(start, end):
+    """Cumulative emissions (GtC) over start..end inclusive for each MC draw."""
+    sel = (years >= start) & (years <= end)
+    f = fossil_mc[:, sel].sum(axis=1)
+    l = land_mc[:, sel].sum(axis=1)
+    return f, l, f + l
+
+
+# sanity check against paper: 1850-2024 fossil 495+/-25, land 250+/-60, total 745+/-65
+f, l, t = cumulative_mc(1850, 2024)
+print(f'fossil {f.mean():.0f} +/- {f.std():.0f}; land {l.mean():.0f} +/- {l.std():.0f}; total {t.mean():.0f} +/- {t.std():.0f}')
+
+# %%
+# cumulative emissions used for TCRE: 1875-2009 (as above)
+f, l, cumul_E_mc = cumulative_mc(1875, 2009)
+print(f'central {cumul_E:.0f}; MC mean {cumul_E_mc.mean():.0f}, 1 sigma {cumul_E_mc.std():.0f}, '
+      f'5-95% {np.percentile(cumul_E_mc, 5):.0f}-{np.percentile(cumul_E_mc, 95):.0f} GtC')
+
+# %%
+pl.hist(cumul_E_mc, bins=100)
+pl.axvline(cumul_E, color='k')
+pl.xlabel('Cumulative CO2 emissions 1875-2009, GtC');
+
 # %%
 non_co2_fraction_20052014 = {}
 non_co2_absolute_20052014 = {}
@@ -206,3 +271,21 @@ delta_T / cumul_E * (1-non_co2_fraction_mean_20052014_df.mean())  # K GtC-1
 # since CMIP includes natural forcing too, don't do anthro only
 
 # %%
+
+# %%
+# propagate to TCRE: MC cumulative emissions x HadCRUT5 ensemble (delta_T) x CMIP non-CO2 fraction
+# f_nc is resampled from the per-model 2005-2014 values (each model equally likely), so the
+# spread reflects inter-model range rather than just the multi-model mean
+delta_T_ens = df_hadcrut_rebased.loc[2005:2014].mean().values  # 200 members
+delta_T_mc = rng.choice(delta_T_ens, N_MC)
+f_nc_models = non_co2_fraction_mean_20052014_df['mean'].dropna().values
+print(f'f_nc across {len(f_nc_models)} models: mean {f_nc_models.mean():.3f}, std {f_nc_models.std(ddof=1):.3f}, '
+      f'range {f_nc_models.min():.3f} to {f_nc_models.max():.3f}')
+f_nc_mc = rng.choice(f_nc_models, N_MC)
+tcre_mc = 1000 * delta_T_mc / cumul_E_mc * (1 - f_nc_mc)  # K (1000 GtC)-1
+print(f'TCRE (K per 1000 GtC): mean {tcre_mc.mean():.3f}, 5-95% '
+      f'{np.percentile(tcre_mc, 5):.3f}-{np.percentile(tcre_mc, 95):.3f}')
+
+# %%
+pl.hist(tcre_mc, bins=100)
+pl.xlabel('TCRE, K (1000 GtC)-1');
