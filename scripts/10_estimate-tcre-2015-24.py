@@ -122,7 +122,10 @@ cumul_E
 # - errors fully correlated in time within each term and period; terms and periods independent.
 
 # %%
-rng = np.random.default_rng(3211)
+# fixed, separate seeds per sampled quantity so draws are reproducible and identical
+# between 09 and 10 regardless of the order in which things are sampled
+SEED_EMISSIONS, SEED_TEMPERATURE, SEED_NONCO2 = 3211, 3212, 3213
+rng = np.random.default_rng(SEED_EMISSIONS)
 N_MC = 100000
 FOSSIL_REL = 0.05
 LUC_ABS_POST1960 = 0.7  # GtC/yr
@@ -170,13 +173,13 @@ print(f'central {cumul_E:.0f}; MC mean {cumul_E_mc.mean():.0f}, 1 sigma {cumul_E
 # resampled from the per-model 2015-24 values of that scenario (each model equally likely).
 
 # %%
-delta_T_mc = rng.choice(delta_T_ens, N_MC)
+delta_T_mc = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_ens, N_MC)
 
 tcre_mc = {}
 rows = []
 for scenario in scenarios:
     f_nc_models = non_co2_fraction_df[scenario].dropna().values
-    f_nc_mc = rng.choice(f_nc_models, N_MC)
+    f_nc_mc = np.random.default_rng(SEED_NONCO2).choice(f_nc_models, N_MC)
     tcre_mc[scenario] = 1000 * delta_T_mc / cumul_E_mc * (1 - f_nc_mc)  # K (1000 GtC)-1
     rows.append({
         'scenario': fullnames[scenario],
@@ -191,16 +194,65 @@ for scenario in scenarios:
 tcre_summary = pd.DataFrame(rows).set_index('scenario')
 tcre_summary.round(3)
 
+# %% [markdown]
+# ## Historical comparison: 2005-14 reference decade (as in 09)
+#
+# Repeats 09_estimate-tcre.py for comparison: 2005-14 warming and non-CO2 fraction from the
+# historical simulations, cumulative emissions 1875-2009. With the fixed per-quantity seeds
+# this reproduces the Monte Carlo samples (and numbers) of 09 exactly.
+
 # %%
-fig, ax = pl.subplots(figsize=(12/2.54, 9/2.54))
+with open('../output/results_historical.pickle', 'rb') as handle:
+    data_hist = pickle.load(handle)
+
+non_co2_fraction_hist = {}
+for model in data_hist:
+    if model in exclude:
+        continue
+    fractions = []
+    for run in data_hist[model]['historical'].values():
+        f = run['forcing_nonco2'][155:165].mean() / run['forcing_fitted'][155:165].mean()
+        if not np.isnan(f):
+            fractions.append(f)
+    if fractions:
+        non_co2_fraction_hist[model] = np.mean(fractions)
+f_nc_hist_models = np.array(list(non_co2_fraction_hist.values()))
+
+_, _, cumul_E_hist_mc = cumulative_mc(1875, 2009)
+delta_T_hist_ens = df_hadcrut_rebased.loc[2005:2014].mean().values
+delta_T_hist_mc = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_hist_ens, N_MC)
+f_nc_hist_mc = np.random.default_rng(SEED_NONCO2).choice(f_nc_hist_models, N_MC)
+tcre_hist_mc = 1000 * delta_T_hist_mc / cumul_E_hist_mc * (1 - f_nc_hist_mc)  # K (1000 GtC)-1
+
+hist_row = pd.DataFrame([{
+    'scenario': 'Historical (2005-14)',
+    'n_models': len(f_nc_hist_models),
+    'f_nc mean': f_nc_hist_models.mean(),
+    'f_nc std': f_nc_hist_models.std(ddof=1),
+    'TCRE mean': tcre_hist_mc.mean(),
+    'TCRE 5%': np.percentile(tcre_hist_mc, 5),
+    'TCRE 50%': np.percentile(tcre_hist_mc, 50),
+    'TCRE 95%': np.percentile(tcre_hist_mc, 95),
+}]).set_index('scenario')
+pd.concat([hist_row, tcre_summary]).round(3)
+
+# %%
+fig, ax = pl.subplots(figsize=(8.8/2.54, 6.6/2.54))
 bins = np.linspace(0, 3.5, 140)
+ax.hist(tcre_hist_mc, bins=bins, histtype='step', color='k',
+        label='Historical (2005-14)', density=True)
 for scenario in scenarios:
     ax.hist(tcre_mc[scenario], bins=bins, histtype='step', color=colors[scenario],
-            label=fullnames[scenario], density=True)
+            label=f'{fullnames[scenario]} ({REF_START}-{str(REF_END)[2:]})', density=True)
 ax.set_xlabel('TCRE, K (1000 GtC)$^{-1}$')
-ax.set_title(f'TCRE from {REF_START}-{REF_END} warming and non-CO$_2$ fraction')
-ax.legend()
+ax.set_ylabel('Probability density')
+ax.legend(frameon=False)
 ax.set_xlim(0.7, 3.5)
+ax.set_ylim(0, ax.get_ylim()[1])
+ax.set_yticks([])
+ax.yaxis.set_minor_locator(pl.NullLocator())
 fig.tight_layout()
+pl.savefig('../plots/tcre-distributions.png')
+pl.savefig('../plots/tcre-distributions.pdf')
 
 # %%
