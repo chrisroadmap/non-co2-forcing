@@ -183,7 +183,10 @@ cumul_E
 #   are independent of each other (the paper's quadrature sums imply this).
 
 # %%
-rng = np.random.default_rng(3211)
+# fixed, separate seeds per sampled quantity so draws are reproducible and identical
+# between 09 and 10 regardless of the order in which things are sampled
+SEED_EMISSIONS, SEED_TEMPERATURE, SEED_NONCO2 = 3211, 3212, 3213
+rng = np.random.default_rng(SEED_EMISSIONS)
 N_MC = 100000
 FOSSIL_REL = 0.05
 LUC_ABS_POST1960 = 0.7  # GtC/yr
@@ -289,11 +292,11 @@ delta_T / cumul_E * (1-non_co2_fraction_mean_20052014_df.mean())  # K GtC-1
 # f_nc is resampled from the per-model 2005-2014 values (each model equally likely), so the
 # spread reflects inter-model range rather than just the multi-model mean
 delta_T_ens = df_hadcrut_rebased.loc[2005:2014].mean().values  # 200 members
-delta_T_mc = rng.choice(delta_T_ens, N_MC)
+delta_T_mc = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_ens, N_MC)
 f_nc_models = non_co2_fraction_mean_20052014_df['mean'].dropna().values
 print(f'f_nc across {len(f_nc_models)} models: mean {f_nc_models.mean():.3f}, std {f_nc_models.std(ddof=1):.3f}, '
       f'range {f_nc_models.min():.3f} to {f_nc_models.max():.3f}')
-f_nc_mc = rng.choice(f_nc_models, N_MC)
+f_nc_mc = np.random.default_rng(SEED_NONCO2).choice(f_nc_models, N_MC)
 tcre_mc = 1000 * delta_T_mc / cumul_E_mc * (1 - f_nc_mc)  # K (1000 GtC)-1
 print(f'TCRE (K per 1000 GtC): mean {tcre_mc.mean():.3f}, 5-95% '
       f'{np.percentile(tcre_mc, 5):.3f}-{np.percentile(tcre_mc, 95):.3f}')
