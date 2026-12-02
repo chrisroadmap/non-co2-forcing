@@ -1,0 +1,13 @@
+scenario,quantity,year,lag_vs_F
+ssp119,N peak,2028.0,-10.0
+ssp119,F peak,2038.0,0.0
+ssp119,T peak,2049.0,11.0
+ssp119,CO$_2$ forcing peak,2041.0,3.0
+ssp119,CO$_2$ emissions peak,2020.0,-18.0
+ssp119,CO$_2$ emissions net zero,2055.7331283639705,17.733128363970536
+ssp126,N peak,2036.0,-21.0
+ssp126,F peak,2057.0,0.0
+ssp126,T peak,2070.0,13.0
+ssp126,CO$_2$ forcing peak,2064.0,7.0
+ssp126,CO$_2$ emissions peak,2020.0,-37.0
+ssp126,CO$_2$ emissions net zero,2075.76744492721,18.767444927209908

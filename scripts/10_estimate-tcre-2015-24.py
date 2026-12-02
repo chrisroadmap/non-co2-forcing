@@ -1,0 +1,271 @@
+# ---
+# jupyter:
+#   jupytext:
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.7
+#   kernelspec:
+#     display_name: Python 3 (ipykernel)
+#     language: python
+#     name: python3
+# ---
+
+# %% [markdown]
+# # TCRE with 2015-24 as the reference decade
+#
+# Same method as 09_estimate-tcre.py (which uses 2005-14 and the historical simulations), but:
+# - warming and non-CO2 fraction are taken over 2015-24;
+# - cumulative emissions run 1875-2019 (09: 1875-2009, i.e. window end shifted by 10 years);
+# - 2015-24 lies beyond the CMIP6 historical simulations, so the non-CO2 fraction comes from
+#   the SSP simulations, and one Monte Carlo simulation is run per scenario.
+#
+# Emissions and temperature draws are shared across scenarios (common random numbers), so
+# differences between scenarios come only from the non-CO2 fraction.
+
+# %%
+import pickle
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as pl
+
+# %%
+pl.style.use('../defaults.mplstyle')
+
+# %%
+with open('../output/results_scenarios.pickle', 'rb') as handle:
+    data = pickle.load(handle)
+
+# %%
+scenarios = ['ssp119', 'ssp126', 'ssp245', 'ssp370', 'ssp585']
+fullnames = {
+    'ssp119': 'SSP1-1.9',
+    'ssp126': 'SSP1-2.6',
+    'ssp245': 'SSP2-4.5',
+    'ssp370': 'SSP3-7.0',
+    'ssp585': 'SSP5-8.5',
+}
+colors = {
+    'ssp119': '#00a9cf',
+    'ssp126': '#003466',
+    'ssp245': '#f69320',
+    'ssp370': '#df0000',
+    'ssp585': '#980002',
+}
+
+# SSP arrays start in 1850, so 2015-2024 is indices 165:175
+REF_START, REF_END = 2015, 2024
+i0, i1 = REF_START - 1850, REF_END - 1850 + 1
+
+# KIOST-ESM: offset issues (as in 09); the other two have incorrect future output (as in 08)
+exclude = {'KIOST-ESM'}
+exclude_future = {'MPI-ESM-1-2-HAM', 'BCC-ESM1'}
+
+# %% [markdown]
+# ## Non-CO2 forcing fraction, 2015-24, by model and scenario
+
+# %%
+non_co2_fraction = {scenario: {} for scenario in scenarios}
+for model in data:
+    if model in exclude | exclude_future:
+        continue
+    for scenario in scenarios:
+        if scenario not in data[model]:
+            continue
+        fractions = []
+        for run in data[model][scenario].values():
+            f = run['forcing_nonco2'][i0:i1].mean() / run['forcing_fitted'][i0:i1].mean()
+            if not np.isnan(f):
+                fractions.append(f)
+        if fractions:
+            non_co2_fraction[scenario][model] = np.mean(fractions)  # run mean per model
+
+non_co2_fraction_df = pd.DataFrame(non_co2_fraction)
+non_co2_fraction_df
+
+# %%
+non_co2_fraction_df.describe()
+
+# %%
+# mean and range (min to max across models) of f_nc for each scenario
+for scenario in scenarios:
+    f_nc = non_co2_fraction_df[scenario].dropna()
+    print(f'{fullnames[scenario]}: f_nc mean {f_nc.mean():.3f}, range {f_nc.min():.3f} to {f_nc.max():.3f} '
+          f'({len(f_nc)} models)')
+
+# %% [markdown]
+# ## Emissions and temperature
+
+# %%
+# GCB: net the cement carbonation sink off fossil (positive = removal, blank before tabulated)
+df_gcb = pd.read_csv('../data/gcb_2025_v1.0.csv', index_col=0)
+df_gcb['fossil'] = df_gcb['fossil'] - df_gcb['cement_carbonation'].fillna(0)
+df_gcb = df_gcb.drop(columns='cement_carbonation')
+
+# %%
+df_hadcrut = pd.read_csv('../data/HadCRUT.5.1.0.0.analysis.ensemble_series.global.annual.csv', index_col=0)
+realizations = [f'Realization {real}' for real in range(1, 201)]
+df_hadcrut_rebased = df_hadcrut[realizations] - df_hadcrut.loc[1850:1899, realizations].mean()
+
+# %%
+delta_T_ens = df_hadcrut_rebased.loc[REF_START:REF_END].mean().values  # 200 members
+delta_T = delta_T_ens.mean()
+delta_T
+
+# %%
+df_hadcrut_rebased.loc[2015:2024].mean().median()
+
+# %%
+df_hadcrut_rebased.loc[2015:2024].mean().quantile((0.05, 0.95))
+
+# %%
+CUMUL_START, CUMUL_END = 1875, 2019
+cumul_E = df_gcb.loc[CUMUL_START:CUMUL_END].sum().sum()
+cumul_E
+
+# %% [markdown]
+# ## Monte Carlo uncertainty in cumulative CO2 emissions
+#
+# Friedlingstein et al. (2026, Global Carbon Budget 2025), all +/-1 sigma:
+# - fossil: +/-5% of annual emissions;
+# - land use: +/-0.7 GtC/yr from 1960; before 1960 a relative uncertainty chosen so that
+#   cumulative 1850-2024 E_LUC is ~ +/-60 GtC as in the paper (my calibration);
+# - errors fully correlated in time within each term and period; terms and periods independent.
+
+# %%
+# fixed, separate seeds per sampled quantity so draws are reproducible and identical
+# between 09 and 10 regardless of the order in which things are sampled
+SEED_EMISSIONS, SEED_TEMPERATURE, SEED_NONCO2 = 3211, 3212, 3213
+rng = np.random.default_rng(SEED_EMISSIONS)
+N_MC = 100000
+FOSSIL_REL = 0.05
+LUC_ABS_POST1960 = 0.7  # GtC/yr
+LUC_REL_PRE1960 = 0.29
+
+years = df_gcb.index.values
+pre1960 = years < 1960
+fossil_c = df_gcb['fossil'].values
+land_c = df_gcb['land'].values
+
+eps_fossil = rng.standard_normal(N_MC)
+eps_luc_pre = rng.standard_normal(N_MC)
+eps_luc_post = rng.standard_normal(N_MC)
+
+fossil_mc = fossil_c[None, :] * (1 + FOSSIL_REL * eps_fossil[:, None])
+land_mc = land_c[None, :] + np.where(
+    pre1960[None, :],
+    LUC_REL_PRE1960 * land_c[None, :] * eps_luc_pre[:, None],
+    LUC_ABS_POST1960 * eps_luc_post[:, None],
+)
+
+
+# %%
+def cumulative_mc(start, end):
+    """Cumulative emissions (GtC) over start..end inclusive for each MC draw."""
+    sel = (years >= start) & (years <= end)
+    f = fossil_mc[:, sel].sum(axis=1)
+    l = land_mc[:, sel].sum(axis=1)
+    return f, l, f + l
+
+
+# sanity check against paper: 1850-2024 fossil 495+/-25, land 250+/-60, total 745+/-65
+f, l, t = cumulative_mc(1850, 2024)
+print(f'fossil {f.mean():.0f} +/- {f.std():.0f}; land {l.mean():.0f} +/- {l.std():.0f}; total {t.mean():.0f} +/- {t.std():.0f}')
+
+# %%
+_, _, cumul_E_mc = cumulative_mc(CUMUL_START, CUMUL_END)
+print(f'central {cumul_E:.0f}; MC mean {cumul_E_mc.mean():.0f}, 1 sigma {cumul_E_mc.std():.0f}, '
+      f'5-95% {np.percentile(cumul_E_mc, 5):.0f}-{np.percentile(cumul_E_mc, 95):.0f} GtC')
+
+# %% [markdown]
+# ## TCRE: one simulation per scenario
+#
+# TCRE = delta_T / E * (1 - f_nc), with E and delta_T draws shared across scenarios and f_nc
+# resampled from the per-model 2015-24 values of that scenario (each model equally likely).
+
+# %%
+delta_T_mc = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_ens, N_MC)
+
+tcre_mc = {}
+rows = []
+for scenario in scenarios:
+    f_nc_models = non_co2_fraction_df[scenario].dropna().values
+    f_nc_mc = np.random.default_rng(SEED_NONCO2).choice(f_nc_models, N_MC)
+    tcre_mc[scenario] = 1000 * delta_T_mc / cumul_E_mc * (1 - f_nc_mc)  # K (1000 GtC)-1
+    rows.append({
+        'scenario': fullnames[scenario],
+        'n_models': len(f_nc_models),
+        'f_nc mean': f_nc_models.mean(),
+        'f_nc std': f_nc_models.std(ddof=1),
+        'TCRE mean': tcre_mc[scenario].mean(),
+        'TCRE 5%': np.percentile(tcre_mc[scenario], 5),
+        'TCRE 50%': np.percentile(tcre_mc[scenario], 50),
+        'TCRE 95%': np.percentile(tcre_mc[scenario], 95),
+    })
+tcre_summary = pd.DataFrame(rows).set_index('scenario')
+tcre_summary.round(3)
+
+# %% [markdown]
+# ## Historical comparison: 2005-14 reference decade (as in 09)
+#
+# Repeats 09_estimate-tcre.py for comparison: 2005-14 warming and non-CO2 fraction from the
+# historical simulations, cumulative emissions 1875-2009. With the fixed per-quantity seeds
+# this reproduces the Monte Carlo samples (and numbers) of 09 exactly.
+
+# %%
+with open('../output/results_historical.pickle', 'rb') as handle:
+    data_hist = pickle.load(handle)
+
+non_co2_fraction_hist = {}
+for model in data_hist:
+    if model in exclude:
+        continue
+    fractions = []
+    for run in data_hist[model]['historical'].values():
+        f = run['forcing_nonco2'][155:165].mean() / run['forcing_fitted'][155:165].mean()
+        if not np.isnan(f):
+            fractions.append(f)
+    if fractions:
+        non_co2_fraction_hist[model] = np.mean(fractions)
+f_nc_hist_models = np.array(list(non_co2_fraction_hist.values()))
+
+_, _, cumul_E_hist_mc = cumulative_mc(1875, 2009)
+delta_T_hist_ens = df_hadcrut_rebased.loc[2005:2014].mean().values
+delta_T_hist_mc = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_hist_ens, N_MC)
+f_nc_hist_mc = np.random.default_rng(SEED_NONCO2).choice(f_nc_hist_models, N_MC)
+tcre_hist_mc = 1000 * delta_T_hist_mc / cumul_E_hist_mc * (1 - f_nc_hist_mc)  # K (1000 GtC)-1
+
+hist_row = pd.DataFrame([{
+    'scenario': 'Historical (2005-14)',
+    'n_models': len(f_nc_hist_models),
+    'f_nc mean': f_nc_hist_models.mean(),
+    'f_nc std': f_nc_hist_models.std(ddof=1),
+    'TCRE mean': tcre_hist_mc.mean(),
+    'TCRE 5%': np.percentile(tcre_hist_mc, 5),
+    'TCRE 50%': np.percentile(tcre_hist_mc, 50),
+    'TCRE 95%': np.percentile(tcre_hist_mc, 95),
+}]).set_index('scenario')
+pd.concat([hist_row, tcre_summary]).round(3)
+
+# %%
+fig, ax = pl.subplots(figsize=(8.8/2.54, 6.6/2.54))
+bins = np.linspace(0, 3.5, 140)
+ax.hist(tcre_hist_mc, bins=bins, histtype='step', color='k',
+        label='Historical (2005-14)', density=True)
+for scenario in scenarios:
+    ax.hist(tcre_mc[scenario], bins=bins, histtype='step', color=colors[scenario],
+            label=f'{fullnames[scenario]} ({REF_START}-{str(REF_END)[2:]})', density=True)
+ax.set_xlabel('TCRE, K (EgC)$^{-1}$')
+ax.set_ylabel('Probability density')
+ax.legend(frameon=False)
+ax.set_xlim(0.7, 3.5)
+ax.set_ylim(0, ax.get_ylim()[1])
+ax.set_yticks([])
+ax.yaxis.set_minor_locator(pl.NullLocator())
+fig.tight_layout()
+pl.savefig('../plots/tcre-distributions.png')
+pl.savefig('../plots/tcre-distributions.pdf')
+
+# %%

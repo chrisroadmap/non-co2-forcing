@@ -76,6 +76,9 @@ for file in available_files:
     line.extend(vars["rndt"][:150])
     lines.append(line)
 
+# pad short series with NaN so all rows are the same length
+lines = [line + [float("nan")] * (9 + 150 - len(line)) for line in lines]
+
 df = pd.DataFrame(
     lines,
     columns=(
@@ -95,7 +98,7 @@ df = pd.DataFrame(
 )
 
 to_remove = [f"X{year}" for year in range(1850, 2000)]
-df.dropna(subset=to_remove, inplace=True)
+df = df.dropna(subset=to_remove)
 
 os.makedirs(
     "../output/calibrations/",
