@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -88,6 +88,13 @@ non_co2_fraction_df
 # %%
 non_co2_fraction_df.describe()
 
+# %%
+# mean and range (min to max across models) of f_nc for each scenario
+for scenario in scenarios:
+    f_nc = non_co2_fraction_df[scenario].dropna()
+    print(f'{fullnames[scenario]}: f_nc mean {f_nc.mean():.3f}, range {f_nc.min():.3f} to {f_nc.max():.3f} '
+          f'({len(f_nc)} models)')
+
 # %% [markdown]
 # ## Emissions and temperature
 
@@ -106,6 +113,12 @@ df_hadcrut_rebased = df_hadcrut[realizations] - df_hadcrut.loc[1850:1899, realiz
 delta_T_ens = df_hadcrut_rebased.loc[REF_START:REF_END].mean().values  # 200 members
 delta_T = delta_T_ens.mean()
 delta_T
+
+# %%
+df_hadcrut_rebased.loc[2015:2024].mean().median()
+
+# %%
+df_hadcrut_rebased.loc[2015:2024].mean().quantile((0.05, 0.95))
 
 # %%
 CUMUL_START, CUMUL_END = 1875, 2019
@@ -244,7 +257,7 @@ ax.hist(tcre_hist_mc, bins=bins, histtype='step', color='k',
 for scenario in scenarios:
     ax.hist(tcre_mc[scenario], bins=bins, histtype='step', color=colors[scenario],
             label=f'{fullnames[scenario]} ({REF_START}-{str(REF_END)[2:]})', density=True)
-ax.set_xlabel('TCRE, K (1000 GtC)$^{-1}$')
+ax.set_xlabel('TCRE, K (EgC)$^{-1}$')
 ax.set_ylabel('Probability density')
 ax.legend(frameon=False)
 ax.set_xlim(0.7, 3.5)

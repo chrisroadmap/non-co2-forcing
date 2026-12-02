@@ -107,9 +107,20 @@ def summarise(series):
 
 
 # %%
-def plot_forcing(variables, filename, figsize):
-    fig, ax = pl.subplots(1, len(variables), figsize=figsize, squeeze=False)
-    ax = ax[0]
+def plot_forcing(variables, filename, figsize, share_y=()):
+    """share_y: indices of panels that are given a common y-axis range.
+
+    Each panel has a narrow, frameless axis to its right (sharing the y-axis) showing the 2100
+    multi-model mean (marker) and range across model means (bar) for each scenario."""
+    n = len(variables)
+    fig = pl.figure(figsize=figsize)
+    outer = fig.add_gridspec(1, n)
+    ax, ax_bar = [], []
+    for i in range(n):
+        inner = outer[i].subgridspec(1, 2, width_ratios=[1, 0.16], wspace=0.04)
+        a = fig.add_subplot(inner[0])
+        ax.append(a)
+        ax_bar.append(fig.add_subplot(inner[1], sharey=a))
 
     for iax, variable in enumerate(variables):
         # historical
@@ -119,15 +130,31 @@ def plot_forcing(variables, filename, figsize):
         ax[iax].plot(hist_years, mean, color=colors['historical'], lw=1, label=f"{fullnames['historical']} ({len(hist)})")
 
         # scenarios
-        for scenario in scenarios:
+        for iscen, scenario in enumerate(scenarios):
             scen = model_means(scenario, variable, scen_slice, len(scen_years))
             mean, lo, hi = summarise(scen)
             ax[iax].fill_between(scen_years, lo, hi, color=colors[scenario], alpha=0.15, lw=0)
             ax[iax].plot(scen_years, mean, color=colors[scenario], lw=1, label=f"{fullnames[scenario]} ({len(scen)})")
 
+            # end-of-century (2100) multi-model mean and range
+            ax_bar[iax].plot([iscen, iscen], [lo[-1], hi[-1]], color=colors[scenario], lw=2, solid_capstyle='butt')
+            ax_bar[iax].plot(iscen, mean[-1], marker='o', ms=3, mfc='w', mec=colors[scenario], mew=1)
+
         ax[iax].set_xlim(1850, 2100)
         ax[iax].set_title(f'({string.ascii_lowercase[iax]}) {titles[variable]}')
         ax[iax].axhline(0, ls=':', color='k', lw=0.5)
+
+        ax_bar[iax].set_xlim(-0.8, len(scenarios) - 0.2)
+        ax_bar[iax].axhline(0, ls=':', color='k', lw=0.5)
+        ax_bar[iax].set_frame_on(False)
+        ax_bar[iax].set_xticks([])
+        ax_bar[iax].tick_params(which='both', left=False, right=False, top=False, bottom=False,
+                                labelleft=False, labelright=False, labelbottom=False)
+
+    if len(share_y) > 1:
+        lims = np.array([ax[i].get_ylim() for i in share_y])
+        for i in share_y:
+            ax[i].set_ylim(lims[:, 0].min(), lims[:, 1].max())
 
     ax[0].set_ylabel('W m$^{-2}$')
     ax[0].legend(loc='upper left', frameon=False, title='(number of models)', title_fontsize=6, fontsize=6)
@@ -140,7 +167,7 @@ def plot_forcing(variables, filename, figsize):
 plot_forcing(['forcing_fitted', 'forcing_nonco2'], 'forcing-timeseries', (18/2.54, 8/2.54))
 
 # %%
-plot_forcing(['forcing_fitted', 'forcing_co2', 'forcing_nonco2'], 'forcing-timeseries-with-co2', (18/2.54, 7/2.54))
+plot_forcing(['forcing_fitted', 'forcing_co2', 'forcing_nonco2'], 'forcing-timeseries-with-co2', (18/2.54, 7/2.54), share_y=(0, 1))
 
 # %%
 # multi-model mean and range (min-max across model means) in 2014 (historical) and 2100 (scenarios)
