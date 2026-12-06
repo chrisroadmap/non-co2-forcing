@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.7
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -61,6 +61,7 @@ with open('../data/rfmip_cmip6_tier1_erf.pickle', 'rb') as handle:
 SCENARIO = 'ssp245'
 EXPERIMENT = 'histall'
 SMOOTH = 11  # years, centred running mean
+BASELINE = (1850, 1860)  # common baseline (inclusive) removed from both methods for the difference plots
 
 # (label, first year, last year) of periods for the mean-forcing comparison
 periods = [('1995-2014', 1995, 2014), ('2041-2060', 2041, 2060), ('2081-2099', 2081, 2099)]
@@ -129,6 +130,7 @@ for model, s in series.items():
     diff = s['ours'] - s['rfmip']
     diff_s = smooth(s['ours']) - smooth(s['rfmip'])
     base = years <= 1900
+    base_sel = (years >= BASELINE[0]) & (years <= BASELINE[1])
     base_diff = s['ours'][base].mean() - s['rfmip'][base].mean()
     row = {
         'model': model,
@@ -146,6 +148,11 @@ for model, s in series.items():
             row[f'ours_{label}'] = s['ours'][sel].mean()
             row[f'rfmip_{label}'] = s['rfmip'][sel].mean()
             row[f'diff_{label}'] = row[f'ours_{label}'] - row[f'rfmip_{label}']
+            # same difference after removing each method's own BASELINE mean
+            row[f'diff_rebased_{label}'] = (
+                (s['ours'][sel].mean() - s['ours'][base_sel].mean())
+                - (s['rfmip'][sel].mean() - s['rfmip'][base_sel].mean())
+            )
     rows.append(row)
 
 df_stats = pd.DataFrame(rows).set_index('model')
@@ -159,6 +166,9 @@ for label, _, _ in periods:
         d = df_stats[col].dropna()
         print(f"{label}: ours - RFMIP, mean over {len(d)} models = {d.mean():+.2f} W m-2 "
               f"(range {d.min():+.2f} to {d.max():+.2f})")
+        d = df_stats[f'diff_rebased_{label}'].dropna()
+        print(f"{label}: ours - RFMIP relative to {BASELINE[0]}-{BASELINE[1]}, mean over {len(d)} models = "
+              f"{d.mean():+.2f} W m-2 (range {d.min():+.2f} to {d.max():+.2f})")
 
 # %%
 if SAVE_CSV:
@@ -224,5 +234,53 @@ ax[0].set_ylabel('This study, total ERF (W m$^{-2}$)')
 fig.tight_layout()
 pl.savefig('../plots/rfmip-histall-comparison-scatter.png')
 pl.savefig('../plots/rfmip-histall-comparison-scatter.pdf')
+
+# %%
+# differences (ours - RFMIP) after removing each method's own BASELINE mean, so that any offset
+# in the reference state between the two methods is excluded. Annual (thin) and running mean (thick).
+c_diff = '#a02020'
+fig, ax = pl.subplots(nrows, ncols, figsize=(18 / 2.54, 4.8 / 2.54 * nrows), squeeze=False, sharex=True, sharey=True)
+ax = ax.ravel()
+b0, b1 = BASELINE
+diff_rebased = {}
+for iax, (model, s) in enumerate(series.items()):
+    a = ax[iax]
+    bsel = (s['years'] >= b0) & (s['years'] <= b1)
+    d = (s['ours'] - s['ours'][bsel].mean()) - (s['rfmip'] - s['rfmip'][bsel].mean())
+    diff_rebased[model] = pd.Series(d, index=s['years'])
+    a.axvspan(b0, b1, color='0.85', lw=0)
+    a.plot(s['years'], d, color=c_diff, lw=0.4, alpha=0.35)
+    a.plot(s['years'], smooth(d), color=c_diff, lw=1.0)
+    a.axhline(0, ls=':', color='k', lw=0.5)
+    a.set_xlim(1850, 2100)
+    a.set_title(f"({string.ascii_lowercase[iax]}) {model}", fontsize=7)
+    if iax % ncols == 0:
+        a.set_ylabel('W m$^{-2}$')
+    a.tick_params(labelbottom=True)
+# multi-model mean difference in the first spare panel, with legend
+df_diff = pd.DataFrame(diff_rebased)
+ax_mm = ax[n]
+ax_mm.axvspan(b0, b1, color='0.85', lw=0)
+for model in df_diff:
+    ax_mm.plot(df_diff.index, smooth(df_diff[model].values), color='0.6', lw=0.4)
+mm = smooth(df_diff.mean(axis=1).values)  # over models with data in each year
+ax_mm.plot(df_diff.index, mm, color=c_diff, lw=1.2)
+ax_mm.axhline(0, ls=':', color='k', lw=0.5)
+ax_mm.set_xlim(1850, 2100)
+ax_mm.set_title(f'({string.ascii_lowercase[n]}) All models', fontsize=7)
+ax_mm.tick_params(labelbottom=True)
+if n % ncols == 0:
+    ax_mm.set_ylabel('W m$^{-2}$')
+handles = [
+    pl.Line2D([], [], color=c_diff, lw=1.0, label='Model mean, this study $-$ RFMIP'),
+    pl.Line2D([], [], color='0.6', lw=0.4, label=f'Each model, {SMOOTH}-yr mean'),
+    pl.Rectangle((0, 0), 1, 1, color='0.85', label=f'Baseline {b0}-{b1}'),
+]
+ax_mm.legend(handles=handles, loc='best', frameon=False, fontsize=5)
+for a in ax[n + 1:]:
+    a.set_visible(False)
+fig.tight_layout()
+pl.savefig('../plots/rfmip-histall-comparison-difference.png')
+pl.savefig('../plots/rfmip-histall-comparison-difference.pdf')
 
 # %%
