@@ -177,14 +177,21 @@ if SAVE_CSV:
 
 
 # %%
-# time series per model: annual (thin) and 11-year running mean (thick). 3 columns at 18 cm wide;
-# the spare panel at the end holds the legend.
+# combined figure: time series per model (annual thin, 11-year running mean thick) in the upper
+# panels, and model-mean forcing in each period (ours vs RFMIP) as scatter plots in the bottom row.
+# Time series use 3 columns at 18 cm wide; the spare panel after the last model holds the legend.
 c_ours, c_rfmip = '#f69320', '#003466'
 n = len(series)
 ncols = 3
 nrows = int(np.ceil((n + 1) / ncols))
-fig, ax = pl.subplots(nrows, ncols, figsize=(18 / 2.54, 4.8 / 2.54 * nrows), squeeze=False, sharex=True)
-ax = ax.ravel()
+h_ts, h_sc = 4.8 * nrows, 6.5
+fig = pl.figure(figsize=(18 / 2.54, (h_ts + h_sc) / 2.54), layout='constrained')
+gs = fig.add_gridspec(2, 1, height_ratios=[h_ts, h_sc])
+gs_ts = gs[0].subgridspec(nrows, ncols)
+gs_sc = gs[1].subgridspec(1, len(periods))
+ax = []
+for i in range(nrows * ncols):
+    ax.append(fig.add_subplot(gs_ts[i // ncols, i % ncols], sharex=ax[0] if ax else None))
 for iax, (model, s) in enumerate(series.items()):
     a = ax[iax]
     for key, color in [('rfmip', c_rfmip), ('ours', c_ours)]:
@@ -209,31 +216,26 @@ ax_leg.legend(handles=handles, loc='center left', frameon=False, fontsize=7,
               title='Panel titles give number\nof runs (RFMIP, this study)', title_fontsize=6, alignment='left')
 for a in ax[n + 1:]:
     a.set_visible(False)
-fig.tight_layout()
-pl.savefig('../plots/rfmip-histall-comparison-timeseries.png')
-pl.savefig('../plots/rfmip-histall-comparison-timeseries.pdf')
 
-# %%
-# model-mean forcing in each period: ours vs RFMIP
-fig, ax = pl.subplots(1, len(periods), figsize=(18 / 2.54, 6.5 / 2.54))
+# scatter row: model-mean forcing in each period
+ax_sc = [fig.add_subplot(gs_sc[0, i]) for i in range(len(periods))]
 for iax, (label, _, _) in enumerate(periods):
     d = df_stats.dropna(subset=[f'ours_{label}'])
-    ax[iax].scatter(d[f'rfmip_{label}'], d[f'ours_{label}'], s=12, color=c_ours, zorder=3)
+    ax_sc[iax].scatter(d[f'rfmip_{label}'], d[f'ours_{label}'], s=12, color=c_ours, zorder=3)
     for model, r in d.iterrows():
-        ax[iax].annotate(model, (r[f'rfmip_{label}'], r[f'ours_{label}']), fontsize=4.5,
-                         xytext=(2, 2), textcoords='offset points')
+        ax_sc[iax].annotate(model, (r[f'rfmip_{label}'], r[f'ours_{label}']), fontsize=4.5,
+                            xytext=(2, 2), textcoords='offset points')
     lo = min(d[f'rfmip_{label}'].min(), d[f'ours_{label}'].min()) - 0.3
     hi = max(d[f'rfmip_{label}'].max(), d[f'ours_{label}'].max()) + 0.3
-    ax[iax].plot([lo, hi], [lo, hi], color='k', lw=0.5, ls='--')
-    ax[iax].set_xlim(lo, hi)
-    ax[iax].set_ylim(lo, hi)
-    ax[iax].set_aspect('equal')
-    ax[iax].set_xlabel('RFMIP piClim-histall ERF (W m$^{-2}$)')
-    ax[iax].set_title(f'({string.ascii_lowercase[iax]}) {label} mean')
-ax[0].set_ylabel('This study, total ERF (W m$^{-2}$)')
-fig.tight_layout()
-pl.savefig('../plots/rfmip-histall-comparison-scatter.png')
-pl.savefig('../plots/rfmip-histall-comparison-scatter.pdf')
+    ax_sc[iax].plot([lo, hi], [lo, hi], color='k', lw=0.5, ls='--')
+    ax_sc[iax].set_xlim(lo, hi)
+    ax_sc[iax].set_ylim(lo, hi)
+    ax_sc[iax].set_aspect('equal')
+    ax_sc[iax].set_xlabel('RFMIP piClim-histall ERF (W m$^{-2}$)')
+    ax_sc[iax].set_title(f'({string.ascii_lowercase[n + iax]}) {label} mean', fontsize=7)
+ax_sc[0].set_ylabel('This study, total ERF (W m$^{-2}$)')
+pl.savefig('../plots/rfmip-histall-comparison.png')
+pl.savefig('../plots/rfmip-histall-comparison.pdf')
 
 # %%
 # differences (ours - RFMIP) after removing each method's own BASELINE mean, so that any offset
