@@ -150,5 +150,46 @@ df_summary = pd.DataFrame(rows, columns=['variable', 'scenario', 'year', 'n_mode
 df_summary
 
 # %%
+# Per-model non-CO2 share of warming, as script 08 does for forcing: for each run the ratio of
+# the mean non-CO2 warming to the mean total warming over the last 10 years of the period
+# (2005-2014 historical, 2091-2100 scenarios), relative to 1850-1900; runs with a NaN ratio are
+# dropped and the rest averaged to one value per model.
+windows = {'historical': slice(155, 165)}
+windows.update({scenario: slice(241, 251) for scenario in scenarios})
+
+non_co2_fraction_mean = {}
+for model in results:
+    non_co2_fraction_mean[model] = {}
+    for scenario in ['historical'] + scenarios:
+        if scenario not in results[model]:
+            continue
+        ratios = []
+        for run_data in results[model][scenario].values():
+            t_nonco2 = run_data['temperature_nonco2']
+            t_total = get_series(run_data, 'temperature_total')
+            if len(t_total) < windows[scenario].stop:
+                continue
+            t_nonco2 = t_nonco2 - t_nonco2[baseline].mean()
+            t_total = t_total - t_total[baseline].mean()
+            ratios.append(t_nonco2[windows[scenario]].mean() / t_total[windows[scenario]].mean())
+        ratios = [r for r in ratios if not np.isnan(r)]
+        if len(ratios) > 0:
+            non_co2_fraction_mean[model][scenario] = np.mean(ratios)
+
+non_co2_fraction_mean_df = pd.DataFrame(non_co2_fraction_mean).T[['historical'] + scenarios]
+
+# %%
+non_co2_fraction_mean_df
+
+# %%
+non_co2_fraction_mean_df.mean()
+
+# %%
+non_co2_fraction_mean_df.quantile((0.05, 0.5, 0.95))
+
+# %%
+non_co2_fraction_mean_df.sort_values('historical')
+
+# %%
 df_summary.round(3).to_csv('../output/tables/temperature_2014_2100_multimodel.csv', index=False)
 print(df_summary.round(3).to_string(index=False))
