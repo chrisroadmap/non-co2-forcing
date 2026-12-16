@@ -15,7 +15,7 @@
 # %% [markdown]
 # # TCRE with 2015-24 as the reference decade
 #
-# Same method as 09_estimate-tcre.py (which uses 2005-14 and the historical simulations), but:
+# Same method as 11_estimate-tcre.py (which uses 2005-14 and the historical simulations), but:
 # - warming and non-CO2 fraction are taken over 2015-24;
 # - cumulative emissions run 1875-2019 (09: 1875-2009, i.e. window end shifted by 10 years);
 # - 2015-24 lies beyond the CMIP6 historical simulations, so the non-CO2 fraction comes from
@@ -210,7 +210,7 @@ tcre_summary.round(3)
 # %% [markdown]
 # ## Historical comparison: 2005-14 reference decade (as in 09)
 #
-# Repeats 09_estimate-tcre.py for comparison: 2005-14 warming and non-CO2 fraction from the
+# Repeats 11_estimate-tcre.py for comparison: 2005-14 warming and non-CO2 fraction from the
 # historical simulations, cumulative emissions 1875-2009. With the fixed per-quantity seeds
 # this reproduces the Monte Carlo samples (and numbers) of 09 exactly.
 
