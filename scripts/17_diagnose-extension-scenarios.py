@@ -15,7 +15,7 @@
 # %% [markdown]
 # # EBM forcing fit for the scenario extensions beyond 2100
 #
-# Repeats the forcing fit of 07_estimate-total-future-forcing.py for every run whose CMIP6 data
+# Repeats the forcing fit of 09_estimate-total-future-forcing.py for every run whose CMIP6 data
 # extend to 2200 or later (to 2299/2300 or 2500), using the full length of the data, and plots
 # temperature and TOA imbalance (CMIP6 model vs EBM fit, ensemble members and ensemble mean) in
 # one A4-sized figure, one panel pair per model and scenario. Nothing is written to
