@@ -5,11 +5,14 @@
 
 import glob
 import os
-from pathlib import PurePath
+from pathlib import Path, PurePath
 
 import pandas as pd
 
 print("Making nice 4xCO2 data...")
+
+# resolve all paths relative to the repository, so the script works from any directory
+ROOT = Path(__file__).resolve().parent.parent
 
 # runs shorter than this, or with missing values within it, are dropped, as the
 # calibration uses the first 150 years
@@ -19,8 +22,8 @@ MIN_YEARS = 150
 # is the model's own calendar (e.g. starting in 201 or 6601), so years are numbered
 # from the start of the experiment: X1 is the first year after the CO2 quadrupling.
 sources = {
-    "CMIP6": "../data/cmip6-hbf/cmip_data/*/abrupt-4xCO2/*_abrupt-4xCO2_*_anomalies.txt",
-    "CMIP7": "../data/cmip7_anomalies/cmip_data/*/abrupt-4xCO2/*_abrupt-4xCO2_*_anomalies.csv",
+    "CMIP6": str(ROOT / "data/cmip6-hbf/cmip_data/*/abrupt-4xCO2/*_abrupt-4xCO2_*_anomalies.txt"),
+    "CMIP7": str(ROOT / "data/cmip7_anomalies/cmip_data/*/abrupt-4xCO2/*_abrupt-4xCO2_*_anomalies.csv"),
 }
 
 # where we have more than one ensemble member in a model, there is usually only one well-
@@ -84,6 +87,11 @@ def tabulate(mip_era, pattern):
                 + list(data[var])
             )
 
+    if not lines:
+        raise FileNotFoundError(
+            f"No usable {mip_era} abrupt-4xCO2 files (>= {MIN_YEARS} years) found for {pattern}"
+        )
+
     # rows are as long as the longest run; shorter runs are padded with NaN
     n_years = max(len(line) for line in lines) - len(meta_columns)
     return pd.DataFrame(
@@ -91,15 +99,13 @@ def tabulate(mip_era, pattern):
     )
 
 
-os.makedirs(
-    "../output/calibrations/",
-    exist_ok=True,
-)
+OUT_DIR = ROOT / "output" / "calibrations"
+os.makedirs(OUT_DIR, exist_ok=True)
 
 for mip_era, pattern in sources.items():
     df = tabulate(mip_era, pattern)
     print(f"{mip_era}: {df.climate_model.nunique()} models")
     df.to_csv(
-        f"../output/calibrations/4xCO2_{mip_era.lower()}.csv",
+        OUT_DIR / f"4xCO2_{mip_era.lower()}.csv",
         index=False,
     )
