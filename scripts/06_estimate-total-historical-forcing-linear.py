@@ -21,6 +21,23 @@
 # built from the EBM's response to a unit impulse of forcing. The noise-weighted chi-squared
 # is then minimised exactly with one weighted linear least-squares solve, rather than iteratively.
 # Optionally a second-difference smoothness penalty `LAMBDA_SMOOTH` can be applied (0 = none).
+#
+# This is done for both CMIP6 and CMIP7. CMIP6 outputs are unchanged (`results_historical.pickle`,
+# `piControl_sigma_cmip6.csv`, plots in `plots/diagnostics/*/historical/`). CMIP7 outputs are written
+# alongside as `results_historical_cmip7.pickle`, `piControl_sigma_cmip7.csv` and
+# `plots/diagnostics/*/historical_cmip7/`.
+#
+# CMIP7 also fits the emissions-driven `esm-hist` runs (against `esm-piControl` noise), where the model's
+# own CO2 is available: the `co2` column of the anomaly file, else `data/cmip7_co2`. That CO2 is used for the
+# CO2/non-CO2 split of those runs. Runs without CO2 output (ACCESS-ESM1-6, CanESM6-0-MR) get total forcing
+# only, with the CO2 and non-CO2 forcing set to NaN. Results are stored under the `esm-hist` key of each
+# model, alongside `historical`.
+#
+# CMIP7 caveat: for the concentration-driven `historical` runs the split needs the prescribed CMIP7
+# historical CO2 concentration, which is not in this repository (the esm-hist CO2 is model-simulated and
+# differs from it by several ppm, e.g. 420-426 vs 417 ppm in 2021). The CMIP6 SSP2-4.5 series (CMIP6
+# historical to 2014) is used instead, so the CMIP7 `historical` CO2 and non-CO2 forcing are approximate.
+# The total fitted forcing does not depend on it.
 
 # %%
 import os
@@ -36,54 +53,14 @@ from tqdm.auto import tqdm
 from fair.energy_balance_model import EnergyBalanceModel
 
 # %%
-ebm_df = pd.read_csv('../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv')
+LAMBDA_SMOOTH = 0.0  # weight on squared second differences of F (chi-squared units per (W m-2)^2); 0 = off
 
 
-# %%
 def detrended_variance(x):
     """Variance of a series about its least-squares linear trend (removes drift)."""
     t = np.arange(len(x))
     resid = x - np.polyval(np.polyfit(t, x, 1), t)
     return np.sum(resid ** 2) / (len(x) - 2), len(x) - 2
-
-
-sigma_records = []
-for model in ebm_df.model:
-    files = glob.glob(f'../data/cmip6-hbf/cmip_data/{model}/piControl/*_anomalies.csv')
-    var_T, var_N, dof = [], [], []
-    for file in files:
-        pic = pd.read_csv(file, index_col=0).dropna()
-        if len(pic) < 50:  # too short to say anything useful
-            continue
-        rndt = (pic['rsdt'] - pic['rsut'] - pic['rlut']).values
-        vT, d = detrended_variance(pic['tas'].values)
-        vN, _ = detrended_variance(rndt)
-        var_T.append(vT)
-        var_N.append(vN)
-        dof.append(d)
-    if len(dof) == 0:
-        print(f'No usable piControl for {model}')
-        continue
-    # pool across piControl segments, weighting by degrees of freedom
-    sigma_records.append({
-        'model': model,
-        'sigma_T': np.sqrt(np.average(var_T, weights=dof)),
-        'sigma_N': np.sqrt(np.average(var_N, weights=dof)),
-        'n_years': int(np.sum(dof)) + 2 * len(dof),
-        'n_segments': len(dof),
-    })
-
-sigma_df = pd.DataFrame(sigma_records)
-os.makedirs('../output/calibrations', exist_ok=True)
-sigma_df.to_csv('../output/calibrations/piControl_sigma_cmip6.csv', index=False)
-sigma_df.describe()
-
-# %%
-sigma_lookup = sigma_df.set_index('model')
-
-
-# %%
-LAMBDA_SMOOTH = 0.0  # weight on squared second differences of F (chi-squared units per (W m-2)^2); 0 = off
 
 
 def make_ebm(C1, C2, kappa1, kappa2, epsilon):
@@ -131,9 +108,10 @@ def solve_forcing(tas_truth, rndt_truth, sigma_T, sigma_N, C1, C2, kappa1, kappa
 
 # %%
 # sanity check: the matrix representation reproduces a direct EBM run
+_ebm_check = pd.read_csv('../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv')
 _rng = np.random.default_rng(0)
 _F = _rng.normal(size=50)
-_row = ebm_df.iloc[0]
+_row = _ebm_check.iloc[0]
 _pars = (_row.C1, _row.C2, _row.kappa1, _row.kappa2, _row.epsilon)
 _A_T, _A_N = response_matrices(50, *_pars)
 _ebm = make_ebm(*_pars)
@@ -144,87 +122,34 @@ np.testing.assert_allclose(_A_N @ _F, _ebm.toa_imbalance, atol=1e-10)
 
 
 # %%
-overrides = {}
-for idx, row in ebm_df.iterrows():
-    overrides[row.model] = 'r*' + row.run[-6:]
+# where each MIP era keeps its data and outputs. CMIP6 paths are those used by the later scripts.
+eras = {
+    'cmip6': {
+        'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv',
+        'data_dir': '../data/cmip6-hbf/cmip_data',
+        'sigma_file': '../output/calibrations/piControl_sigma_cmip6.csv',
+        'pickle_file': '../output/results_historical.pickle',
+        'plot_subdir': 'historical',
+    },
+    'cmip7': {
+        'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7.csv',
+        'data_dir': '../data/cmip7_anomalies/cmip_data',
+        'sigma_file': '../output/calibrations/piControl_sigma_cmip7.csv',
+        'pickle_file': '../output/results_historical_cmip7.pickle',
+        'plot_subdir': 'historical_cmip7',
+    },
+}
 
-# %%
-overrides
+df_co2_conc_ssp = pd.read_csv('../data/ssp_co2_concentration.csv', index_col=0)
+co2_conc = df_co2_conc_ssp.loc[:, 'ssp245'].values
 
-# %%
-overrides['GISS-E2-1-G'] = 'r*i1p1f2'
-overrides['GISS-E2-1-H'] = 'r*i1p1f2'
-overrides['CanESM5'] = 'r*i1p2f1'
+x0 = 284.316999854786
 
 
-# %%
-len(overrides)
+def myhre(x, alpha):
+    return alpha * np.log(x / x0)
 
-# %%
-data = {}
 
-for idx, row in tqdm(ebm_df.iterrows(), total=len(overrides)):
-    if row.model not in sigma_lookup.index:
-        continue
-    available_files = glob.glob(f"../data/cmip6-hbf/cmip_data/{row.model}/historical/*_{overrides[row.model]}_*")
-    if len(available_files) == 0:
-        continue
-    sigma_T = sigma_lookup.loc[row.model, 'sigma_T']
-    sigma_N = sigma_lookup.loc[row.model, 'sigma_N']
-    data[row.model] = {}
-    data[row.model]['historical'] = {}
-    for file in available_files:
-        run = PurePath(file).parts[6].split("_")[2]
-
-        # remove short and fast warming runs from EC-Earth3
-        if row.model == 'EC-Earth3':
-            if int(run.split('i')[0][1:]) >= 100:
-                continue
-        data[row.model]['historical'][run] = {}
-        hist_df = pd.read_csv(file, index_col=0)
-        hist_df['rndt'] = hist_df['rsdt'] - hist_df['rsut'] - hist_df['rlut']
-
-        # AWI has NaN tas in 1850 - relatively safe to call it zero
-        if row.model == 'AWI-CM-1-1-MR':
-            hist_df.loc[1850, 'tas'] = 0
-
-        # TODO: remove short run 1 and run 4 from E3SM-1-0
-        # TODO: remove r10 from EC-Earth3-Veg - missing 1880
-
-        # EBM parameters
-        C1 = row.C1
-        C2 = row.C2
-        kappa1 = row.kappa1
-        kappa2 = row.kappa2
-        epsilon = row.epsilon
-
-        # exact weighted least-squares solve for the forcing
-        forcing_fitted, chi2 = solve_forcing(
-            hist_df.tas.values, hist_df.rndt.values, sigma_T, sigma_N, C1, C2, kappa1, kappa2, epsilon
-        )
-
-        # run EBM one more time in forward mode with forcing
-        ebm = make_ebm(C1, C2, kappa1, kappa2, epsilon)
-        ebm.add_forcing(forcing_fitted, timestep=1)
-        ebm.run()
-
-        data[row.model]['historical'][run]['temperature_fitted'] = ebm.temperature[:, 0]
-        data[row.model]['historical'][run]['temperature_truth'] = hist_df.tas.values
-        data[row.model]['historical'][run]['toa_fitted'] = ebm.toa_imbalance
-        data[row.model]['historical'][run]['toa_truth'] = hist_df.rndt.values
-        data[row.model]['historical'][run]['forcing_fitted'] = forcing_fitted
-        data[row.model]['historical'][run]['sigma_T'] = sigma_T
-        data[row.model]['historical'][run]['sigma_N'] = sigma_N
-        data[row.model]['historical'][run]['chi2'] = chi2
-
-# %%
-# # manual trimming - EC-Earth3 simulations with r>100 are too short and warm very quickly
-# ecearth3_runs = list(data['EC-Earth3']['historical'].keys())
-# for run in ecearth3_runs:
-#     if int(run.split('i')[0][1:]) >= 100:
-#         del data['EC-Earth3']['historical'][run]
-
-# %%
 def make_grid(n, ncols_max=6, panel=(3.2, 2.4)):
     """Roughly 4:3 landscape grid with no more empty panels than needed."""
     ncols = min(n, ncols_max, int(np.ceil(np.sqrt(n * 4 / 3))))
@@ -240,86 +165,210 @@ def make_grid(n, ncols_max=6, panel=(3.2, 2.4)):
     return fig, ax
 
 
-# %%
-os.makedirs('../plots/diagnostics/temperature/historical', exist_ok=True)
-for idx, row in ebm_df.iterrows():
-    if row.model not in data:
-        continue
-    n_runs = len(data[row.model]['historical'])
-    fig, ax = make_grid(n_runs)
-    for irun, run in enumerate(data[row.model]['historical']):
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['temperature_fitted'])), data[row.model]['historical'][run]['temperature_fitted'], color='k')
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['temperature_fitted'])), data[row.model]['historical'][run]['temperature_truth'], color='b')
-        ax[irun].set_title(f'{row.model}, {run}')
-    fig.tight_layout()
-    pl.savefig(f'../plots/diagnostics/temperature/historical/{row.model}.png')
-    pl.close(fig)
+def piControl_sigma(ebm_df, data_dir, control='piControl'):
+    """Noise level of T and N in each model from the detrended control run."""
+    records = []
+    for model in ebm_df.model:
+        files = glob.glob(f'{data_dir}/{model}/{control}/*_anomalies.csv')
+        var_T, var_N, dof = [], [], []
+        for file in files:
+            pic = pd.read_csv(file, index_col=0).dropna()
+            if len(pic) < 50:  # too short to say anything useful
+                continue
+            rndt = (pic['rsdt'] - pic['rsut'] - pic['rlut']).values
+            vT, d = detrended_variance(pic['tas'].values)
+            vN, _ = detrended_variance(rndt)
+            var_T.append(vT)
+            var_N.append(vN)
+            dof.append(d)
+        if len(dof) == 0:
+            print(f'No usable {control} for {model}')
+            continue
+        # pool across piControl segments, weighting by degrees of freedom
+        records.append({
+            'model': model,
+            'sigma_T': np.sqrt(np.average(var_T, weights=dof)),
+            'sigma_N': np.sqrt(np.average(var_N, weights=dof)),
+            'n_years': int(np.sum(dof)) + 2 * len(dof),
+            'n_segments': len(dof),
+        })
+    return pd.DataFrame(records)
+
+
+def read_co2(model, experiment, run, file_df):
+    """The model's own annual CO2 (ppm) for an emissions-driven run, or None if not available."""
+    if 'co2' in file_df.columns and file_df['co2'].notna().all():
+        return file_df['co2'].values
+    co2_file = f'../data/cmip7_co2/cmip_data/{model}/{experiment}/{model}_{experiment}_{run}_co2.csv'
+    if os.path.exists(co2_file):
+        return pd.read_csv(co2_file, index_col=0)['co2'].values
+    return None
+
+
+def run_era(era):
+    cfg = eras[era]
+    ebm_df = pd.read_csv(cfg['ebm_file'])
+    # one calibration per model (CMIP7 FGOALS-g3-5 has two members; use the first)
+    ebm_df = ebm_df.drop_duplicates(subset='model', keep='first').reset_index(drop=True)
+    print(f'--- {era.upper()}: {len(ebm_df)} models ---')
+
+    # experiments to fit, with the control run that sets the noise level of each
+    experiments = {'historical': 'piControl'}
+    if era == 'cmip7':
+        experiments['esm-hist'] = 'esm-piControl'
+
+    sigma_tables = {
+        experiment: piControl_sigma(ebm_df, cfg['data_dir'], control)
+        for experiment, control in experiments.items()
+    }
+    os.makedirs('../output/calibrations', exist_ok=True)
+    if era == 'cmip6':
+        sigma_tables['historical'].to_csv(cfg['sigma_file'], index=False)
+    else:
+        pd.concat(
+            [t.assign(control=experiments[e]) for e, t in sigma_tables.items()]
+        ).to_csv(cfg['sigma_file'], index=False)
+
+    # which ensemble members of the historical run go with each calibration: same i, p and f as
+    # the calibrated abrupt-4xCO2 run, apart from the exceptions below
+    overrides = {row.model: 'r*' + row.run[-6:] for _, row in ebm_df.iterrows()}
+    if era == 'cmip6':
+        overrides['GISS-E2-1-G'] = 'r*i1p1f2'
+        overrides['GISS-E2-1-H'] = 'r*i1p1f2'
+        overrides['CanESM5'] = 'r*i1p2f1'
+    else:
+        # the UKESM1-3-LL historical runs use forcing index f2; its other runs use f1
+        overrides['UKESM1-3-LL'] = 'r*i1p1f2'
+    # esm-hist members: any forcing index (UKESM1-3-LL r7 and r8 are f2, the rest f1)
+    esm_overrides = {model: pattern[:-1] + '*' for model, pattern in
+                     {row.model: 'r*' + row.run[-6:] for _, row in ebm_df.iterrows()}.items()}
+
+    data = {}
+    for experiment in experiments:
+        sigma_lookup = sigma_tables[experiment].set_index('model')
+        patterns = overrides if experiment == 'historical' else esm_overrides
+        for idx, row in tqdm(ebm_df.iterrows(), total=len(ebm_df), desc=experiment):
+            if row.model not in sigma_lookup.index:
+                continue
+            available_files = sorted(glob.glob(
+                f"{cfg['data_dir']}/{row.model}/{experiment}/*_{patterns[row.model]}_*"
+            ))
+            if len(available_files) == 0:
+                print(f'No {experiment} runs for {row.model}')
+                continue
+            sigma_T = sigma_lookup.loc[row.model, 'sigma_T']
+            sigma_N = sigma_lookup.loc[row.model, 'sigma_N']
+            runs_out = {}
+            for file in available_files:
+                run = PurePath(file).name.split("_")[2]
+
+                # remove short and fast warming runs from EC-Earth3
+                if row.model == 'EC-Earth3':
+                    if int(run.split('i')[0][1:]) >= 100:
+                        continue
+                hist_df = pd.read_csv(file, index_col=0)
+                hist_df['rndt'] = hist_df['rsdt'] - hist_df['rsut'] - hist_df['rlut']
+
+                # AWI has NaN tas in 1850 - relatively safe to call it zero
+                if row.model == 'AWI-CM-1-1-MR':
+                    hist_df.loc[1850, 'tas'] = 0
+
+                # TODO: remove short run 1 and run 4 from E3SM-1-0
+                # TODO: remove r10 from EC-Earth3-Veg - missing 1880
+
+                if hist_df[['tas', 'rndt']].isna().any().any():
+                    print(f'Skipping {row.model} {experiment} {run}: missing values')
+                    continue
+
+                # exact weighted least-squares solve for the forcing
+                forcing_fitted, chi2 = solve_forcing(
+                    hist_df.tas.values, hist_df.rndt.values, sigma_T, sigma_N,
+                    row.C1, row.C2, row.kappa1, row.kappa2, row.epsilon
+                )
+
+                # run EBM one more time in forward mode with forcing
+                ebm = make_ebm(row.C1, row.C2, row.kappa1, row.kappa2, row.epsilon)
+                ebm.add_forcing(forcing_fitted, timestep=1)
+                ebm.run()
+
+                # CO2 and non-CO2 forcing: prescribed concentration for historical, the run's own
+                # CO2 for esm-hist (NaN where the run has none)
+                n = len(forcing_fitted)
+                if experiment == 'historical':
+                    co2 = co2_conc[:n]
+                else:
+                    co2 = read_co2(row.model, experiment, run, hist_df.reset_index())
+                    if co2 is None or len(co2) < n:
+                        co2 = np.full(n, np.nan)
+                    co2 = co2[:n]
+                forcing_co2 = myhre(co2, row.F_4xCO2 / np.log(4))
+
+                runs_out[run] = {
+                    'temperature_fitted': ebm.temperature[:, 0],
+                    'temperature_truth': hist_df.tas.values,
+                    'toa_fitted': ebm.toa_imbalance,
+                    'toa_truth': hist_df.rndt.values,
+                    'forcing_fitted': forcing_fitted,
+                    'sigma_T': sigma_T,
+                    'sigma_N': sigma_N,
+                    'chi2': chi2,
+                    'forcing_co2': forcing_co2,
+                    'forcing_nonco2': forcing_fitted - forcing_co2,
+                }
+            if runs_out:
+                data.setdefault(row.model, {})[experiment] = runs_out
+
+    # diagnostic plots
+    panels = {
+        'temperature': [('temperature_fitted', 'k'), ('temperature_truth', 'b')],
+        'toa': [('toa_fitted', 'k'), ('toa_truth', 'b')],
+        'forcing': [('forcing_fitted', 'k')],
+        'forcing_nonco2': [('forcing_nonco2', 'k')],
+    }
+    for experiment in experiments:
+        for name, series in panels.items():
+            outdir = f"../plots/diagnostics/{name}/{cfg['plot_subdir']}"
+            if experiment != 'historical':
+                outdir = f"../plots/diagnostics/{name}/{experiment}_{era}"
+            os.makedirs(outdir, exist_ok=True)
+            for model in ebm_df.model:
+                if model not in data or experiment not in data[model]:
+                    continue
+                runs = data[model][experiment]
+                if name == 'forcing_nonco2' and all(np.isnan(r['forcing_nonco2']).all() for r in runs.values()):
+                    continue
+                fig, ax = make_grid(len(runs))
+                for irun, run in enumerate(runs):
+                    for key, color in series:
+                        y = runs[run][key]
+                        ax[irun].plot(np.arange(1850, 1850 + len(y)), y, color=color)
+                    ax[irun].set_title(f'{model}, {run}')
+                fig.tight_layout()
+                pl.savefig(f'{outdir}/{model}.png')
+                pl.close(fig)
+
+    with open(cfg['pickle_file'], 'wb') as handle:
+        pickle.dump(data, handle, protocol=pickle.HIGHEST_PROTOCOL)
+    return data, pd.concat([t.assign(control=experiments[e]) for e, t in sigma_tables.items()])
+
 
 # %%
-os.makedirs('../plots/diagnostics/toa/historical', exist_ok=True)
-for idx, row in ebm_df.iterrows():
-    if row.model not in data:
-        continue
-    n_runs = len(data[row.model]['historical'])
-    fig, ax = make_grid(n_runs)
-    for irun, run in enumerate(data[row.model]['historical']):
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['toa_fitted'])), data[row.model]['historical'][run]['toa_fitted'], color='k')
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['toa_truth'])), data[row.model]['historical'][run]['toa_truth'], color='b')
-        ax[irun].set_title(f'{row.model}, {run}')
-    fig.tight_layout()
-    pl.savefig(f'../plots/diagnostics/toa/historical/{row.model}.png')
-    pl.close(fig)
+data_cmip6, sigma_cmip6 = run_era('cmip6')
 
 # %%
-os.makedirs('../plots/diagnostics/forcing/historical', exist_ok=True)
-for idx, row in ebm_df.iterrows():
-    if row.model not in data:
-        continue
-    n_runs = len(data[row.model]['historical'])
-    fig, ax = make_grid(n_runs)
-    for irun, run in enumerate(data[row.model]['historical']):
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['forcing_fitted'])), data[row.model]['historical'][run]['forcing_fitted'], color='k')
-        ax[irun].set_title(f'{row.model}, {run}')
-    fig.tight_layout()
-    pl.savefig(f'../plots/diagnostics/forcing/historical/{row.model}.png')
-    pl.close(fig)
+data_cmip7, sigma_cmip7 = run_era('cmip7')
 
 # %%
-# estimate CO2 and non-CO2 forcing
-df_co2_conc_ssp = pd.read_csv('../data/ssp_co2_concentration.csv', index_col=0)
-alpha = ebm_df['F_4xCO2'] / np.log(4)
-
-x0=284.316999854786
-
-def myhre(x, alpha):
-    return alpha * np.log(x/x0)
-
-co2_conc = df_co2_conc_ssp.loc[:, 'ssp245'].values
-
-for idx, row in ebm_df.iterrows():
-    if row.model not in data:
-        continue
-    for irun, run in enumerate(data[row.model]['historical']):
-        sim_length = len(data[row.model]['historical'][run]['forcing_fitted'])
-        data[row.model]['historical'][run]['forcing_co2'] = myhre(co2_conc[:sim_length], ebm_df.loc[ebm_df.model==row.model, ['F_4xCO2']].values[0,0] / np.log(4))
-        data[row.model]['historical'][run]['forcing_nonco2'] = data[row.model]['historical'][run]['forcing_fitted'] - data[row.model]['historical'][run]['forcing_co2']
+sigma_cmip7
 
 # %%
-os.makedirs('../plots/diagnostics/forcing_nonco2/historical', exist_ok=True)
-for idx, row in ebm_df.iterrows():
-    if row.model not in data:
-        continue
-    n_runs = len(data[row.model]['historical'])
-    fig, ax = make_grid(n_runs)
-    for irun, run in enumerate(data[row.model]['historical']):
-        ax[irun].plot(np.arange(1850, 1850+len(data[row.model]['historical'][run]['forcing_nonco2'])), data[row.model]['historical'][run]['forcing_nonco2'], color='k')
-        ax[irun].set_title(f'{row.model}, {run}')
-    fig.tight_layout()
-    pl.savefig(f'../plots/diagnostics/forcing_nonco2/historical/{row.model}.png')
-    pl.close(fig)
-
-# %%
-with open('../output/results_historical.pickle', 'wb') as handle:
-    pickle.dump(data, handle, protocol=pickle.HIGHEST_PROTOCOL)
-
-# %%
+# CMIP7 fit quality: chi-squared per data point, mean over members, for a quick sanity check
+pd.DataFrame({
+    (model, experiment): {
+        'n_members': len(runs),
+        'chi2_per_point': np.mean([r['chi2'] / (2 * len(r['forcing_fitted'])) for r in runs.values()]),
+        'has_co2': not np.isnan(next(iter(runs.values()))['forcing_co2']).all(),
+    }
+    for model, d in data_cmip7.items()
+    for experiment, runs in d.items()
+}).T

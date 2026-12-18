@@ -18,8 +18,9 @@
 # CMIP6: the EBM calibrated to 150 years of abrupt-4xCO2, against 1pctCO2 tas and rndt.
 #
 # CMIP7: the three EBM calibrations (to 150 years, 300 years and the full length of the
-# abrupt-4xCO2 run), against 1pctCO2 tas. The CMIP7 1pctCO2 data have no radiation
-# variables, so there is no CMIP7 rndt plot.
+# abrupt-4xCO2 run), against 1pctCO2 tas and, where the exported anomaly files carry
+# rlut, rsut and rsdt, the top-of-atmosphere imbalance N (rndt). Runs without radiation
+# are left out of the N plot.
 
 # %%
 import os
@@ -304,3 +305,90 @@ fig.legend(
 )
 fig.tight_layout(rect=(0, 0.1, 1, 1))
 pl.savefig("../plots/1pctCO2-validation-tas-cmip7.png")
+
+# %% [markdown]
+# ### CMIP7 top-of-atmosphere imbalance (N)
+#
+# As above, but for N = rsdt - rsut - rlut. Only runs whose anomaly file has all three
+# radiation columns (written by `export_anomalies.py` when the 1pctCO2 run and its control
+# both have them) are shown.
+
+# %%
+runs7_n = []
+for model, run, file in runs7:
+    cols = pd.read_csv(file, nrows=0).columns
+    if {"rlut", "rsut", "rsdt"} <= set(cols):
+        runs7_n.append((model, run, file))
+    else:
+        print(f"No CMIP7 1pctCO2 radiation for {model} {run}: left out of the N plot")
+
+# %%
+if not runs7_n:
+    print("No CMIP7 1pctCO2 run has radiation output, so there is no CMIP7 N plot")
+else:
+    nrows7n = int(np.ceil(len(runs7_n) / ncols7))
+    fig, ax = pl.subplots(
+        nrows7n,
+        ncols7,
+        figsize=(18 / 2.54, (5 * nrows7n + 1.5) / 2.54),
+        sharex=True,
+        sharey=True,
+        squeeze=False,
+    )
+    fit_handles = {}
+
+    for idx, (model, run, file) in enumerate(runs7_n):
+        axi = ax[idx // ncols7, idx % ncols7]
+        df_esm = pd.read_csv(file)
+        rndt = (df_esm["rsdt"] - df_esm["rsut"] - df_esm["rlut"]).values
+        years = np.arange(1, len(rndt) + 1)
+        (esm_handle,) = axi.plot(years, rndt, color="0.5", lw=1)
+
+        for fit, df in ebm7.items():
+            match = df[(df["model"] == model) & (df["run"] == run)]
+            if match.empty:
+                continue
+            row = match.iloc[0]
+            ebm = EnergyBalanceModel(
+                ocean_heat_capacity=[row.C1, row.C2],
+                ocean_heat_transfer=[row.kappa1, row.kappa2],
+                deep_ocean_efficacy=row.epsilon,
+            )
+            ebm.add_forcing(
+                myhre(1.01 ** np.arange(len(rndt) + 1) * x0, row.alpha), timestep=1
+            )
+            ebm.run()
+            (fit_handles[fit],) = axi.plot(
+                years, ebm.toa_imbalance[1:], color=cmip7_colors[fit], lw=1
+            )
+
+        axi.set_title(model, fontsize=7)
+        if idx % ncols7 == 0:
+            axi.set_ylabel("W m$^{-2}$")
+        if idx // ncols7 == nrows7n - 1:
+            axi.set_xlabel("Year")
+
+    for idx in range(len(runs7_n), nrows7n * ncols7):
+        ax[idx // ncols7, idx % ncols7].set_visible(False)
+
+    for axi in ax.flat:
+        axi.set_xlim(0, 170)
+        axi.set_ylim(-1, 4)
+        axi.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(50))
+        axi.xaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator(5))
+
+    fig.legend(
+        [esm_handle] + list(fit_handles.values()),
+        ["ESM 1pctCO2"]
+        + [
+            f"EBM calibrated to {fit} of abrupt-4xCO2"
+            if fit != "full"
+            else "EBM calibrated to full abrupt-4xCO2 run"
+            for fit in fit_handles
+        ],
+        loc="lower center",
+        ncol=2,
+        frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.png")
