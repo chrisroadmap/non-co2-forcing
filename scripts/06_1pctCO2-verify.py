@@ -40,7 +40,7 @@ pl.style.use('../defaults.mplstyle')
 # %%
 x0=284.316999854786
 
-def myhre(x, alpha):
+def myhre(x, alpha, x0=x0):
     return alpha * np.log(x/x0)
 
 co2_conc_1pct = 1.01 ** np.arange(151) * x0
@@ -199,6 +199,11 @@ pl.savefig('../plots/1pctCO2-validation-rndt.png')
 # 1% per year CO2 increase (index 0 of the EBM is its initial state), as in scripts 03 and 04.
 
 # %%
+# the 1% per year increase starts from the CMIP7 1850 CO2 concentration, not the CMIP6 one above
+x0_cmip7 = pd.read_csv('../data/cmip7_co2_concentration.csv', index_col=0).loc[1850, 'scen7-m']
+print(f'1850 CO2: CMIP6 {x0:.3f} ppm, CMIP7 {x0_cmip7:.3f} ppm')
+
+# %%
 cmip7_fits = {
     "150 yr": "",
     "300 yr": "_300yr",
@@ -258,7 +263,7 @@ for idx, (model, run, file) in enumerate(runs7):
             deep_ocean_efficacy=row.epsilon,
         )
         ebm.add_forcing(
-            myhre(1.01 ** np.arange(len(tas) + 1) * x0, row.alpha), timestep=1
+            myhre(1.01 ** np.arange(len(tas) + 1) * x0_cmip7, row.alpha, x0_cmip7), timestep=1
         )
         ebm.run()
         (fit_handles[fit],) = axi.plot(
@@ -355,7 +360,7 @@ else:
                 deep_ocean_efficacy=row.epsilon,
             )
             ebm.add_forcing(
-                myhre(1.01 ** np.arange(len(rndt) + 1) * x0, row.alpha), timestep=1
+                myhre(1.01 ** np.arange(len(rndt) + 1) * x0_cmip7, row.alpha, x0_cmip7), timestep=1
             )
             ebm.run()
             (fit_handles[fit],) = axi.plot(

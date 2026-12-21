@@ -29,7 +29,7 @@
 # 6. compute the lags N-F and T-F (positive = peaks later than F).
 #
 # A second figure adds the peak of CO2 emissions (RCMIP, IMAGE SSP1-1.9 and SSP1-2.6) and of the
-# CO2 forcing (log-CO2 formula from the SSP concentrations, as in script 06).
+# CO2 forcing (log-CO2 formula from the SSP concentrations, as in script 07).
 
 # %%
 import os

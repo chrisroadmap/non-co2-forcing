@@ -16,7 +16,7 @@
 # # Temperature contribution from CO2 and non-CO2 forcing
 #
 # Drives each model's calibrated two-layer EBM separately with the CO2 forcing and the
-# non-CO2 forcing derived in scripts 06 and 09. The EBM is linear, so
+# non-CO2 forcing derived in scripts 07 and 10. The EBM is linear, so
 # `temperature_co2 + temperature_nonco2 == temperature_fitted` (checked below).
 #
 # Outputs:
@@ -24,7 +24,7 @@
 #   (annual, from 1850) of `temperature_co2`, `temperature_nonco2`
 # - `../output/tables/temperature_2014_2100_multimodel.csv`: multi-model mean and range of
 #   total warming and warming from CO2 and non-CO2 forcing in 2014 (historical) and 2100 (scenarios),
-#   summarised in the same way as the forcing table from script 15
+#   summarised in the same way as the forcing table from script 16
 
 # %%
 import os
@@ -40,7 +40,7 @@ with open('../output/results_scenarios.pickle', 'rb') as handle:
 
 ebm_df = pd.read_csv('../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv').set_index('model')
 
-# same exclusion as script 11: odd offset in 1pctCO2 and a warm-started historical run
+# same exclusion as script 12: odd offset in 1pctCO2 and a warm-started historical run
 data.pop('KIOST-ESM', None)
 
 
@@ -83,11 +83,11 @@ with open('../output/results_temperature_attribution.pickle', 'wb') as handle:
     pickle.dump(results, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
 # %%
-# Summary in the same way as script 15: runs are averaged to one series per model, the
+# Summary in the same way as script 16: runs are averaged to one series per model, the
 # multi-model mean and range (min to max across model means) are taken in 2014 (historical)
 # and 2100 (scenarios). Warming is relative to each model's own 1850-1900 mean.
 
-# same exclusions as script 15 (guarded in case they have already been dropped upstream)
+# same exclusions as script 16 (guarded in case they have already been dropped upstream)
 for model, scenario, run in [
     ('E3SM-1-0', 'historical', 'r1i1p1f1'),
     ('E3SM-1-0', 'historical', 'r4i1p1f1'),
@@ -150,7 +150,7 @@ df_summary = pd.DataFrame(rows, columns=['variable', 'scenario', 'year', 'n_mode
 df_summary
 
 # %%
-# Per-model non-CO2 share of warming, as script 10 does for forcing: for each run the ratio of
+# Per-model non-CO2 share of warming, as script 11 does for forcing: for each run the ratio of
 # the mean non-CO2 warming to the mean total warming over the last 10 years of the period
 # (2005-2014 historical, 2091-2100 scenarios), relative to 1850-1900; runs with a NaN ratio are
 # dropped and the rest averaged to one value per model.

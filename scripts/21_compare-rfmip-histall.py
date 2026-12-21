@@ -15,7 +15,7 @@
 # %% [markdown]
 # # Comparison with RFMIP transient piClim-histall effective radiative forcing
 #
-# Compares the total ERF diagnosed with our method (script 09, `forcing_fitted`, historical
+# Compares the total ERF diagnosed with our method (script 10, `forcing_fitted`, historical
 # extended with SSP2-4.5) with the transient `piClim-histall` ERF from RFMIP tier 2
 # (`data/rfmip_cmip6_tier2_erf.pickle`, 1850-2100, following SSP2-4.5 after 2014).
 #
@@ -69,7 +69,7 @@ periods = [('1995-2014', 1995, 2014), ('2041-2060', 2041, 2060), ('2081-2099', 2
 
 # %%
 def model_mean(runs):
-    """Mean over the runs of full (longest) length; shorter runs are dropped (as in script 15)."""
+    """Mean over the runs of full (longest) length; shorter runs are dropped (as in script 16)."""
     n = max(len(r) for r in runs)
     full = [r for r in runs if len(r) == n]
     return np.mean(full, axis=0), len(full)
