@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -27,102 +27,127 @@ pl.rcParams['xtick.major.size'] = 0
 #pl.rcParams['xtick.bottom'] = False
 
 # %%
-with open('../output/results_historical.pickle', 'rb') as handle:
-    data = pickle.load(handle)
+# CMIP6 and CMIP7 are treated alike. CMIP6 outputs keep their names; CMIP7 outputs have a `-cmip7` suffix.
+# Only the concentration-driven `historical` runs are shown (the CMIP7 `esm-hist` runs are not).
+# Periods are means over the annual series starting in 1850, relative to 1850 (zero forcing).
+# CMIP6 historical simulations end in 2014; CMIP7 ones run to 2021, so CMIP7 also shows 2012-21.
+eras = {
+    'CMIP6': {
+        'pickle': '../output/results_historical.pickle',
+        'suffix': '',
+        # has a strange offset issue in 1pctCO2 and historical simulation also starts a bit warm - better to not trust
+        'exclude': ['KIOST-ESM'],
+        'periods': {'2005-14': (2005, 2014)},
+    },
+    'CMIP7': {
+        'pickle': '../output/results_historical_cmip7.pickle',
+        'suffix': '-cmip7',
+        'exclude': [],
+        'periods': {'2005-14': (2005, 2014), '2012-21': (2012, 2021)},
+    },
+}
+# colours of the CMIP7 periods: slots 1 and 2 of the cmip7-analysis palette (palette.py), as in scripts 03 and 04
+from palette import SLOTS
+period_colors = {'2005-14': SLOTS[0], '2012-21': SLOTS[1]}
+
 
 # %%
-len(data.keys())
+def diagnose(era):
+    cfg = eras[era]
+    periods = cfg['periods']
+    with open(cfg['pickle'], 'rb') as handle:
+        data = pickle.load(handle)
+    for model in cfg['exclude']:
+        del data[model]
+    print(f'{era}: {len(data)} models')
+
+    # per period: run values and the mean over runs (runs with NaN CO2 forcing are left out of the mean)
+    fraction = {period: {} for period in periods}
+    absolute = {period: {} for period in periods}
+    for period, (first, last) in periods.items():
+        window = slice(first - 1850, last - 1850 + 1)
+        for model in data.keys():
+            fraction[period][model] = {}
+            absolute[period][model] = {}
+            for run, result in data[model]['historical'].items():
+                fraction[period][model][run] = (
+                    result['forcing_nonco2'][window].mean() / result['forcing_fitted'][window].mean()
+                )
+                absolute[period][model][run] = result['forcing_nonco2'][window].mean()
+            valid = [v for v in fraction[period][model].values() if not np.isnan(v)]
+            fraction[period][model]['mean'] = np.sum(valid) / len(valid)
+            valid = [absolute[period][model][r] for r, v in fraction[period][model].items()
+                     if r != 'mean' and not np.isnan(v)]
+            absolute[period][model]['mean'] = np.sum(valid) / len(valid)
+
+    # models are ordered by the mean of the first period
+    first_period = next(iter(periods))
+    fraction_mean_df = pd.DataFrame(
+        {period: {model: fraction[period][model]['mean'] for model in data} for period in periods}
+    )
+    absolute_mean_df = pd.DataFrame(
+        {period: {model: absolute[period][model]['mean'] for model in data} for period in periods}
+    )
+
+    def plot(values, mean_df, ylim, title, filename, ylabel=None, yticks=None):
+        fig, ax = pl.subplots(figsize=(18/2.54, 10/2.54))
+        order = mean_df.sort_values(first_period).index
+        for fillbounds in np.arange(-0.5, len(data.keys()), 2):
+            ax.fill_between([fillbounds, fillbounds+1], *ylim, color='0.95')
+        handles = {}
+        for iperiod, period in enumerate(periods):
+            # several periods are placed side by side within each model's slot
+            offset = 0 if len(periods) == 1 else (iperiod - (len(periods) - 1) / 2) * 0.3
+            color = '0.6' if len(periods) == 1 else period_colors[period]
+            mean_color = 'k' if len(periods) == 1 else period_colors[period]
+            for imodel, model in enumerate(order):
+                for run in data[model]['historical']:
+                    ax.scatter(imodel + offset, values[period][model][run], marker='x', color=color,
+                               s=9, alpha=1 if len(periods) == 1 else 0.5)
+                handles[period] = ax.scatter(
+                    imodel + offset, mean_df.loc[model, period], marker='_', color=mean_color, s=49
+                )
+        ax.axhline(0, ls=':', color='k')
+        ax.set_xticks(np.arange(len(mean_df)))
+        if yticks is not None:
+            ax.set_yticks(yticks)
+        ax.set_xticklabels(order, rotation=90)
+        ax.set_xlim(-0.8, len(data.keys())-0.2)
+        ax.set_ylim(*ylim)
+        ax.set_title(title)
+        if ylabel is not None:
+            ax.set_ylabel(ylabel)
+        if len(periods) > 1:
+            ax.legend(list(handles.values()), [f'{period} mean' for period in handles],
+                      loc='upper left', frameon=False, ncol=len(periods))
+        fig.tight_layout()
+        pl.savefig(filename)
+        return fig
+
+    suffix = cfg['suffix']
+    period_text = ' and '.join(periods)
+    plot(
+        fraction, fraction_mean_df, (-0.75, 0.4),
+        f'non-CO$_2$ forcing fraction in {era} historical simulations, {period_text} relative to 1850',
+        f'../plots/non-co2-fraction-historical{suffix}.png',
+    )
+    plot(
+        absolute, absolute_mean_df, (-0.8, 1.2),
+        f'non-CO$_2$ forcing in {era} historical simulations, {period_text} relative to 1850',
+        f'../plots/non-co2-absolute-historical{suffix}.png',
+        ylabel='W m$^{-2}$', yticks=np.arange(-0.8, 1.4, 0.2),
+    )
+    return fraction_mean_df, absolute_mean_df
+
 
 # %%
-data['UKESM1-0-LL']['historical'].keys()
+fraction_cmip6, absolute_cmip6 = diagnose('CMIP6')
 
 # %%
-# has a strange offset issue in 1pctCO2 and historical simulation also starts a bit warm - better to not trust
-del data['KIOST-ESM']
+fraction_cmip6.sort_values('2005-14')
 
 # %%
-len(data.keys())
+fraction_cmip7, absolute_cmip7 = diagnose('CMIP7')
 
 # %%
-ebm_df = pd.read_csv('../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv')
-
-# %%
-non_co2_fraction = {}
-non_co2_absolute = {}
-for model in data.keys():
-    non_co2_fraction[model] = {}
-    non_co2_absolute[model] = {}
-    n_runs = len(data[model]['historical'])
-    tempsum_fraction = 0
-    tempsum_absolute = 0
-    for irun, run in enumerate(data[model]['historical']):
-        non_co2_fraction[model][run] = (
-            data[model]['historical'][run]['forcing_nonco2'][155:165].mean() / 
-            data[model]['historical'][run]['forcing_fitted'][155:165].mean()
-        )
-        non_co2_absolute[model][run] = data[model]['historical'][run]['forcing_nonco2'][155:165].mean()
-        if not np.isnan(non_co2_fraction[model][run]):
-            tempsum_fraction = tempsum_fraction + non_co2_fraction[model][run]
-            tempsum_absolute = tempsum_absolute + data[model]['historical'][run]['forcing_nonco2'][155:165].mean()
-        else:
-            n_runs = n_runs - 1
-    non_co2_fraction[model]['mean'] = tempsum_fraction / n_runs
-    non_co2_absolute[model]['mean'] = tempsum_absolute / n_runs
-
-# %%
-non_co2_fraction_mean = {}
-non_co2_absolute_mean = {}
-for model in data.keys():
-    non_co2_fraction_mean[model] = non_co2_fraction[model]['mean']
-    non_co2_absolute_mean[model] = non_co2_absolute[model]['mean']
-
-non_co2_fraction_mean_df = pd.DataFrame(non_co2_fraction_mean, index = ['mean']).T
-non_co2_absolute_mean_df = pd.DataFrame(non_co2_absolute_mean, index = ['mean']).T
-
-# %%
-non_co2_fraction_mean_df.sort_values('mean')
-
-# %%
-fig, ax = pl.subplots(figsize=(18/2.54, 10/2.54))
-imodel = 0
-for fillbounds in np.arange(-0.5, len(data.keys()), 2):
-    ax.fill_between([fillbounds, fillbounds+1], -0.75, 0.4, color='0.95')
-for model, row in non_co2_fraction_mean_df.sort_values('mean').iterrows():
-    # print(row.model, non_co2_fraction[row.model]['mean'])
-    for run in data[model]['historical']:
-        ax.scatter(imodel, non_co2_fraction[model][run], marker='x', color='0.6', s=9)
-    ax.scatter(imodel, row['mean'], marker='_', color='k', s=49)
-    imodel=imodel+1
-ax.axhline(0, ls=':', color='k')
-ax.set_xticks(np.arange(len(non_co2_fraction_mean_df)));
-ax.set_xticklabels(non_co2_fraction_mean_df.sort_values('mean').index, rotation=90);
-ax.set_xlim(-0.8, len(data.keys())-0.2)
-ax.set_ylim(-0.75, 0.4)
-ax.set_title('non-CO$_2$ forcing fraction in CMIP6 historical simulations, 2005-14 relative to 1850')
-fig.tight_layout()
-pl.savefig('../plots/non-co2-fraction-historical.png')
-
-# %%
-fig, ax = pl.subplots(figsize=(18/2.54, 10/2.54))
-imodel = 0
-for fillbounds in np.arange(-0.5, len(data.keys()), 2):
-    ax.fill_between([fillbounds, fillbounds+1], -0.8, 1.2, color='0.95')
-for model, row in non_co2_absolute_mean_df.sort_values('mean').iterrows():
-    # print(row.model, non_co2_fraction[row.model]['mean'])
-    for run in data[model]['historical']:
-        ax.scatter(imodel, non_co2_absolute[model][run], marker='x', color='0.6', s=9)
-    ax.scatter(imodel, row['mean'], marker='_', color='k', s=49)
-    imodel=imodel+1
-ax.axhline(0, ls=':', color='k')
-ax.set_xticks(np.arange(len(non_co2_absolute_mean_df)));
-ax.set_yticks(np.arange(-0.8, 1.4, 0.2));
-ax.set_xticklabels(non_co2_absolute_mean_df.sort_values('mean').index, rotation=90);
-ax.set_xlim(-0.8, len(data.keys())-0.2)
-ax.set_ylim(-0.8, 1.2)
-ax.set_title('non-CO$_2$ forcing in CMIP6 historical simulations, 2005-14 relative to 1850')
-ax.set_ylabel('W m$^{-2}$')
-fig.tight_layout()
-pl.savefig('../plots/non-co2-absolute-historical.png')
-
-# %%
-non_co2_absolute['CMCC-CM2-SR5']
+pd.concat({'fraction': fraction_cmip7, 'absolute (W m-2)': absolute_cmip7}, axis=1).sort_values(('fraction', '2005-14'))

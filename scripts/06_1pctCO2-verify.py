@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -38,7 +38,8 @@ from scipy.optimize import minimize
 pl.style.use('../defaults.mplstyle')
 
 # %%
-x0=284.316999854786
+# 1850 CO2 concentration (ppm), from the concentration file
+x0 = pd.read_csv('../data/ssp_co2_concentration.csv', index_col=0, encoding='utf-8-sig').loc[1850, 'ssp245']
 
 def myhre(x, alpha, x0=x0):
     return alpha * np.log(x/x0)
@@ -209,9 +210,10 @@ cmip7_fits = {
     "300 yr": "_300yr",
     "full": "_full",
 }
-# categorical slots 1-3 of the dataviz reference palette, in fixed order, matching scripts
+# categorical slots 1-3 of the cmip7-analysis palette (palette.py), in fixed order, matching scripts
 # 03 and 04
-cmip7_colors = {"150 yr": "#257de0", "300 yr": "#f47230", "full": "#00b894"}
+from palette import CALIBRATION_COLOR
+cmip7_colors = CALIBRATION_COLOR
 
 ebm7 = {}
 for fit, suffix in cmip7_fits.items():
@@ -397,3 +399,5 @@ else:
     )
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.png")
+
+# %%

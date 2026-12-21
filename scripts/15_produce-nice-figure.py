@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -182,5 +182,90 @@ ax[6, 3].legend([val[0] for val in l.values()], [fullnames[key] for key in l.key
 
 fig.tight_layout()
 pl.savefig('../plots/non-co2-timeseries.png')
+
+# %% [markdown]
+# ## CMIP7
+#
+# Non-CO2 forcing in each CMIP7 model: the historical runs (1850-2021) and the concentration-driven scenario
+# runs (`scen7-vl`, `scen7-m`, `scen7-h`, 2022-2100). Line: mean over runs; shading: range over runs. Each
+# scenario is drawn from 2021, the last historical year, so that it joins the historical line. The emissions-driven
+# `esm-scen7-*` runs are not shown, so CanESM5-1, which only has those, shows its historical runs alone.
+
+# %%
+from palette import SCEN_COLOR
+
+with open('../output/results_scenarios_cmip7.pickle', 'rb') as handle:
+    data_cmip7 = pickle.load(handle)
+
+scenarios_cmip7 = ['scen7-vl', 'scen7-m', 'scen7-h']
+colors_cmip7 = {
+    'historical': '#000000',
+    'scen7-vl': SCEN_COLOR['vl'],
+    'scen7-m': SCEN_COLOR['m'],
+    'scen7-h': SCEN_COLOR['h'],
+}
+fullnames_cmip7 = {
+    'historical': 'Historical',
+    'scen7-vl': 'Very low (scen7-vl)',
+    'scen7-m': 'Medium (scen7-m)',
+    'scen7-h': 'High (scen7-h)',
+}
+N_HIST_CMIP7 = 172  # 1850-2021
+LAST_HIST_INDEX = N_HIST_CMIP7 - 1
+
+
+def forcing_frame(runs, length=None):
+    """Non-CO2 forcing of the runs as columns, indexed from 1850."""
+    return pd.concat(
+        [pd.Series(run['forcing_nonco2'][:length], name=name,
+                   index=np.arange(1850, 1850 + len(run['forcing_nonco2'][:length])))
+         for name, run in runs.items()],
+        axis=1,
+    )
+
+
+# %%
+models_cmip7 = sorted(m for m in data_cmip7 if 'historical' in data_cmip7[m])
+ncols = 3
+nrows = int(np.ceil((len(models_cmip7) + 1) / ncols))  # one extra panel for the legend
+fig, ax = pl.subplots(nrows, ncols, figsize=(18/2.54, 5.5 * nrows / 2.54), squeeze=False)
+ax = ax.ravel()
+
+for idx, model in enumerate(models_cmip7):
+    a = ax[idx]
+    a.set_title(model, fontsize=7)
+    df_hist = forcing_frame(data_cmip7[model]['historical'], N_HIST_CMIP7)
+    a.fill_between(df_hist.index, df_hist.min(axis=1), df_hist.max(axis=1),
+                   color=colors_cmip7['historical'], alpha=0.15, lw=0)
+    a.plot(df_hist.index, df_hist.mean(axis=1), color=colors_cmip7['historical'], lw=0.5)
+
+    for scenario in scenarios_cmip7:
+        if len(data_cmip7[model].get(scenario, {})) == 0:
+            continue
+        df_future = forcing_frame(data_cmip7[model][scenario])
+        future = df_future.loc[1850 + LAST_HIST_INDEX:]
+        a.fill_between(future.index, future.min(axis=1), future.max(axis=1),
+                       color=colors_cmip7[scenario], alpha=0.15, lw=0)
+        a.plot(future.index, future.mean(axis=1), color=colors_cmip7[scenario], lw=0.5)
+    a.set_ylim(-3, 3)
+    a.set_xlim(1850, 2100)
+    if idx % ncols == 0:
+        a.set_ylabel('W m$^{-2}$')
+    a.set_xticks([1850, 1975, 2100])
+    ticks = a.xaxis.get_major_ticks()
+    ticks[0].label1.set_horizontalalignment('left')
+    ticks[-1].label1.set_horizontalalignment('right')
+    a.xaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator(5))
+
+# the first unused panel holds the legend; the rest are hidden
+legend_ax = ax[len(models_cmip7)]
+legend_ax.axis('off')
+handles = [legend_ax.plot(0, 0, color=colors_cmip7[key], lw=1)[0] for key in fullnames_cmip7]
+legend_ax.legend(handles, list(fullnames_cmip7.values()), loc='upper left', frameon=False)
+for a in ax[len(models_cmip7) + 1:]:
+    a.axis('off')
+
+fig.tight_layout()
+pl.savefig('../plots/non-co2-timeseries-cmip7.png')
 
 # %%

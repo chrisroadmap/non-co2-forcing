@@ -102,7 +102,11 @@ def solve_forcing(tas_truth, rndt_truth, sigma_T, sigma_N, C1, C2, kappa1, kappa
     return forcing, chi2
 
 
-def myhre(x, alpha, x0=284.316999854786):
+# 1850 CO2 concentration (ppm), from the concentration file
+X0 = df_co2_conc_ssp.loc[1850, 'ssp245']
+
+
+def myhre(x, alpha, x0=X0):
     return alpha * np.log(x / x0)
 
 

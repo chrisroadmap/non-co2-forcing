@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -211,8 +211,9 @@ cmip7_fits = {
     "300 yr": "_300yr",
     "full": "_full",
 }
-# categorical slots 1-3 of the dataviz reference palette, in fixed order
-cmip7_colors = {"150 yr": "#257de0", "300 yr": "#f47230", "full": "#00b894"}
+# categorical slots 1-3 of the cmip7-analysis palette (palette.py), in fixed order
+from palette import CALIBRATION_COLOR
+cmip7_colors = CALIBRATION_COLOR
 
 ebm7 = {
     fit: pd.read_csv(f"../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv")

@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -143,10 +143,8 @@ eras = {
     },
 }
 
-x0 = 284.316999854786
 
-
-def myhre(x, alpha):
+def myhre(x, alpha, x0):
     return alpha * np.log(x / x0)
 
 
@@ -213,6 +211,9 @@ def run_era(era):
     print(f'--- {era.upper()}: {len(ebm_df)} models ---')
     # prescribed CO2 concentration (ppm), 1850 onwards
     co2_conc = pd.read_csv(cfg['co2_file'], index_col=0, encoding='utf-8-sig').loc[:, cfg['co2_column']].values
+    # reference (1850) concentration for the CO2 forcing, used for historical and esm-hist alike
+    x0 = co2_conc[0]
+    print(f'1850 CO2 reference: {x0:.3f} ppm')
 
     # experiments to fit, with the control run that sets the noise level of each
     experiments = {'historical': 'piControl'}
@@ -303,7 +304,7 @@ def run_era(era):
                     if co2 is None or len(co2) < n:
                         co2 = np.full(n, np.nan)
                     co2 = co2[:n]
-                forcing_co2 = myhre(co2, row.F_4xCO2 / np.log(4))
+                forcing_co2 = myhre(co2, row.F_4xCO2 / np.log(4), x0)
 
                 runs_out[run] = {
                     'temperature_fitted': ebm.temperature[:, 0],
@@ -374,3 +375,5 @@ pd.DataFrame({
     for model, d in data_cmip7.items()
     for experiment, runs in d.items()
 }).T
+
+# %%
