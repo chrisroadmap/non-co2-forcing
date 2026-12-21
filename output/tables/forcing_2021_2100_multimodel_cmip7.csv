@@ -1,0 +1,13 @@
+variable,scenario,year,n_models,mean,min,max
+total,historical,2021,7,2.503,2.287,2.877
+total,scen7-vl,2100,6,1.959,1.639,2.283
+total,scen7-m,2100,2,5.214,4.616,5.812
+total,scen7-h,2100,6,5.93,5.385,6.45
+co2,historical,2021,7,2.003,1.84,2.171
+co2,scen7-vl,2100,6,1.821,1.668,1.967
+co2,scen7-m,2100,2,4.102,3.895,4.31
+co2,scen7-h,2100,6,4.756,4.356,5.139
+non-co2,historical,2021,7,0.5,0.197,0.862
+non-co2,scen7-vl,2100,6,0.138,-0.185,0.371
+non-co2,scen7-m,2100,2,1.112,0.721,1.502
+non-co2,scen7-h,2100,6,1.174,1.001,1.383

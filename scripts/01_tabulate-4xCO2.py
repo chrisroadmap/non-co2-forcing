@@ -7,6 +7,7 @@ import glob
 import os
 from pathlib import Path, PurePath
 
+import numpy as np
 import pandas as pd
 
 print("Making nice 4xCO2 data...")
@@ -94,6 +95,7 @@ def tabulate(mip_era, pattern):
 
     # rows are as long as the longest run; shorter runs are padded with NaN
     n_years = max(len(line) for line in lines) - len(meta_columns)
+    lines = [line + [np.nan] * (len(meta_columns) + n_years - len(line)) for line in lines]
     return pd.DataFrame(
         lines, columns=meta_columns + [f"X{year}" for year in range(1, n_years + 1)]
     )

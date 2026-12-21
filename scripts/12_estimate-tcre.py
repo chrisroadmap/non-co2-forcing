@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -305,4 +305,109 @@ print(f'TCRE (K per 1000 GtC): mean {tcre_mc.mean():.3f}, 5-95% '
 pl.hist(tcre_mc, bins=100)
 pl.xlabel('TCRE, K (1000 GtC)-1');
 
+# %% [markdown]
+# ## TCRE with CMIP6 and CMIP7 non-CO2 fractions
+#
+# The same calculation for CMIP7, and for CMIP6 as a check that this function reproduces the cells above.
+# The temperature change and the cumulative emissions for a decade are matched: warming over 2005-14 goes with
+# cumulative emissions from 1875 (the midpoint of 1850-1900) to 2009, and warming over 2012-21 with emissions to
+# 2016. The CMIP7 historical simulations run to 2021, so both decades are available. The non-CO2 fraction
+# is the per-model mean over runs of the decade's non-CO2 forcing divided by total forcing, from the
+# concentration-driven `historical` runs. The Monte Carlo draws use the seeds above, so the emissions and
+# temperature draws are the same for each era and decade.
+
 # %%
+with open('../output/results_historical_cmip7.pickle', 'rb') as handle:
+    data_cmip7 = pickle.load(handle)
+
+
+# %%
+def non_co2_fraction_by_model(results, first_year, last_year):
+    """Per-model non-CO2 fraction of forcing over first_year-last_year, averaged over runs (NaN runs left out)."""
+    window = slice(first_year - 1850, last_year - 1850 + 1)
+    fractions = {}
+    for model, experiments in results.items():
+        values = [
+            run['forcing_nonco2'][window].mean() / run['forcing_fitted'][window].mean()
+            for run in experiments['historical'].values()
+        ]
+        values = [v for v in values if not np.isnan(v)]
+        if values:
+            fractions[model] = np.mean(values)
+    return pd.Series(fractions)
+
+
+def tcre_estimate(results, first_year, last_year, cumulative_end):
+    """TCRE (K per 1000 GtC): central estimate and Monte Carlo summary for one era and decade."""
+    f_nc = non_co2_fraction_by_model(results, first_year, last_year)
+    delta_T_ens = df_hadcrut_rebased.loc[first_year:last_year].mean().values
+    delta_T_point = delta_T_ens.mean()
+    cumul_E_point = (df_gcb.cumsum().loc[cumulative_end] - df_gcb.cumsum().loc[1874]).sum()
+    _, _, cumul_E_draws = cumulative_mc(1875, cumulative_end)
+    delta_T_draws = np.random.default_rng(SEED_TEMPERATURE).choice(delta_T_ens, N_MC)
+    f_nc_draws = np.random.default_rng(SEED_NONCO2).choice(f_nc.values, N_MC)
+    tcre_draws = 1000 * delta_T_draws / cumul_E_draws * (1 - f_nc_draws)
+    summary = {
+        'n_models': len(f_nc),
+        'delta_T': delta_T_point,
+        'cumulative_E_GtC': cumul_E_point,
+        'f_nc_mean': f_nc.mean(),
+        'f_nc_std': f_nc.std(ddof=1),
+        'TCRE_central': 1000 * delta_T_point / cumul_E_point * (1 - f_nc.mean()),
+        'TCRE_mc_mean': tcre_draws.mean(),
+        'TCRE_5': np.percentile(tcre_draws, 5),
+        'TCRE_95': np.percentile(tcre_draws, 95),
+    }
+    return summary, tcre_draws
+
+
+# %%
+tcre_runs = {
+    ('CMIP6', '2005-14'): tcre_estimate(data, 2005, 2014, 2009),
+    ('CMIP7', '2005-14'): tcre_estimate(data_cmip7, 2005, 2014, 2009),
+    ('CMIP7', '2012-21'): tcre_estimate(data_cmip7, 2012, 2021, 2016),
+}
+tcre_table = pd.DataFrame({key: summary for key, (summary, _) in tcre_runs.items()}).T
+tcre_draws = {key: draws for key, (_, draws) in tcre_runs.items()}
+tcre_table.round(3)
+
+# %%
+# check: the CMIP6 row reproduces the Monte Carlo result of the cells above
+np.testing.assert_allclose(tcre_table.loc[('CMIP6', '2005-14'), 'TCRE_mc_mean'], tcre_mc.mean())
+np.testing.assert_allclose(
+    tcre_table.loc[('CMIP6', '2005-14'), 'TCRE_central'],
+    float(1000 * delta_T / cumul_E * (1 - non_co2_fraction_mean_20052014_df.mean()).iloc[0]),
+)
+
+# %%
+# per-model CMIP7 non-CO2 fraction in the two decades
+pd.DataFrame({
+    '2005-14': non_co2_fraction_by_model(data_cmip7, 2005, 2014),
+    '2012-21': non_co2_fraction_by_model(data_cmip7, 2012, 2021),
+}).sort_values('2012-21')
+
+# %%
+# overlapping TCRE distributions: CMIP6 (2005-14) and CMIP7 for the two decades
+from palette import SLOTS
+
+hist_styles = {
+    ('CMIP6', '2005-14'): ('CMIP6 (2005-14)', '0.35'),
+    ('CMIP7', '2005-14'): ('CMIP7 (2005-14)', SLOTS[0]),
+    ('CMIP7', '2012-21'): ('CMIP7 (2012-21)', SLOTS[1]),
+}
+with pl.style.context('../defaults.mplstyle'):
+    fig, ax = pl.subplots(figsize=(8.8/2.54, 6.6/2.54))
+    bins = np.linspace(0, 3.5, 140)
+    for key, (label, color) in hist_styles.items():
+        ax.hist(tcre_draws[key], bins=bins, color=color, alpha=0.35, density=True, label=label)
+        ax.hist(tcre_draws[key], bins=bins, histtype='step', color=color, density=True)
+    ax.set_xlabel('TCRE, K (EgC)$^{-1}$')
+    ax.set_ylabel('Probability density')
+    ax.legend(frameon=False)
+    ax.set_xlim(0.7, 3.5)
+    ax.set_ylim(0, ax.get_ylim()[1])
+    ax.set_yticks([])
+    ax.yaxis.set_minor_locator(pl.NullLocator())
+    fig.tight_layout()
+    pl.savefig('../plots/tcre-distributions-historical.png')
+    pl.savefig('../plots/tcre-distributions-historical.pdf')
