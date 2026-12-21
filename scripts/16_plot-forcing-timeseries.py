@@ -40,7 +40,7 @@ with open('../output/results_scenarios.pickle', 'rb') as handle:
     data = pickle.load(handle)
 
 # %%
-# same exclusions as script 13 (guarded in case they have already been dropped upstream)
+# same exclusions as script 14 (guarded in case they have already been dropped upstream)
 for model, scenario, run in [
     ('E3SM-1-0', 'historical', 'r1i1p1f1'),
     ('E3SM-1-0', 'historical', 'r4i1p1f1'),

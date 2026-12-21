@@ -34,7 +34,7 @@ ebm_df = pd.read_csv('../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv')
 
 
 # %%
-# per-model internal variability of annual-mean tas and rndt, from detrended piControl (written by script 06)
+# per-model internal variability of annual-mean tas and rndt, from detrended piControl (written by script 07)
 sigma_lookup = pd.read_csv('../output/calibrations/piControl_sigma_cmip6.csv', index_col='model')
 
 # %%

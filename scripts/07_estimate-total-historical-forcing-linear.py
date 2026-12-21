@@ -33,11 +33,10 @@
 # only, with the CO2 and non-CO2 forcing set to NaN. Results are stored under the `esm-hist` key of each
 # model, alongside `historical`.
 #
-# CMIP7 caveat: for the concentration-driven `historical` runs the split needs the prescribed CMIP7
-# historical CO2 concentration, which is not in this repository (the esm-hist CO2 is model-simulated and
-# differs from it by several ppm, e.g. 420-426 vs 417 ppm in 2021). The CMIP6 SSP2-4.5 series (CMIP6
-# historical to 2014) is used instead, so the CMIP7 `historical` CO2 and non-CO2 forcing are approximate.
-# The total fitted forcing does not depend on it.
+# The CO2/non-CO2 split of the concentration-driven `historical` runs uses the prescribed CO2
+# concentration: CMIP6 SSP2-4.5 (`data/ssp_co2_concentration.csv`, historical to 2014) for CMIP6 and the
+# CMIP7 ScenarioMIP series (`data/cmip7_co2_concentration.csv`, made by `05_download-cmip7-co2-concentration.py`;
+# 1850-2021 is the same in every scenario) for CMIP7. The total fitted forcing does not depend on it.
 
 # %%
 import os
@@ -130,6 +129,8 @@ eras = {
         'sigma_file': '../output/calibrations/piControl_sigma_cmip6.csv',
         'pickle_file': '../output/results_historical.pickle',
         'plot_subdir': 'historical',
+        'co2_file': '../data/ssp_co2_concentration.csv',
+        'co2_column': 'ssp245',
     },
     'cmip7': {
         'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7.csv',
@@ -137,11 +138,10 @@ eras = {
         'sigma_file': '../output/calibrations/piControl_sigma_cmip7.csv',
         'pickle_file': '../output/results_historical_cmip7.pickle',
         'plot_subdir': 'historical_cmip7',
+        'co2_file': '../data/cmip7_co2_concentration.csv',
+        'co2_column': 'scen7-m',
     },
 }
-
-df_co2_conc_ssp = pd.read_csv('../data/ssp_co2_concentration.csv', index_col=0)
-co2_conc = df_co2_conc_ssp.loc[:, 'ssp245'].values
 
 x0 = 284.316999854786
 
@@ -211,6 +211,8 @@ def run_era(era):
     # one calibration per model (CMIP7 FGOALS-g3-5 has two members; use the first)
     ebm_df = ebm_df.drop_duplicates(subset='model', keep='first').reset_index(drop=True)
     print(f'--- {era.upper()}: {len(ebm_df)} models ---')
+    # prescribed CO2 concentration (ppm), 1850 onwards
+    co2_conc = pd.read_csv(cfg['co2_file'], index_col=0, encoding='utf-8-sig').loc[:, cfg['co2_column']].values
 
     # experiments to fit, with the control run that sets the noise level of each
     experiments = {'historical': 'piControl'}

@@ -15,8 +15,8 @@
 # %% [markdown]
 # # Temperature from CO2 and non-CO2 forcing: multi-model mean and range
 #
-# Temperature counterpart of panels (b) and (c) of script 15's three-panel figure.
-# Reads the output of script 18. Historical (1850-2014, black) and SSP scenarios
+# Temperature counterpart of panels (b) and (c) of script 16's three-panel figure.
+# Reads the output of script 19. Historical (1850-2014, black) and SSP scenarios
 # (2015-2100, SSP colours). Runs are averaged to one series per model, expressed relative
 # to the model's own 1850-1900 mean; the line is the mean over models and the plume is
 # the range (min to max) across model means.
@@ -36,7 +36,7 @@ with open('../output/results_temperature_attribution.pickle', 'rb') as handle:
     data = pickle.load(handle)
 
 # %%
-# same exclusions as script 15 (guarded in case they have already been dropped upstream)
+# same exclusions as script 16 (guarded in case they have already been dropped upstream)
 for model, scenario, run in [
     ('E3SM-1-0', 'historical', 'r1i1p1f1'),
     ('E3SM-1-0', 'historical', 'r4i1p1f1'),
