@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -15,10 +16,11 @@
 # %% [markdown]
 # # Temperature from CO2 and non-CO2 forcing: multi-model mean and range
 #
-# Temperature counterpart of panels (b) and (c) of script 16's three-panel figure.
-# Reads the output of script 19. CMIP6: historical (1850-2014, black) and SSP scenarios
+# Temperature counterpart of panels (b) and (c) of script 18's three-panel figure.
+# Reads the output of script 21. CMIP6: historical (1850-2014, black) and SSP scenarios
 # (2015-2100, SSP colours). CMIP7: historical (1850-2021) and `scen7-vl`, `scen7-m`, `scen7-h`
-# (2022-2100, palette colours), with a `-cmip7` suffix on the outputs. Runs are averaged to one series per model, expressed relative
+# (2022-2100, palette colours), with a `-cmip7` suffix on the outputs. Each CMIP7 model uses
+# its emissions-driven `esm-*` runs where they have CO2 (`cmip7_tracks.py`). Runs are averaged to one series per model, expressed relative
 # to the model's own 1850-1900 mean; the line is the mean over models and the plume is
 # the range (min to max) across model means.
 
@@ -29,6 +31,7 @@ import string
 import matplotlib.pyplot as pl
 import numpy as np
 
+from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
 
 # %%
@@ -73,9 +76,9 @@ eras = {
         },
         'fullnames': {
             'historical': 'Historical',
-            'scen7-vl': 'Very low (scen7-vl)',
-            'scen7-m': 'Medium (scen7-m)',
-            'scen7-h': 'High (scen7-h)',
+            'scen7-vl': 'Very low (VL)',
+            'scen7-m': 'Medium (M)',
+            'scen7-h': 'High (H)',
         },
         'hist_slice': slice(0, 172),       # 1850-2021
         'scen_slice': slice(172, 251),     # 2022-2100
@@ -96,8 +99,10 @@ baseline = slice(0, 51)          # 1850-1900
 def load(era):
     with open(eras[era]['pickle'], 'rb') as handle:
         data = pickle.load(handle)
+    if era == 'CMIP7':
+        data, _ = select_tracks(data)
     if era == 'CMIP6':
-        # same exclusions as script 16 (guarded in case they have already been dropped upstream)
+        # same exclusions as script 18 (guarded in case they have already been dropped upstream)
         for model, scenario, run in [
             ('E3SM-1-0', 'historical', 'r1i1p1f1'),
             ('E3SM-1-0', 'historical', 'r4i1p1f1'),
@@ -215,3 +220,84 @@ make_outputs('CMIP6')
 
 # %%
 make_outputs('CMIP7')
+
+
+# %% [markdown]
+# ## CMIP6 and CMIP7 together
+#
+# Multi-model means of both eras on the same axes: CMIP6 dashed, CMIP7 solid. The annual plumes are left out
+# to keep the lines readable; the range across models in 2100 is shown in the panel below each time series
+# (CMIP6 scenarios first, then CMIP7, with a gap between them).
+
+# %%
+# fixed y-axis limits: (time series, 2100 ranges)
+ylims = {
+    'temperature_total' : ((-1, 6), (0, 8)),
+    'temperature_co2'   : ((-1, 6), (0, 8)),
+    'temperature_nonco2': ((-0.5, 1), (-1, 2)),
+}
+
+
+def plot_temperature_both(datasets, variables, filename, figsize):
+    styles = {'CMIP6': {'ls': (0, (3, 1)), 'lw': 0.7}, 'CMIP7': {'ls': '-', 'lw': 0.8}}
+    historical_color = {'CMIP6': '0.6', 'CMIP7': '#000000'}
+    n = len(variables)
+    fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.45])
+    ax, ax_bar = axes[0], axes[1]
+    short_names = {'scen7-vl': 'VL', 'scen7-m': 'M', 'scen7-h': 'H'}
+
+    for iax, variable in enumerate(variables):
+        position = 0
+        ticks, ticklabels = [], []
+        for era, data in datasets.items():
+            cfg = eras[era]
+            hist = model_means(data, 'historical', variable, cfg['hist_slice'], len(cfg['hist_years']))
+            ax[iax].plot(cfg['hist_years'], summarise(hist)[0], color=historical_color[era],
+                         label=f"{era} historical ({len(hist)})", **styles[era])
+            for scenario in cfg['scenarios']:
+                color = cfg['colors'][scenario]
+                scen = model_means(data, scenario, variable, cfg['scen_slice'], len(cfg['scen_years']))
+                mean, lo, hi = summarise(scen)
+                name = cfg['fullnames'][scenario] if era == 'CMIP6' else f"{era} {short_names[scenario]}"
+                ax[iax].plot(cfg['scen_years'], mean, color=color, label=f"{name} ({len(scen)})", **styles[era])
+                ax_bar[iax].plot([position, position], [lo[-1], hi[-1]], color=color, lw=1.5,
+                                 solid_capstyle='butt')
+                ax_bar[iax].plot(position, mean[-1], marker='s' if era == 'CMIP6' else 'o', ms=2.5,
+                                 mfc='w', mec=color, mew=0.8)
+                ticks.append(position)
+                ticklabels.append(short_names.get(scenario, cfg['fullnames'][scenario]))
+                position += 1
+            position += 1  # gap between the eras
+
+        ax[iax].set_xlim(1850, 2100)
+        ax[iax].set_title(f'({string.ascii_lowercase[iax]}) {titles[variable]}', fontsize=7 if n < 3 else 6)
+        ax[iax].axhline(0, ls=':', color='k', lw=0.5)
+
+        ax_bar[iax].set_xlim(-0.8, position - 1.2)
+        ax_bar[iax].set_xticks(ticks, ticklabels, rotation=90, fontsize=5)
+        ax_bar[iax].tick_params(axis='x', which='both', bottom=False, top=False)
+        ax_bar[iax].tick_params(axis='x', which='minor', labelbottom=False)
+        ax_bar[iax].set_title(f'({string.ascii_lowercase[n + iax]}) 2100', fontsize=6)
+        ax_bar[iax].axhline(0, ls=':', color='k', lw=0.5)
+
+    for iax, variable in enumerate(variables):
+        ax[iax].set_ylim(ylims[variable][0])
+        ax_bar[iax].set_ylim(ylims[variable][1])
+
+    ax[0].set_ylabel('K relative to 1850-1900')
+    ax_bar[0].set_ylabel('K relative to 1850-1900')
+    # one legend below the panels, so that it does not cover any lines
+    handles, labels = ax[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(handles, labels, loc='lower center', ncol=4, frameon=False, fontsize=6,
+               title='(number of models)', title_fontsize=6)
+    pl.savefig(f'../plots/{filename}.png')
+    pl.savefig(f'../plots/{filename}.pdf')
+
+
+# %%
+datasets = {era: load(era) for era in eras}
+plot_temperature_both(datasets, ['temperature_co2', 'temperature_nonco2'],
+                      'temperature-timeseries-cmip6-cmip7', (18/2.54, 14/2.54))
+plot_temperature_both(datasets, ['temperature_total', 'temperature_co2', 'temperature_nonco2'],
+                      'temperature-timeseries-with-co2-cmip6-cmip7', (18/2.54, 13/2.54))

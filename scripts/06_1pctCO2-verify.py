@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -123,6 +124,7 @@ ax[6, 5].legend([l1, l2], ['ESM', 'EBM fit'], loc='upper left', frameon=False)
 
 fig.tight_layout()
 pl.savefig('../plots/1pctCO2-validation-tas.png')
+pl.savefig('../plots/1pctCO2-validation-tas.pdf')
 
 # %% [markdown]
 # Notes:
@@ -191,6 +193,7 @@ ax[6, 5].legend([l1, l2], ['ESM', 'EBM fit'], loc='upper left', frameon=False)
 
 fig.tight_layout()
 pl.savefig('../plots/1pctCO2-validation-rndt.png')
+pl.savefig('../plots/1pctCO2-validation-rndt.pdf')
 
 # %% [markdown]
 # ## CMIP7
@@ -312,6 +315,7 @@ fig.legend(
 )
 fig.tight_layout(rect=(0, 0.1, 1, 1))
 pl.savefig("../plots/1pctCO2-validation-tas-cmip7.png")
+pl.savefig("../plots/1pctCO2-validation-tas-cmip7.pdf")
 
 # %% [markdown]
 # ### CMIP7 top-of-atmosphere imbalance (N)
@@ -399,5 +403,6 @@ else:
     )
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.png")
+    pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.pdf")
 
 # %%

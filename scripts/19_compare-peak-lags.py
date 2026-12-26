@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -28,8 +29,9 @@
 # 5. exclude, for the whole analysis, models whose T does not peak before 2100 (`EXCLUDE_NO_T_PEAK`),
 # 6. compute the lags N-F and T-F (positive = peaks later than F).
 #
-# CMIP6 uses SSP1-1.9 and SSP1-2.6. CMIP7 uses the very low scenario `scen7-vl`, the only concentration-driven
+# CMIP6 uses SSP1-1.9 and SSP1-2.6. CMIP7 uses the very low scenario `scen7-vl`, the only
 # CMIP7 scenario in which F peaks before 2100; outputs have a `-cmip7` suffix.
+# Each CMIP7 model uses its emissions-driven `esm-*` runs where they have CO2 (`cmip7_tracks.py`).
 #
 # A second figure adds the peak of CO2 emissions (RCMIP, IMAGE SSP1-1.9 and SSP1-2.6) and of the
 # CO2 forcing (log-CO2 formula from the SSP concentrations, as in script 07). For CMIP7 it shows the CO2
@@ -44,6 +46,7 @@ import matplotlib.pyplot as pl
 import numpy as np
 import pandas as pd
 
+from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
 
 # %%
@@ -71,7 +74,7 @@ eras = {
         'suffix': '-cmip7',
         'scenarios': ['scen7-vl'],
         'colors': {'scen7-vl': SCEN_COLOR['vl']},
-        'fullnames': {'scen7-vl': 'Very low (scen7-vl)'},
+        'fullnames': {'scen7-vl': 'Very low (VL)'},
         'xoffset': {'scen7-vl': 0.0},
         'emissions': False,
     },
@@ -147,6 +150,8 @@ def analyse(era):
     suffix, scenarios, colors, fullnames = cfg['suffix'], cfg['scenarios'], cfg['colors'], cfg['fullnames']
     with open(cfg['pickle'], 'rb') as handle:
         data = pickle.load(handle)
+    if era == 'CMIP7':
+        data, _ = select_tracks(data)
 
     series = {scenario: model_series(data, scenario) for scenario in scenarios}
 

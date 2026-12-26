@@ -1,18 +1,10 @@
-# ---
-# jupyter:
-#   jupytext:
-#     text_representation:
-#       extension: .py
-#       format_name: percent
-#       format_version: '1.3'
-#       jupytext_version: 1.19.8
-#   kernelspec:
-#     display_name: Python 3 (ipykernel)
-#     language: python
-#     name: python3
-# ---
+"""Fit the forcing in scenario runs: the code shared by scripts 11 (CMIP6) and 12 (CMIP7).
 
-# %%
+Each scenario run is joined to its historical run and the forcing over the whole period is fitted as in
+script 07: the EBM calibrated to abrupt-4xCO2 is matched to the ESM T and N with one weighted linear
+least-squares solve.
+"""
+
 import os
 from pathlib import PurePath
 import glob
@@ -25,23 +17,6 @@ import matplotlib.pyplot as pl
 
 from fair.energy_balance_model import EnergyBalanceModel
 
-
-# %% [markdown]
-# # Fit the forcing in the scenario runs
-#
-# Each scenario run is joined to its historical run and the forcing over the whole period is fitted as in
-# script 07: the EBM calibrated to abrupt-4xCO2 is matched to the ESM T and N with one weighted linear
-# least-squares solve.
-#
-# CMIP6: SSP scenarios, joined to the historical run of the same member (history ends in 2014).
-#
-# CMIP7: `scen7-h`, `scen7-m` and `scen7-vl`, joined to the `historical` run with the same realisation, `i`
-# and `p` index (the forcing index can differ, e.g. UKESM1-3-LL scenarios are f1 and its historical runs f2),
-# and the emissions-driven `esm-scen7-*` runs joined to `esm-hist`. History ends in 2021; scenarios run
-# 2022-2100 (ACCESS-ESM1-6 files that go to 2150 are cut at 2100). CO2 for the split: the prescribed
-# scenario concentration for `scen7-*`, the run's own CO2 for `esm-scen7-*` (NaN where the run has none).
-
-# %%
 LAMBDA_SMOOTH = 0.0  # weight on squared second differences of F (chi-squared units per (W m-2)^2); 0 = off
 
 
@@ -103,7 +78,6 @@ def make_grid(n, ncols_max=6, panel=(3.2, 2.4)):
     return fig, ax
 
 
-# %%
 def read_co2(model, experiment, run, file_df):
     """The model's own annual CO2 (ppm) for an emissions-driven run, or None if not available."""
     if 'co2' in file_df.columns and file_df['co2'].notna().all():
@@ -140,42 +114,12 @@ def plot_diagnostics(data, scenarios):
                     ax[irun].set_title(f'{model}, {scenario}, {run}')
                 fig.tight_layout()
                 pl.savefig(f'{outdir}/{model}.png')
+                pl.savefig(f'{outdir}/{model}.pdf')
                 pl.close(fig)
 
 
-# %%
-eras = {
-    'cmip6': {
-        'historical_pickle': '../output/results_historical.pickle',
-        'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip6.csv',
-        'sigma_file': '../output/calibrations/piControl_sigma_cmip6.csv',
-        'data_dir': '../data/cmip6-hbf/cmip_data',
-        'out_pickle': '../output/results_scenarios.pickle',
-        'co2_file': '../data/ssp_co2_concentration.csv',
-        'n_history': 165,  # 1850-2014
-        'last_year': None,
-        # experiments: scenario -> (parent experiment, CO2 concentration column or None for the run's own CO2)
-        'scenarios': {s: ('historical', s) for s in ['ssp119', 'ssp126', 'ssp245', 'ssp370', 'ssp585']},
-    },
-    'cmip7': {
-        'historical_pickle': '../output/results_historical_cmip7.pickle',
-        'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7.csv',
-        'sigma_file': '../output/calibrations/piControl_sigma_cmip7.csv',
-        'data_dir': '../data/cmip7_anomalies/cmip_data',
-        'out_pickle': '../output/results_scenarios_cmip7.pickle',
-        'co2_file': '../data/cmip7_co2_concentration.csv',
-        'n_history': 172,  # 1850-2021
-        'last_year': 2100,
-        'scenarios': {
-            **{f'scen7-{s}': ('historical', f'scen7-{s}') for s in ['h', 'm', 'vl']},
-            **{f'esm-scen7-{s}': ('esm-hist', None) for s in ['h', 'm', 'vl']},
-        },
-    },
-}
-
-
-def run_era(era):
-    cfg = eras[era]
+def run_era(era, cfg):
+    """Fit every scenario run of one MIP era ('cmip6' or 'cmip7') and save the results to cfg['out_pickle']."""
     with open(cfg['historical_pickle'], 'rb') as handle:
         data = pickle.load(handle)
     ebm_df = pd.read_csv(cfg['ebm_file']).drop_duplicates(subset='model', keep='first')
@@ -290,23 +234,3 @@ def run_era(era):
         pickle.dump(data, handle, protocol=pickle.HIGHEST_PROTOCOL)
     plot_diagnostics(data, list(cfg['scenarios']))
     return data
-
-
-# %%
-data = run_era('cmip6')
-
-# %%
-data_cmip7 = run_era('cmip7')
-
-# %%
-# CMIP7 summary: runs joined per model and scenario, and mean fitted forcing in 2081-2100
-pd.DataFrame({
-    (model, scenario): {
-        'n_runs': len(runs),
-        'forcing_2081_2100': np.mean([r['forcing_fitted'][-20:].mean() for r in runs.values()]),
-        'nonco2_2081_2100': np.mean([r['forcing_nonco2'][-20:].mean() for r in runs.values()]),
-    }
-    for model, d in data_cmip7.items()
-    for scenario, runs in d.items()
-    if scenario.startswith(('scen7', 'esm-scen7')) and len(runs) > 0
-}).T
