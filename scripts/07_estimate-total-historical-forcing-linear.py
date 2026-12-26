@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -348,6 +349,7 @@ def run_era(era):
                     ax[irun].set_title(f'{model}, {run}')
                 fig.tight_layout()
                 pl.savefig(f'{outdir}/{model}.png')
+                pl.savefig(f'{outdir}/{model}.pdf')
                 pl.close(fig)
 
     with open(cfg['pickle_file'], 'wb') as handle:

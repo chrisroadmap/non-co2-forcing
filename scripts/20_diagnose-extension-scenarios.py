@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -5,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -15,7 +16,7 @@
 # %% [markdown]
 # # EBM forcing fit for the scenario extensions beyond 2100
 #
-# Repeats the forcing fit of 10_estimate-total-future-forcing.py for every run whose CMIP6 data
+# Repeats the forcing fit of 11_estimate-total-future-forcing-cmip6.py for every run whose CMIP6 data
 # extend to 2200 or later (to 2299/2300 or 2500), using the full length of the data, and plots
 # temperature and TOA imbalance (CMIP6 model vs EBM fit, ensemble members and ensemble mean) in
 # one A4-sized figure, one panel pair per model and scenario. Nothing is written to
@@ -229,5 +230,6 @@ for block in range(2):
 fig.supxlabel('Year', fontsize=7)
 fig.tight_layout()
 pl.savefig('../plots/extension-scenarios-combined.png', dpi=200)
+pl.savefig('../plots/extension-scenarios-combined.pdf')
 
 # %%

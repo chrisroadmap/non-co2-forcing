@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -16,18 +17,18 @@
 # # Temperature contribution from CO2 and non-CO2 forcing
 #
 # Drives each model's calibrated two-layer EBM separately with the CO2 forcing and the
-# non-CO2 forcing derived in scripts 07 and 10. The EBM is linear, so
+# non-CO2 forcing derived in scripts 07, 11 and 12. The EBM is linear, so
 # `temperature_co2 + temperature_nonco2 == temperature_fitted` (checked below).
 #
 # The same is done for CMIP7 (EBM calibrations from the first 150 years of abrupt-4xCO2, one per model,
-# forcing from scripts 07 and 10). CMIP7 outputs have a `_cmip7` suffix.
+# forcing from scripts 07, 11 and 12). CMIP7 outputs have a `_cmip7` suffix.
 #
 # Outputs:
 # - `../output/results_temperature_attribution.pickle`: per model/scenario/run time series
 #   (annual, from 1850) of `temperature_co2`, `temperature_nonco2`
 # - `../output/tables/temperature_2014_2100_multimodel.csv` (CMIP7: `temperature_2021_2100_multimodel_cmip7.csv`): multi-model mean and range of
 #   total warming and warming from CO2 and non-CO2 forcing in 2014 (historical) and 2100 (scenarios),
-#   summarised in the same way as the forcing table from script 16
+#   summarised in the same way as the forcing table from script 18
 
 # %%
 import os
@@ -36,6 +37,8 @@ import pickle
 import numpy as np
 import pandas as pd
 from fair.energy_balance_model import EnergyBalanceModel
+
+from cmip7_tracks import select_tracks
 
 # %%
 eras = {
@@ -104,7 +107,7 @@ def attribute(era):
     ebm_df = ebm_df.drop_duplicates(subset='model', keep='first').set_index('model')
 
     if era == 'CMIP6':
-        # same exclusion as script 12: odd offset in 1pctCO2 and a warm-started historical run
+        # same exclusion as script 14: odd offset in 1pctCO2 and a warm-started historical run
         data.pop('KIOST-ESM', None)
 
     results = {}
@@ -174,7 +177,7 @@ def summary_table(results, cfg):
 
 
 def non_co2_share(results, cfg):
-    """Per-model non-CO2 share of warming, as script 11 does for forcing.
+    """Per-model non-CO2 share of warming, as script 13 does for forcing.
 
     For each run the ratio of the mean non-CO2 warming to the mean total warming over the last 10 years of
     the period, relative to 1850-1900; runs with a NaN ratio are dropped and the rest averaged to one value
@@ -205,7 +208,7 @@ def non_co2_share(results, cfg):
 # %%
 results_cmip6 = attribute('CMIP6')
 
-# same exclusions as script 16 (guarded in case they have already been dropped upstream)
+# same exclusions as script 18 (guarded in case they have already been dropped upstream)
 for model, scenario, run in [
     ('E3SM-1-0', 'historical', 'r1i1p1f1'),
     ('E3SM-1-0', 'historical', 'r4i1p1f1'),
@@ -240,18 +243,20 @@ print(df_summary_cmip6.round(3).to_string(index=False))
 # ## CMIP7
 #
 # Calibrations are the first-150-year fits, one per model. The `esm-hist` and `esm-scen7-*` runs are included
-# in the attribution pickle where they have CO2 (see script 07), but the summary tables use the
-# concentration-driven `historical` and `scen7-*` runs, as scripts 11 and 16 do.
+# in the attribution pickle where they have CO2 (see script 07). The summary tables use one track per model,
+# `esm-*` where it has CO2 and concentration-driven otherwise (`cmip7_tracks.py`), as scripts 13 and 18 do.
 
 # %%
 results_cmip7 = attribute('CMIP7')
+selected_cmip7, tracks_cmip7 = select_tracks(results_cmip7)
+tracks_cmip7
 
 # %%
-df_summary_cmip7 = summary_table(results_cmip7, eras['CMIP7'])
+df_summary_cmip7 = summary_table(selected_cmip7, eras['CMIP7'])
 df_summary_cmip7
 
 # %%
-non_co2_fraction_cmip7_df = non_co2_share(results_cmip7, eras['CMIP7'])
+non_co2_fraction_cmip7_df = non_co2_share(selected_cmip7, eras['CMIP7'])
 non_co2_fraction_cmip7_df.round(3)
 
 # %%

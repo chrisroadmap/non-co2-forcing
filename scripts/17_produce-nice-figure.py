@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -182,20 +183,22 @@ ax[6, 3].legend([val[0] for val in l.values()], [fullnames[key] for key in l.key
 
 fig.tight_layout()
 pl.savefig('../plots/non-co2-timeseries.png')
+pl.savefig('../plots/non-co2-timeseries.pdf')
 
 # %% [markdown]
 # ## CMIP7
 #
-# Non-CO2 forcing in each CMIP7 model: the historical runs (1850-2021) and the concentration-driven scenario
-# runs (`scen7-vl`, `scen7-m`, `scen7-h`, 2022-2100). Line: mean over runs; shading: range over runs. Each
-# scenario is drawn from 2021, the last historical year, so that it joins the historical line. The emissions-driven
-# `esm-scen7-*` runs are not shown, so CanESM5-1, which only has those, shows its historical runs alone.
+# Non-CO2 forcing in each CMIP7 model: the historical runs (1850-2021) and the scenario runs
+# (`scen7-vl`, `scen7-m`, `scen7-h`, 2022-2100), emissions-driven (`esm`) where those have CO2 and
+# concentration-driven otherwise (`cmip7_tracks.py`). Line: mean over runs; shading: range over runs. Each
+# scenario is drawn from 2021, the last historical year, so that it joins the historical line.
 
 # %%
+from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
 
 with open('../output/results_scenarios_cmip7.pickle', 'rb') as handle:
-    data_cmip7 = pickle.load(handle)
+    data_cmip7, tracks_cmip7 = select_tracks(pickle.load(handle))
 
 scenarios_cmip7 = ['scen7-vl', 'scen7-m', 'scen7-h']
 colors_cmip7 = {
@@ -206,9 +209,9 @@ colors_cmip7 = {
 }
 fullnames_cmip7 = {
     'historical': 'Historical',
-    'scen7-vl': 'Very low (scen7-vl)',
-    'scen7-m': 'Medium (scen7-m)',
-    'scen7-h': 'High (scen7-h)',
+    'scen7-vl': 'Very low (VL)',
+    'scen7-m': 'Medium (M)',
+    'scen7-h': 'High (H)',
 }
 N_HIST_CMIP7 = 172  # 1850-2021
 LAST_HIST_INDEX = N_HIST_CMIP7 - 1
@@ -233,7 +236,7 @@ ax = ax.ravel()
 
 for idx, model in enumerate(models_cmip7):
     a = ax[idx]
-    a.set_title(model, fontsize=7)
+    a.set_title(f'{model} (esm)' if tracks_cmip7[model] == 'esm' else model, fontsize=7)
     df_hist = forcing_frame(data_cmip7[model]['historical'], N_HIST_CMIP7)
     a.fill_between(df_hist.index, df_hist.min(axis=1), df_hist.max(axis=1),
                    color=colors_cmip7['historical'], alpha=0.15, lw=0)
@@ -267,5 +270,6 @@ for a in ax[len(models_cmip7) + 1:]:
 
 fig.tight_layout()
 pl.savefig('../plots/non-co2-timeseries-cmip7.png')
+pl.savefig('../plots/non-co2-timeseries-cmip7.pdf')
 
 # %%

@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -19,14 +20,16 @@ import pandas as pd
 import matplotlib.pyplot as pl
 from scipy.stats import linregress
 
+from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
 
 # %%
 pl.style.use('../defaults.mplstyle')
 
 # %% [markdown]
-# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-m`, `scen7-h`; the concentration-driven runs, not `esm-scen7-*`)
-# are treated alike. Index 0 of every series is 1850. CMIP6 history ends in 2014 and CMIP7 history in 2021.
+# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-m`, `scen7-h`) are treated alike. Each CMIP7 model uses its
+# emissions-driven `esm-*` runs where they have CO2 and its concentration-driven runs otherwise
+# (`cmip7_tracks.py`). Index 0 of every series is 1850. CMIP6 history ends in 2014 and CMIP7 history in 2021.
 # CMIP6 outputs keep their names; CMIP7 outputs have a `-cmip7` suffix.
 #
 # - CMIP6: historical 2005-14, future 2090-99.
@@ -102,9 +105,9 @@ eras = {
         'fullnames': {
             'historical-2005-14': 'Historical 2005-14',
             'historical': 'Historical 2012-21',
-            'scen7-vl': 'Very low (scen7-vl)',
-            'scen7-m': 'Medium (scen7-m)',
-            'scen7-h': 'High (scen7-h)',
+            'scen7-vl': 'Very low (VL)',
+            'scen7-m': 'Medium (M)',
+            'scen7-h': 'High (H)',
         },
         'xoffset': {
             'historical-2005-14': -0.3, 'historical': -0.15, 'scen7-vl': 0, 'scen7-m': +0.15, 'scen7-h': +0.30,
@@ -191,6 +194,7 @@ def plot_fraction(data, cfg, non_co2_fraction, fraction_mean_df):
     ax.legend(loc='lower right')
     fig.tight_layout()
     pl.savefig(f"../plots/non-co2-fraction-historical-future{cfg['suffix']}.png")
+    pl.savefig(f"../plots/non-co2-fraction-historical-future{cfg['suffix']}.pdf")
     return fig
 
 

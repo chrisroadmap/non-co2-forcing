@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 # ---
 # jupyter:
 #   jupytext:
@@ -5,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.7
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -15,7 +16,7 @@
 # %% [markdown]
 # # Comparison with RFMIP transient piClim-histall effective radiative forcing
 #
-# Compares the total ERF diagnosed with our method (script 10, `forcing_fitted`, historical
+# Compares the total ERF diagnosed with our method (script 11, `forcing_fitted`, historical
 # extended with SSP2-4.5) with the transient `piClim-histall` ERF from RFMIP tier 2
 # (`data/rfmip_cmip6_tier2_erf.pickle`, 1850-2100, following SSP2-4.5 after 2014).
 #
@@ -69,7 +70,7 @@ periods = [('1995-2014', 1995, 2014), ('2041-2060', 2041, 2060), ('2081-2099', 2
 
 # %%
 def model_mean(runs):
-    """Mean over the runs of full (longest) length; shorter runs are dropped (as in script 16)."""
+    """Mean over the runs of full (longest) length; shorter runs are dropped (as in script 18)."""
     n = max(len(r) for r in runs)
     full = [r for r in runs if len(r) == n]
     return np.mean(full, axis=0), len(full)

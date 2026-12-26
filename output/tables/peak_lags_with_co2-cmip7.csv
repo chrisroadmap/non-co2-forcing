@@ -1,5 +1,5 @@
 scenario,quantity,year,lag_vs_F
-scen7-vl,N peak,2037.0,0.0
-scen7-vl,F peak,2037.0,0.0
-scen7-vl,T peak,2046.0,9.0
-scen7-vl,CO$_2$ forcing peak,2040.0,3.0
+scen7-vl,N peak,2037.0,-3.0
+scen7-vl,F peak,2040.0,0.0
+scen7-vl,T peak,2047.0,7.0
+scen7-vl,CO$_2$ forcing peak,2040.0,0.0
