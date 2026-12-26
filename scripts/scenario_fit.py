@@ -232,5 +232,6 @@ def run_era(era, cfg):
 
     with open(cfg['out_pickle'], 'wb') as handle:
         pickle.dump(data, handle, protocol=pickle.HIGHEST_PROTOCOL)
-    plot_diagnostics(data, list(cfg['scenarios']))
+    if cfg.get('diagnostics', True):
+        plot_diagnostics(data, list(cfg['scenarios']))
     return data

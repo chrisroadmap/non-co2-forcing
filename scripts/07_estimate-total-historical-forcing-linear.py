@@ -204,8 +204,13 @@ def read_co2(model, experiment, run, file_df):
     return None
 
 
-def run_era(era):
-    cfg = eras[era]
+def run_era(era, calibration=''):
+    """Fit one MIP era. `calibration` is the suffix of an alternative EBM calibration ('_300yr'): its results get
+    the same suffix, and the control noise levels and diagnostic plots of the main run are not rewritten."""
+    cfg = dict(eras[era])
+    for key in ('ebm_file', 'pickle_file'):
+        root, ext = os.path.splitext(cfg[key])
+        cfg[key] = root + calibration + ext
     ebm_df = pd.read_csv(cfg['ebm_file'])
     # one calibration per model (CMIP7 FGOALS-g3-5 has two members; use the first)
     ebm_df = ebm_df.drop_duplicates(subset='model', keep='first').reset_index(drop=True)
@@ -226,7 +231,9 @@ def run_era(era):
         for experiment, control in experiments.items()
     }
     os.makedirs('../output/calibrations', exist_ok=True)
-    if era == 'cmip6':
+    if calibration:
+        pass  # the noise levels do not depend on the calibration
+    elif era == 'cmip6':
         sigma_tables['historical'].to_csv(cfg['sigma_file'], index=False)
     else:
         pd.concat(
@@ -329,7 +336,7 @@ def run_era(era):
         'forcing': [('forcing_fitted', 'k')],
         'forcing_nonco2': [('forcing_nonco2', 'k')],
     }
-    for experiment in experiments:
+    for experiment in ([] if calibration else experiments):
         for name, series in panels.items():
             outdir = f"../plots/diagnostics/{name}/{cfg['plot_subdir']}"
             if experiment != 'historical':
@@ -362,6 +369,10 @@ data_cmip6, sigma_cmip6 = run_era('cmip6')
 
 # %%
 data_cmip7, sigma_cmip7 = run_era('cmip7')
+
+# %%
+# CMIP7 again with the 300-year EBM calibration, for the models that have one
+data_cmip7_300yr, _ = run_era('cmip7', '_300yr')
 
 # %%
 sigma_cmip7

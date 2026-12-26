@@ -34,8 +34,9 @@ import matplotlib.pyplot as pl
 import numpy as np
 import pandas as pd
 
+from calibration_compare import load_calibrations
 from cmip7_tracks import select_tracks
-from palette import SLOTS
+from palette import CALIBRATION_COLOR, SLOTS
 
 # %%
 pl.style.use('../defaults.mplstyle')
@@ -123,6 +124,30 @@ df_periods.round(3).to_csv('../output/tables/historical_forcing_cmip6_cmip7.csv'
 df_periods.round(2)
 
 # %%
+# CO2 and non-CO2 forcing as a proportion of the total: the ratio of period means in each model, then the mean
+# and standard deviation across models, so that the two proportions add to one
+rows = []
+for label, first, last in periods:
+    if label == '1850-1900':  # total forcing is close to zero, so proportions are meaningless
+        continue
+    for variable in ['forcing_co2', 'forcing_nonco2']:
+        row = {'period': label, 'variable': variable}
+        for era, cfg in eras.items():
+            if last > cfg['last_year']:
+                continue
+            values = (forcing[era][variable].loc[first:last].mean()
+                      / forcing[era]['forcing_fitted'].loc[first:last].mean()).dropna()
+            row[f'{era}_mean'] = values.mean()
+            row[f'{era}_std'] = values.std()
+            row[f'{era}_n'] = len(values)
+        if 'CMIP6_mean' in row:
+            row['CMIP7-CMIP6'] = row['CMIP7_mean'] - row['CMIP6_mean']
+        rows.append(row)
+df_fractions = pd.DataFrame(rows).set_index(['period', 'variable'])
+df_fractions.round(3).to_csv('../output/tables/historical_forcing_fraction_cmip6_cmip7.csv')
+df_fractions.round(2)
+
+# %%
 # multi-model mean time series, with +/- 1 standard deviation across models
 fig, ax = pl.subplots(1, 3, figsize=(18/2.54, 7/2.54), sharex=True, sharey=True)
 for iax, (variable, title) in enumerate(variables.items()):
@@ -194,3 +219,45 @@ ax[0].set_ylabel('W m$^{-2}$')
 fig.tight_layout()
 pl.savefig('../plots/historical-forcing-cmip6-cmip7-esm-hist.png')
 pl.savefig('../plots/historical-forcing-cmip6-cmip7-esm-hist.pdf')
+
+# %% [markdown]
+# ## 150-year and 300-year EBM calibrations
+#
+# CMIP7 multi-model mean with each calibration (top) and the 300-year minus 150-year difference in each model
+# (bottom), for the models that have both, one track per model.
+
+# %%
+data_calibrations, tracks = load_calibrations('historical')
+years = np.arange(1850, 2022)
+
+
+def run_mean_series(results, variable):
+    """(year x model) table of run-mean `variable` from the CMIP7 historical period."""
+    return pd.DataFrame({
+        model: np.mean([run[variable][:len(years)] for run in experiments['historical'].values()], axis=0)
+        for model, experiments in results.items()
+    }, index=years)
+
+
+fig, ax = pl.subplots(2, 3, figsize=(18/2.54, 11/2.54), sharex=True, sharey='row')
+for iax, (variable, title) in enumerate(variables.items()):
+    series = {label: run_mean_series(results, variable) for label, results in data_calibrations.items()}
+    for label, df in series.items():
+        ax[0, iax].plot(df.index, df.mean(axis=1), color=CALIBRATION_COLOR[label], lw=0.6,
+                        label=f'{label} calibration ({df.shape[1]} models)')
+    difference = series['300 yr'] - series['150 yr']
+    for imodel, model in enumerate(difference):
+        name = f'{model} (esm)' if tracks[model] == 'esm' else model
+        ax[1, iax].plot(difference.index, difference[model], color=SLOTS[imodel], lw=0.5, label=name)
+    for a, letter in zip(ax[:, iax], ['abc'[iax], 'def'[iax]]):
+        a.axhline(0, ls=':', color='k', lw=0.5)
+        a.set_xlim(1850, 2021)
+    ax[0, iax].set_title(f"({'abc'[iax]}) {title}")
+    ax[1, iax].set_title(f"({'def'[iax]}) {title}, 300 yr $-$ 150 yr")
+ax[0, 0].set_ylabel('W m$^{-2}$')
+ax[1, 0].set_ylabel('W m$^{-2}$')
+ax[0, 0].legend(loc='upper left', frameon=False, fontsize=5)
+ax[1, 0].legend(loc='upper left', frameon=False, fontsize=4, ncol=2)
+fig.tight_layout()
+pl.savefig('../plots/calibration-150-300-historical-timeseries-cmip7.png')
+pl.savefig('../plots/calibration-150-300-historical-timeseries-cmip7.pdf')

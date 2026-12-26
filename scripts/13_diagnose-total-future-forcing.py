@@ -14,12 +14,15 @@
 # ---
 
 # %%
+import os
+
 import numpy as np
 import pickle
 import pandas as pd
 import matplotlib.pyplot as pl
 from scipy.stats import linregress
 
+from calibration_compare import load_calibrations, plot_calibration_points
 from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
 
@@ -286,6 +289,9 @@ def diagnose(era):
     cfg = eras[era]
     with open(cfg['pickle'], 'rb') as handle:
         data = pickle.load(handle)
+    if era == 'CMIP7':
+        data, tracks = select_tracks(data)
+        print('CMIP7 models using esm-* runs: ' + ', '.join(m for m, track in tracks.items() if track == 'esm'))
     print(f'{era}: {len(data)} models')
     non_co2_fraction, non_co2_absolute, fraction_mean_df, absolute_mean_df = non_co2_tables(data, cfg)
     plot_fraction(data, cfg, non_co2_fraction, fraction_mean_df)
@@ -313,3 +319,50 @@ fraction_cmip7.mean()
 fraction_cmip7.sort_values('historical')
 
 # %%
+
+# %% [markdown]
+# ## CO2 and non-CO2 proportions of total forcing
+#
+# Summary table counterpart of the one in script 09, for history and scenarios: each model's non-CO2 fraction
+# (mean over its runs, as plotted above), then the mean and standard deviation across models. CO2 is one minus
+# non-CO2, so it has the same standard deviation.
+
+# %%
+rows = []
+for era, fraction in [('CMIP6', fraction_cmip6), ('CMIP7', fraction_cmip7)]:
+    for group, (experiment, start, end) in eras[era]['windows'].items():
+        values = fraction[group].dropna()
+        rows.append({
+            'era': era,
+            'experiment': experiment,
+            'period': f'{1850 + start}-{1849 + end}',
+            'n_models': len(values),
+            'co2_mean': 1 - values.mean(),
+            'nonco2_mean': values.mean(),
+            'std': values.std(),
+        })
+df_proportions = pd.DataFrame(rows)
+os.makedirs('../output/tables', exist_ok=True)
+df_proportions.round(3).to_csv('../output/tables/forcing_fraction_scenarios_cmip6_cmip7.csv', index=False)
+df_proportions.round(2)
+
+# %% [markdown]
+# ## 150-year and 300-year EBM calibrations
+#
+# CMIP7 non-CO2 forcing fraction (top) and non-CO2 forcing (bottom) with each calibration, for the models that
+# have both, one track per model: history in 2012-21 and the scenarios in 2090-99.
+
+# %%
+pl.rcParams['xtick.major.size'] = 2
+data_calibrations, tracks = load_calibrations('scenarios')
+columns = [('historical', 'historical', 2012, 2021)] + [
+    (scenario, f'{scenario.removeprefix("scen7-").upper()} 2090-99', 2090, 2099)
+    for scenario in eras['CMIP7']['scenarios_future']
+]
+panels = [
+    (f'{name} 2012-21' if experiment == 'historical' else name, ylabel, experiment, 'forcing_nonco2', first, last, fraction)
+    for ylabel, fraction in [('non-CO$_2$ fraction', True), ('non-CO$_2$ forcing (W m$^{-2}$)', False)]
+    for experiment, name, first, last in columns
+]
+fig = plot_calibration_points(panels, data_calibrations, tracks, 'calibration-150-300-non-co2-cmip7',
+                              (18/2.54, 12/2.54), ncols=len(columns))
