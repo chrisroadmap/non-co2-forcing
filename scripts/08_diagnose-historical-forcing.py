@@ -19,6 +19,8 @@ import pickle
 import pandas as pd
 import matplotlib.pyplot as pl
 
+from calibration_compare import VARIABLES, load_calibrations, plot_calibration_points
+
 # %%
 pl.style.use('../defaults.mplstyle')
 pl.rcParams['xtick.minor.visible'] = False
@@ -166,3 +168,19 @@ fraction_cmip7, absolute_cmip7 = diagnose('CMIP7')
 
 # %%
 pd.concat({'fraction': fraction_cmip7, 'absolute (W m-2)': absolute_cmip7}, axis=1).sort_values(('fraction', '2005-14 historical'))
+
+# %% [markdown]
+# ## 150-year and 300-year EBM calibrations
+#
+# CMIP7 forcing in 2012-21 with each calibration, for the models that have both, in `historical` (top) and
+# `esm-hist` (bottom).
+
+# %%
+pl.rcParams['xtick.major.size'] = 2
+data_calibrations, _ = load_calibrations('historical', select=False)
+panels = [
+    (f'{name} forcing, {experiment}', 'W m$^{-2}$', experiment, variable, 2012, 2021, False)
+    for experiment in ['historical', 'esm-hist'] for variable, name in VARIABLES.items()
+]
+fig = plot_calibration_points(panels, data_calibrations, {}, 'calibration-150-300-historical-cmip7',
+                              (18/2.54, 14/2.54), ncols=3)

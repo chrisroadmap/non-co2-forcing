@@ -17,6 +17,7 @@
 import numpy as np
 import pandas as pd
 
+from calibration_compare import VARIABLES, load_calibrations, window_means
 from scenario_fit import run_era
 
 
@@ -66,3 +67,36 @@ pd.DataFrame({
     for scenario, runs in d.items()
     if scenario.startswith(('scen7', 'esm-scen7')) and len(runs) > 0
 }).T
+
+# %% [markdown]
+# ## 300-year calibration
+#
+# The same fit with the EBM calibrated to 300 years of abrupt-4xCO2 (history from script 07), for the models
+# that have that calibration, and its effect on the forcing in 2081-2100.
+
+# %%
+cfg_300yr = {
+    **cfg,
+    'historical_pickle': '../output/results_historical_cmip7_300yr.pickle',
+    'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7_300yr.csv',
+    'out_pickle': '../output/results_scenarios_cmip7_300yr.pickle',
+    'diagnostics': False,
+}
+data_cmip7_300yr = run_era('cmip7', cfg_300yr)
+
+# %%
+# per model and scenario (one track per model, the same runs for both calibrations): 2081-2100 means
+data_calibrations, tracks = load_calibrations('scenarios')
+rows = []
+for scenario in [f'scen7-{s}' for s in SCENARIOS]:
+    for variable in VARIABLES:
+        values = pd.DataFrame({
+            label: window_means(results, scenario, variable, 2081, 2100)
+            for label, results in data_calibrations.items()
+        })
+        for model, row in values.iterrows():
+            rows.append({'model': model, 'track': tracks[model], 'scenario': scenario,
+                         'variable': variable, **row, '300 - 150': row['300 yr'] - row['150 yr']})
+df_calibration = pd.DataFrame(rows)
+df_calibration.round(3).to_csv('../output/tables/calibration_150_300_forcing_2081_2100_cmip7.csv', index=False)
+df_calibration.groupby(['scenario', 'variable'], sort=False)[['150 yr', '300 yr', '300 - 150']].mean().round(3)
