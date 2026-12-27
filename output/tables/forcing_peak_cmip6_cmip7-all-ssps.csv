@@ -11,3 +11,6 @@ CMIP6,nonco2,ssp534-over,6,0.678,0.213,1.07
 CMIP7,total,scen7-vl,7,3.005,2.699,3.359
 CMIP7,co2,scen7-vl,7,2.439,2.23,2.631
 CMIP7,nonco2,scen7-vl,7,0.62,0.133,0.861
+CMIP7,total,scen7-hl,1,4.588,4.588,4.588
+CMIP7,co2,scen7-hl,1,3.56,3.56,3.56
+CMIP7,nonco2,scen7-hl,1,1.094,1.094,1.094

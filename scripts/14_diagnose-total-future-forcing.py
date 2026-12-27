@@ -26,16 +26,17 @@ from scipy.stats import linregress
 from calibration_compare import load_calibrations, plot_calibration_points
 from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
-from scenario_sets import ALL, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 
 # %%
 pl.style.use('../defaults.mplstyle')
 
 # %% [markdown]
-# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-m`, `scen7-h`) are treated alike. Each CMIP7 model uses its
+# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-hl`, `scen7-m`, `scen7-h`) are treated alike. Each CMIP7 model uses its
 # emissions-driven `esm-*` runs where they have CO2 and its concentration-driven runs otherwise
 # (`cmip7_tracks.py`). Index 0 of every series is 1850. CMIP6 history ends in 2014 and CMIP7 history in 2021.
-# CMIP6 outputs keep their names; CMIP7 outputs have a `-cmip7` suffix.
+# CMIP6 outputs keep their names; CMIP7 outputs have a `-cmip7` suffix. Both eras have `-all-ssps` copies with the
+# extra scenarios (`scenario_sets.py`).
 #
 # - CMIP6: historical 2005-14, future 2090-99.
 # - CMIP7: historical 2005-14 and 2012-21, future 2090-99. The regression of future on historical fraction uses
@@ -72,9 +73,9 @@ eras = {
             'ssp245': '#f69320',
             'ssp370': '#df0000',
             'ssp585': '#980002',
-            'ssp434': '#2e9e6b',
-            'ssp460': '#9c5a24',
-            'ssp534-over': '#9a6dc9',
+            'ssp434': '#2274ae',
+            'ssp460': '#b0724e',
+            'ssp534-over': '#92397a',
         },
         'fullnames': {
             'historical': 'Historical',
@@ -99,7 +100,7 @@ eras = {
     'CMIP7': {
         'pickle': '../output/results_scenarios_cmip7.pickle',
         'suffix': '-cmip7',
-        'scenarios_future': ['scen7-vl', 'scen7-m', 'scen7-h'],
+        'scenarios_future': CMIP7_CORE,
         'windows': {
             'historical-2005-14': ('historical', 155, 165),
             'historical': ('historical', 162, 172),
@@ -316,11 +317,16 @@ def plot_residuals(data, cfg):
 
 
 def with_scenarios(cfg, suffix, scenarios):
-    """The CMIP6 configuration restricted to one scenario set, with that set's filename suffix."""
+    """An era's configuration restricted to one scenario set, with that set's filename suffix."""
     keep = ['historical'] + scenarios
-    out = dict(cfg, suffix=suffix, scenarios_future=scenarios)
-    out['windows'] = {g: w for g, w in cfg['windows'].items() if g in keep}
-    if suffix == '':  # wider spacing for the fewer points
+    out = dict(cfg, suffix=cfg['suffix'] + suffix, scenarios_future=scenarios)
+    out['windows'] = {g: w for g, w in cfg['windows'].items() if w[0] in keep}
+    if 'scen7-hl' in scenarios:  # closer spacing to fit the extra scenario
+        out['xoffset'] = {
+            'historical-2005-14': -0.35, 'historical': -0.21, 'scen7-vl': -0.07, 'scen7-hl': +0.07, 'scen7-m': +0.21,
+            'scen7-h': +0.35,
+        }
+    elif suffix == '' and 'ssp119' in scenarios:  # wider spacing for the fewer points
         out['xoffset'] = {
             'historical': 0, 'ssp119': -0.3, 'ssp126': -0.15, 'ssp245': 0, 'ssp370': +0.15, 'ssp585': +0.30,
         }
@@ -356,7 +362,21 @@ fraction_cmip6.mean()
 fraction_cmip6.sort_values('historical')
 
 # %%
-data_cmip7, fraction_cmip7, absolute_cmip7 = diagnose('CMIP7')
+# the CMIP7 configuration as written has the main scenarios; add what the extra ones need
+cfg_cmip7_all = dict(
+    eras['CMIP7'],
+    windows=dict(eras['CMIP7']['windows'], **{'scen7-hl': ('scen7-hl', 240, 250)}),
+    colors=dict(eras['CMIP7']['colors'], **{'scen7-hl': SCEN_COLOR['hl']}),
+    fullnames=dict(eras['CMIP7']['fullnames'], **{'scen7-hl': 'High-to-low (HL)'}),
+    markersize=dict(eras['CMIP7']['markersize'], **{'scen7-hl': 25}),
+)
+# legend and point order follows the windows
+cfg_cmip7_all['windows'] = {g: cfg_cmip7_all['windows'][g] for g in ['historical-2005-14', 'historical'] + CMIP7_ALL}
+fractions_cmip7 = {}
+for suffix, scenarios in CMIP7_SCENARIO_SETS.items():
+    cfg = with_scenarios(cfg_cmip7_all, suffix, scenarios)
+    data_cmip7, fraction_cmip7, absolute_cmip7 = diagnose('CMIP7', cfg)
+    fractions_cmip7[suffix] = fraction_cmip7
 
 # %%
 fraction_cmip7.mean()
@@ -375,8 +395,9 @@ fraction_cmip7.sort_values('historical')
 
 # %%
 rows = []
-for era, fraction in [('CMIP6', fractions_cmip6['-all-ssps']), ('CMIP7', fraction_cmip7)]:
-    for group, (experiment, start, end) in eras[era]['windows'].items():
+for era, fraction in [('CMIP6', fractions_cmip6['-all-ssps']), ('CMIP7', fractions_cmip7['-all-ssps'])]:
+    windows = cfg_cmip7_all['windows'] if era == 'CMIP7' else eras[era]['windows']
+    for group, (experiment, start, end) in windows.items():
         values = fraction[group].dropna()
         rows.append({
             'era': era,
@@ -390,7 +411,8 @@ for era, fraction in [('CMIP6', fractions_cmip6['-all-ssps']), ('CMIP7', fractio
 df_proportions = pd.DataFrame(rows)
 os.makedirs('../output/tables', exist_ok=True)
 for suffix, scenarios in SCENARIO_SETS.items():
-    excluded = df_proportions['experiment'].isin([s for s in ALL if s not in scenarios])
+    keep = scenarios + CMIP7_SCENARIO_SETS[suffix]
+    excluded = df_proportions['experiment'].isin([s for s in ALL + CMIP7_ALL if s not in keep])
     df_proportions[~excluded].round(3).to_csv(
         f'../output/tables/forcing_fraction_scenarios_cmip6_cmip7{suffix}.csv', index=False)
 df_proportions.round(2)

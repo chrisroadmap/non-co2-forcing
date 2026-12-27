@@ -40,7 +40,7 @@ from fair.energy_balance_model import EnergyBalanceModel
 
 from cmip7_tracks import select_tracks
 from latex_tables import latex_table
-from scenario_sets import ALL, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 
 # %%
 eras = {
@@ -62,7 +62,7 @@ eras = {
         'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7.csv',
         'out_pickle': '../output/results_temperature_attribution_cmip7.pickle',
         'out_table': '../output/tables/temperature_2021_2100_multimodel_cmip7.csv',
-        'scenarios': ['scen7-vl', 'scen7-m', 'scen7-h'],
+        'scenarios': CMIP7_ALL,
         'hist_slice': slice(0, 172),    # 1850-2021
         'scen_slice': slice(172, 251),  # 2022-2100
         'hist_year': 2021,
@@ -266,7 +266,11 @@ non_co2_fraction_cmip7_df.round(3)
 non_co2_fraction_cmip7_df.mean()
 
 # %%
-df_summary_cmip7.round(3).to_csv(eras['CMIP7']['out_table'], index=False)
+summaries_cmip7 = {}
+for suffix, scenarios in CMIP7_SCENARIO_SETS.items():
+    summaries_cmip7[suffix] = df_summary_cmip7[df_summary_cmip7['scenario'].isin(['historical'] + scenarios)]
+    root, ext = os.path.splitext(eras['CMIP7']['out_table'])
+    summaries_cmip7[suffix].round(3).to_csv(f'{root}{suffix}{ext}', index=False)
 print(df_summary_cmip7.round(3).to_string(index=False))
 
 # %% [markdown]
@@ -289,7 +293,7 @@ def historical_values(results, cfg, year):
 cmip7_2014 = historical_values(selected_cmip7, eras['CMIP7'], 2014)
 for suffix, summary in summaries_cmip6.items():
     table = latex_table(
-        summary, df_summary_cmip7, cmip7_2014,
+        summary, summaries_cmip7[suffix], cmip7_2014,
         heading='Warming relative to pre-industrial (K)',
         caption=(r'Year 2014 (end of historical period) and year 2100 warming contributions estimated using the '
                  r'two-layer EBM. Central estimate is the multi-model mean, bracketed ranges show the full model '

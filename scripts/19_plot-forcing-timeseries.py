@@ -17,7 +17,7 @@
 # # Total and non-CO2 forcing: multi-model mean and range
 #
 # CMIP6: historical (1850-2014, black) and SSP scenarios (2015-2100, SSP colours).
-# CMIP7: historical (1850-2021, black) and the scenarios `scen7-vl`, `scen7-m` and `scen7-h` (2022-2100, palette
+# CMIP7: historical (1850-2021, black) and the scenarios `scen7-vl`, `scen7-hl`, `scen7-m` and `scen7-h` (2022-2100, palette
 # colours). Each CMIP7 model uses its emissions-driven `esm-*` runs where they have CO2 and its
 # concentration-driven runs otherwise (`cmip7_tracks.py`). CMIP7 outputs have a `-cmip7` suffix.
 # For each model, runs are first averaged to a single model-mean series. The plotted line is
@@ -35,7 +35,7 @@ import pandas as pd
 
 from cmip7_tracks import select_tracks
 from latex_tables import latex_table
-from scenario_sets import ALL, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 from palette import SCEN_COLOR
 
 # %%
@@ -64,9 +64,9 @@ eras = {
             'ssp245'    : '#f69320',
             'ssp370'    : '#df0000',
             'ssp585'    : '#980002',
-            'ssp434': '#2e9e6b',
-            'ssp460': '#9c5a24',
-            'ssp534-over': '#9a6dc9',
+            'ssp434': '#2274ae',
+            'ssp460': '#b0724e',
+            'ssp534-over': '#92397a',
         },
         'fullnames': {
             'historical': 'Historical',
@@ -88,16 +88,18 @@ eras = {
     'CMIP7': {
         'pickle': '../output/results_scenarios_cmip7.pickle',
         'suffix': '-cmip7',
-        'scenarios': ['scen7-vl', 'scen7-m', 'scen7-h'],
+        'scenarios': CMIP7_CORE,
         'colors': {
             'historical': '#000000',
             'scen7-vl': SCEN_COLOR['vl'],
+            'scen7-hl': SCEN_COLOR['hl'],
             'scen7-m': SCEN_COLOR['m'],
             'scen7-h': SCEN_COLOR['h'],
         },
         'fullnames': {
             'historical': 'Historical',
             'scen7-vl': 'Very low (VL)',
+            'scen7-hl': 'High-to-low (HL)',
             'scen7-m': 'Medium (M)',
             'scen7-h': 'High (H)',
         },
@@ -244,20 +246,22 @@ def make_outputs(era):
 
 # %%
 def use_scenario_set(suffix):
-    """Point the CMIP6 configuration at one of the two scenario sets (scenario_sets.py)."""
+    """Point both configurations at one of the two scenario sets (scenario_sets.py)."""
     eras['CMIP6'].update(scenarios=SCENARIO_SETS[suffix], suffix=suffix,
                          table=f'forcing_2014_2100_multimodel{suffix}')
+    eras['CMIP7'].update(scenarios=CMIP7_SCENARIO_SETS[suffix], suffix=f'-cmip7{suffix}',
+                         table=f'forcing_2021_2100_multimodel_cmip7{suffix}')
 
 
-summaries_cmip6 = {}
+summaries_cmip6, summaries_cmip7 = {}, {}
 for suffix in SCENARIO_SETS:
     use_scenario_set(suffix)
     summaries_cmip6[suffix] = make_outputs('CMIP6')
+    summaries_cmip7[suffix] = make_outputs('CMIP7')
 summaries_cmip6['']
 
 # %%
-df_summary_cmip7 = make_outputs('CMIP7')
-df_summary_cmip7
+summaries_cmip7['']
 
 
 # %% [markdown]
@@ -279,7 +283,7 @@ def historical_values(data, cfg, year):
 cmip7_2014 = historical_values(load('CMIP7'), eras['CMIP7'], 2014)
 for suffix, df_summary_cmip6 in summaries_cmip6.items():
     table = latex_table(
-        df_summary_cmip6, df_summary_cmip7, cmip7_2014,
+        df_summary_cmip6, summaries_cmip7[suffix], cmip7_2014,
         heading=r'ERF (W m$^{-2}$)',
         caption=(r'Year 2014 (end of historical period) and year 2100 effective radiative forcing estimates using '
                  r'the two-layer EBM inversion. Central estimate is the multi-model mean, bracketed ranges show the '
@@ -299,7 +303,7 @@ for suffix, df_summary_cmip6 in summaries_cmip6.items():
 # to keep the lines readable; the panel below each time series shows the multi-model mean and range across
 # models in single years: first the historical runs (CMIP6 in 2014; CMIP7 in 2014, the same year for
 # comparison, and 2021), then 2100 (CMIP6 scenarios followed by CMIP7), with gaps between the groups. For
-# the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS and VL) the peak forcing is shown as a triangle
+# the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS, VL and HL) the peak forcing is shown as a triangle
 # beside the 2100 value. Peaks are found as in script 20: the maximum from 2000 of the 11-year running mean
 # of each model's ensemble-mean series (each variable peaks in its own year), so that single noisy years
 # are not picked out.
@@ -309,7 +313,7 @@ for suffix, df_summary_cmip6 in summaries_cmip6.items():
 historical_years = {'CMIP6': [2014], 'CMIP7': [2014, 2021]}
 
 # scenarios for which the peak forcing is also shown
-peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl']
+peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl', 'scen7-hl']
 PEAK_WINDOW = 11          # years, centred running mean (as in script 20)
 PEAK_SEARCH_START = 2000  # first year in which the peak is searched for (as in script 20)
 
@@ -343,7 +347,7 @@ def plot_forcing_both(datasets, variables, filename, figsize):
     n = len(variables)
     fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.8])
     ax, ax_bar = axes[0], axes[1]
-    short_names = {'scen7-vl': 'VL', 'scen7-m': 'M', 'scen7-h': 'H'}
+    short_names = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H'}
     markers = {'CMIP6': 's', 'CMIP7': 'o'}
 
     def plot_range(a, position, series, index, color, era):

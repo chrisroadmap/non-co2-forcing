@@ -19,6 +19,7 @@ import pandas as pd
 
 from calibration_compare import VARIABLES, load_calibrations, window_means
 from scenario_fit import run_era
+from scenario_sets import CMIP7_SCENARIO_SETS
 
 
 # %% [markdown]
@@ -99,7 +100,9 @@ for scenario in [f'scen7-{s}' for s in SCENARIOS]:
             rows.append({'model': model, 'track': tracks[model], 'scenario': scenario, 'variable': variable,
                          **row, '300 - 150': row['300 yr'] - row['150 yr'], 'full - 150': row['full'] - row['150 yr']})
 df_calibration = pd.DataFrame(rows)
-df_calibration.round(3).to_csv('../output/tables/calibration_150_300_forcing_2081_2100_cmip7.csv', index=False)
+for suffix, scenarios in CMIP7_SCENARIO_SETS.items():
+    df_calibration[df_calibration['scenario'].isin(scenarios)].round(3).to_csv(
+        f'../output/tables/calibration_150_300_forcing_2081_2100_cmip7{suffix}.csv', index=False)
 
 # %%
 # multi-model means over all models with a 300-year calibration
