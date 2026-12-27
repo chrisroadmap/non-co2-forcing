@@ -1,8 +1,8 @@
-"""Compare the CMIP7 forcing derived with the 150-year and the 300-year EBM calibrations.
+"""Compare the CMIP7 forcing derived with the 150-year, 300-year and full-length EBM calibrations.
 
-The 150-year calibration is the one used everywhere else. The 300-year one (script 02) exists only for models
-whose abrupt-4xCO2 run is long enough, so every comparison here is restricted to the models and runs that have
-both.
+The 150-year calibration is the one used everywhere else. The others (script 02) exist only for models whose
+abrupt-4xCO2 run is long enough: comparisons cover the models with 150-year and 300-year calibrations, and add
+the full-length one for those run beyond 300 years. A model's calibrations are compared on the same runs.
 """
 
 import pickle
@@ -15,12 +15,13 @@ from cmip7_tracks import select_tracks
 from palette import CALIBRATION_COLOR
 
 # label -> suffix of the calibration and result files
-CALIBRATIONS = {'150 yr': '', '300 yr': '_300yr'}
+CALIBRATIONS = {'150 yr': '', '300 yr': '_300yr', 'full': '_full'}
 VARIABLES = {'forcing_fitted': 'Total', 'forcing_co2': 'CO$_2$', 'forcing_nonco2': 'Non-CO$_2$'}
 
 
 def load_calibrations(kind, select=True):
-    """({calibration: results}, {model: track}) restricted to the models, experiments and runs in both.
+    """({calibration: results}, {model: track}) restricted to the models, experiments and runs that have both
+    the 150-year and 300-year calibrations. 'full' holds only the models that also have that calibration.
 
     kind: 'historical' (script 07) or 'scenarios' (script 12). With select, each model has one track
     (`cmip7_tracks.py`); without, every experiment is kept under its own name and the tracks are empty.
@@ -30,14 +31,18 @@ def load_calibrations(kind, select=True):
         with open(f'../output/results_{kind}_cmip7{suffix}.pickle', 'rb') as handle:
             data[label] = pickle.load(handle)
         if select:
-            data[label], tracks = select_tracks(data[label])
-    first, second = data.values()
+            data[label], label_tracks = select_tracks(data[label])
+            tracks = tracks or label_tracks  # from the 150-year results, which have every model
+    first, second = data['150 yr'], data['300 yr']
     common = {label: {} for label in data}
     for model in first.keys() & second.keys():
         for label in data:
+            if model not in data[label]:
+                continue
             common[label][model] = {
                 experiment: {run: data[label][model][experiment][run]
-                             for run in first[model][experiment].keys() & second[model][experiment].keys()}
+                             for run in first[model][experiment].keys() & second[model][experiment].keys()
+                             if run in data[label][model].get(experiment, {})}
                 for experiment in first[model].keys() & second[model].keys()
             }
     return {label: dict(sorted(results.items())) for label, results in common.items()}, tracks
@@ -67,11 +72,11 @@ def window_means(results, experiment, variable, first, last, fraction=False):
 
 
 def plot_calibration_points(panels, data, tracks, filename, figsize, ncols):
-    """One panel per entry of `panels`, showing each model's value with the two calibrations joined by a line.
+    """One panel per entry of `panels`, showing each model's value with its calibrations joined by a line.
 
     panels: list of (title, y label, experiment, variable, first year, last year, fraction).
     """
-    models = list(next(iter(data.values())))
+    models = list(data['150 yr'])
     names = [f'{m} (esm)' if tracks.get(m) == 'esm' else m for m in models]
     nrows = int(np.ceil(len(panels) / ncols))
     fig, axes = pl.subplots(nrows, ncols, figsize=figsize, squeeze=False, sharex=True)

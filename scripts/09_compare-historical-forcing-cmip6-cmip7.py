@@ -221,10 +221,12 @@ pl.savefig('../plots/historical-forcing-cmip6-cmip7-esm-hist.png')
 pl.savefig('../plots/historical-forcing-cmip6-cmip7-esm-hist.pdf')
 
 # %% [markdown]
-# ## 150-year and 300-year EBM calibrations
+# ## 150-year, 300-year and full-length EBM calibrations
 #
-# CMIP7 multi-model mean with each calibration (top) and the 300-year minus 150-year difference in each model
-# (bottom), for the models that have both, one track per model.
+# Top: CMIP7 multi-model mean with the 150-year and 300-year calibrations, for the models that have both.
+# Middle: the 300-year minus 150-year difference in each of those models. Bottom: full-length minus 150-year,
+# for the models run beyond 300 years. One track per model. There is no multi-model mean of the full-length
+# calibration, as it covers fewer models.
 
 # %%
 data_calibrations, tracks = load_calibrations('historical')
@@ -239,25 +241,34 @@ def run_mean_series(results, variable):
     }, index=years)
 
 
-fig, ax = pl.subplots(2, 3, figsize=(18/2.54, 11/2.54), sharex=True, sharey='row')
+fig, ax = pl.subplots(3, 3, figsize=(18/2.54, 15/2.54), sharex=True, sharey='row')
 for iax, (variable, title) in enumerate(variables.items()):
     series = {label: run_mean_series(results, variable) for label, results in data_calibrations.items()}
-    for label, df in series.items():
-        ax[0, iax].plot(df.index, df.mean(axis=1), color=CALIBRATION_COLOR[label], lw=0.6,
-                        label=f'{label} calibration ({df.shape[1]} models)')
-    difference = series['300 yr'] - series['150 yr']
-    for imodel, model in enumerate(difference):
-        name = f'{model} (esm)' if tracks[model] == 'esm' else model
-        ax[1, iax].plot(difference.index, difference[model], color=SLOTS[imodel], lw=0.5, label=name)
-    for a, letter in zip(ax[:, iax], ['abc'[iax], 'def'[iax]]):
-        a.axhline(0, ls=':', color='k', lw=0.5)
-        a.set_xlim(1850, 2021)
+    for label in ['150 yr', '300 yr']:
+        ax[0, iax].plot(years, series[label].mean(axis=1), color=CALIBRATION_COLOR[label], lw=0.6,
+                        label=f'{label} calibration ({series[label].shape[1]} models)')
+    # a model keeps its colour in both difference rows
+    colors = dict(zip(series['150 yr'], SLOTS))
+    for irow, label in [(1, '300 yr'), (2, 'full')]:
+        for model in series[label]:
+            name = f'{model} (esm)' if tracks[model] == 'esm' else model
+            ax[irow, iax].plot(years, series[label][model] - series['150 yr'][model], color=colors[model],
+                               lw=0.5, label=name)
     ax[0, iax].set_title(f"({'abc'[iax]}) {title}")
     ax[1, iax].set_title(f"({'def'[iax]}) {title}, 300 yr $-$ 150 yr")
-ax[0, 0].set_ylabel('W m$^{-2}$')
-ax[1, 0].set_ylabel('W m$^{-2}$')
+    ax[2, iax].set_title(f"({'ghi'[iax]}) {title}, full $-$ 150 yr")
+    for a in ax[:, iax]:
+        a.axhline(0, ls=':', color='k', lw=0.5)
+        a.set_xlim(1850, 2021)
+# the two difference rows share one scale, so that their sizes compare
+limits = np.array([ax[1, 0].get_ylim(), ax[2, 0].get_ylim()])
+for row in (1, 2):
+    ax[row, 0].set_ylim(limits[:, 0].min(), limits[:, 1].max())
+for a in ax[:, 0]:
+    a.set_ylabel('W m$^{-2}$')
 ax[0, 0].legend(loc='upper left', frameon=False, fontsize=5)
-ax[1, 0].legend(loc='upper left', frameon=False, fontsize=4, ncol=2)
+for a in ax[1:, 0]:
+    a.legend(loc='upper left', frameon=False, fontsize=4, ncol=2)
 fig.tight_layout()
 pl.savefig('../plots/calibration-150-300-historical-timeseries-cmip7.png')
 pl.savefig('../plots/calibration-150-300-historical-timeseries-cmip7.pdf')

@@ -50,3 +50,14 @@ def select_tracks(data):
             tracks[model] = 'concentration'
             selected[model] = concentration
     return selected, tracks
+
+
+# abrupt-4xCO2 runs that are calibrated but not used in the paper: FGOALS-g3-5 has two
+# members and the paper uses r1i1p1f1 (as the forcing fits do)
+EXCLUDED_4XCO2_RUNS = [('FGOALS-g3-5', 'r2i1p1f1')]
+
+
+def drop_excluded_runs(calibration):
+    """Remove the excluded abrupt-4xCO2 runs from a table of EBM calibrations."""
+    excluded = [(m, r) in EXCLUDED_4XCO2_RUNS for m, r in zip(calibration['model'], calibration['run'])]
+    return calibration[[not e for e in excluded]].reset_index(drop=True)

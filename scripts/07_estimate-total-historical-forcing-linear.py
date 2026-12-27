@@ -371,8 +371,9 @@ data_cmip6, sigma_cmip6 = run_era('cmip6')
 data_cmip7, sigma_cmip7 = run_era('cmip7')
 
 # %%
-# CMIP7 again with the 300-year EBM calibration, for the models that have one
+# CMIP7 again with the 300-year and full-length EBM calibrations, for the models that have them
 data_cmip7_300yr, _ = run_era('cmip7', '_300yr')
+data_cmip7_full, _ = run_era('cmip7', '_full')
 
 # %%
 sigma_cmip7

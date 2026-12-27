@@ -65,7 +65,7 @@ SMOOTH = 11  # years, centred running mean
 BASELINE = (1850, 1860)  # common baseline (inclusive) removed from both methods for the difference plots
 
 # (label, first year, last year) of periods for the mean-forcing comparison
-periods = [('1995-2014', 1995, 2014), ('2041-2060', 2041, 2060), ('2081-2099', 2081, 2099)]
+periods = [('2005-2014', 2005, 2014), ('2046-2055', 2046, 2055), ('2090-2099', 2090, 2099)]
 
 
 # %%

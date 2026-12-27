@@ -69,23 +69,24 @@ pd.DataFrame({
 }).T
 
 # %% [markdown]
-# ## 300-year calibration
+# ## 300-year and full-length calibrations
 #
-# The same fit with the EBM calibrated to 300 years of abrupt-4xCO2 (history from script 07), for the models
-# that have that calibration, and its effect on the forcing in 2081-2100.
+# The same fit with the EBM calibrated to 300 years, or the full length (runs beyond 300 years), of
+# abrupt-4xCO2 (history from script 07), for the models that have those calibrations, and the effect on the
+# forcing in 2081-2100.
 
 # %%
-cfg_300yr = {
-    **cfg,
-    'historical_pickle': '../output/results_historical_cmip7_300yr.pickle',
-    'ebm_file': '../output/calibrations/4xCO2_cummins_ebm2_cmip7_300yr.csv',
-    'out_pickle': '../output/results_scenarios_cmip7_300yr.pickle',
-    'diagnostics': False,
-}
-data_cmip7_300yr = run_era('cmip7', cfg_300yr)
+for suffix in ['_300yr', '_full']:
+    run_era('cmip7', {
+        **cfg,
+        'historical_pickle': f'../output/results_historical_cmip7{suffix}.pickle',
+        'ebm_file': f'../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv',
+        'out_pickle': f'../output/results_scenarios_cmip7{suffix}.pickle',
+        'diagnostics': False,
+    })
 
 # %%
-# per model and scenario (one track per model, the same runs for both calibrations): 2081-2100 means
+# per model and scenario (one track per model, the same runs for each calibration): 2081-2100 means
 data_calibrations, tracks = load_calibrations('scenarios')
 rows = []
 for scenario in [f'scen7-{s}' for s in SCENARIOS]:
@@ -95,8 +96,16 @@ for scenario in [f'scen7-{s}' for s in SCENARIOS]:
             for label, results in data_calibrations.items()
         })
         for model, row in values.iterrows():
-            rows.append({'model': model, 'track': tracks[model], 'scenario': scenario,
-                         'variable': variable, **row, '300 - 150': row['300 yr'] - row['150 yr']})
+            rows.append({'model': model, 'track': tracks[model], 'scenario': scenario, 'variable': variable,
+                         **row, '300 - 150': row['300 yr'] - row['150 yr'], 'full - 150': row['full'] - row['150 yr']})
 df_calibration = pd.DataFrame(rows)
 df_calibration.round(3).to_csv('../output/tables/calibration_150_300_forcing_2081_2100_cmip7.csv', index=False)
+
+# %%
+# multi-model means over all models with a 300-year calibration
 df_calibration.groupby(['scenario', 'variable'], sort=False)[['150 yr', '300 yr', '300 - 150']].mean().round(3)
+
+# %%
+# multi-model means over only the models that also have a full-length calibration
+df_calibration.dropna(subset=['full']).groupby(['scenario', 'variable'], sort=False)[
+    ['150 yr', '300 yr', 'full', '300 - 150', 'full - 150']].mean().round(3)
