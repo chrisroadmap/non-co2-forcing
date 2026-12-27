@@ -5,7 +5,7 @@ CMIP6_SCENARIOS = {
     'ssp119': 'SSP1-1.9', 'ssp126': 'SSP1-2.6', 'ssp434': 'SSP4-3.4', 'ssp534-over': 'SSP5-3.4-OS',
     'ssp245': 'SSP2-4.5', 'ssp460': 'SSP4-6.0', 'ssp370': 'SSP3-7.0', 'ssp585': 'SSP5-8.5',
 }
-CMIP7_SCENARIOS = {'scen7-vl': 'VL', 'scen7-m': 'M', 'scen7-h': 'H'}
+CMIP7_SCENARIOS = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H'}
 
 
 def latex_number(x):
@@ -53,6 +53,7 @@ def latex_table(df_cmip6, df_cmip7, cmip7_2014, heading, caption, label):
     ]
     lines += [
         latex_row(f'{name} (2100)', table_values(df_cmip7, scenario)) for scenario, name in CMIP7_SCENARIOS.items()
+        if scenario in set(df_cmip7['scenario'])
     ]
     lines += [
         r'    \end{tabular}',

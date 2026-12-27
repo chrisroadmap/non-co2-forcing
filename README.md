@@ -66,5 +66,6 @@ Script 12 prepends ssp585 to the ssp534-over runs that start at the 2040 branch 
 members for these three scenarios (its other scenarios use p2). No EC-Earth3 runs can be used: they belong to the
 r101+ ensemble, whose historical runs start in 1970.
 
-The figures and tables of scripts 14, 19, 22 and 23 come in two versions: the usual filenames have the five principal
-SSPs, and copies ending `-all-ssps` add these three (see `scripts/scenario_sets.py`).
+The figures and tables of scripts 13, 14, 18, 19, 22 and 23 come in two versions: the usual filenames have the five principal
+SSPs and CMIP7 `scen7-vl`, `scen7-m` and `scen7-h`; copies ending `-all-ssps` add these three and `scen7-hl`
+(see `scripts/scenario_sets.py`).

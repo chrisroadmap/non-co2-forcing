@@ -18,7 +18,7 @@
 #
 # Temperature counterpart of panels (b) and (c) of script 19's three-panel figure.
 # Reads the output of script 22. CMIP6: historical (1850-2014, black) and SSP scenarios
-# (2015-2100, SSP colours). CMIP7: historical (1850-2021) and `scen7-vl`, `scen7-m`, `scen7-h`
+# (2015-2100, SSP colours). CMIP7: historical (1850-2021) and `scen7-vl`, `scen7-hl`, `scen7-m`, `scen7-h`
 # (2022-2100, palette colours), with a `-cmip7` suffix on the outputs. Each CMIP7 model uses
 # its emissions-driven `esm-*` runs where they have CO2 (`cmip7_tracks.py`). Runs are averaged to one series per model, relative to
 # pre-industrial (the piControl state), as the forcing is; the line is the mean over models and the plume is
@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from cmip7_tracks import select_tracks
-from scenario_sets import ALL, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 from palette import SCEN_COLOR
 
 # %%
@@ -52,9 +52,9 @@ eras = {
             'ssp245'    : '#f69320',
             'ssp370'    : '#df0000',
             'ssp585'    : '#980002',
-            'ssp434': '#2e9e6b',
-            'ssp460': '#9c5a24',
-            'ssp534-over': '#9a6dc9',
+            'ssp434': '#2274ae',
+            'ssp460': '#b0724e',
+            'ssp534-over': '#92397a',
         },
         'fullnames': {
             'historical': 'Historical',
@@ -75,16 +75,18 @@ eras = {
     'CMIP7': {
         'pickle': '../output/results_temperature_attribution_cmip7.pickle',
         'suffix': '-cmip7',
-        'scenarios': ['scen7-vl', 'scen7-m', 'scen7-h'],
+        'scenarios': CMIP7_CORE,
         'colors': {
             'historical': '#000000',
             'scen7-vl': SCEN_COLOR['vl'],
+            'scen7-hl': SCEN_COLOR['hl'],
             'scen7-m': SCEN_COLOR['m'],
             'scen7-h': SCEN_COLOR['h'],
         },
         'fullnames': {
             'historical': 'Historical',
             'scen7-vl': 'Very low (VL)',
+            'scen7-hl': 'High-to-low (HL)',
             'scen7-m': 'Medium (M)',
             'scen7-h': 'High (H)',
         },
@@ -223,16 +225,15 @@ def make_outputs(era):
 
 # %%
 def use_scenario_set(suffix):
-    """Point the CMIP6 configuration at one of the two scenario sets (scenario_sets.py)."""
+    """Point both configurations at one of the two scenario sets (scenario_sets.py)."""
     eras['CMIP6'].update(scenarios=SCENARIO_SETS[suffix], suffix=suffix)
+    eras['CMIP7'].update(scenarios=CMIP7_SCENARIO_SETS[suffix], suffix=f'-cmip7{suffix}')
 
 
 for suffix in SCENARIO_SETS:
     use_scenario_set(suffix)
     make_outputs('CMIP6')
-
-# %%
-make_outputs('CMIP7')
+    make_outputs('CMIP7')
 
 
 # %% [markdown]
@@ -242,7 +243,7 @@ make_outputs('CMIP7')
 # to keep the lines readable; the panel below each time series shows the multi-model mean and range across
 # models in single years, laid out as in script 19: first the historical runs (CMIP6 in 2014; CMIP7 in 2014,
 # the same year for comparison, and 2021), then 2100 (CMIP6 scenarios followed by CMIP7), with gaps between
-# the groups. For the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS and VL) the peak warming is shown
+# the groups. For the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS, VL and HL) the peak warming is shown
 # as a triangle beside the 2100 value: the maximum from 2000 of the 11-year running mean of each model's
 # ensemble-mean series (each variable peaks in its own year).
 
@@ -251,7 +252,7 @@ make_outputs('CMIP7')
 historical_years = {'CMIP6': [2014], 'CMIP7': [2014, 2021]}
 
 # scenarios for which the peak warming is also shown
-peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl']
+peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl', 'scen7-hl']
 PEAK_WINDOW = 11          # years, centred running mean (as in script 19)
 PEAK_SEARCH_START = 2000  # first year in which the peak is searched for (as in script 19)
 
@@ -285,7 +286,7 @@ def plot_temperature_both(datasets, variables, filename, figsize):
     n = len(variables)
     fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.8])
     ax, ax_bar = axes[0], axes[1]
-    short_names = {'scen7-vl': 'VL', 'scen7-m': 'M', 'scen7-h': 'H'}
+    short_names = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H'}
     markers = {'CMIP6': 's', 'CMIP7': 'o'}
 
     def plot_range(a, position, series, index, color, era):
