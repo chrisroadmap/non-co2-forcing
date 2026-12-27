@@ -22,8 +22,8 @@
 #
 # CMIP6: the 49 models, years 1-150, one figure for T and one for N.
 #
-# CMIP7: each run is shown over its full length, with T and N side by side. The three
-# calibrations are overlaid: to the first 150 years, the first 300 years (runs of at
+# CMIP7: one figure for T and one for N, as for CMIP6. Each run is shown over its full
+# length (so the x axes differ), and the three calibrations are overlaid: to the first 150 years, the first 300 years (runs of at
 # least 300 years) and the full length of the run (runs longer than 300 years). Each
 # fit is solid over the years it was calibrated to and dashed beyond.
 
@@ -139,11 +139,12 @@ cmip7_fits = {
 }
 # categorical slots 1-3 of the cmip7-analysis palette (palette.py), in fixed order, matching the
 # CMIP7 Gregory plot
+from cmip7_tracks import drop_excluded_runs
 from palette import CALIBRATION_COLOR
 cmip7_colors = CALIBRATION_COLOR
 
 ebm7 = {
-    fit: pd.read_csv(f"../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv")
+    fit: drop_excluded_runs(pd.read_csv(f"../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv"))
     for fit, suffix in cmip7_fits.items()
 }
 esm7_df = pd.read_csv("../output/calibrations/4xCO2_cmip7.csv")
@@ -156,23 +157,11 @@ runs7 = (
 multi_member = runs7["model"].duplicated(keep=False)
 
 # %%
-# two runs per row, each with a T panel and an N panel
-runs_per_row = 2
-nrows7 = int(np.ceil(len(runs7) / runs_per_row))
-fig, ax = pl.subplots(
-    nrows7,
-    2 * runs_per_row,
-    figsize=(18 / 2.54, (4.2 * nrows7 + 1.5) / 2.54),
-    squeeze=False,
-)
-fit_handles = {}
-
+# the data and fits of each run
+panels = []
 for idx, (model, run) in runs7.iterrows():
     esm = get_esm(esm7_df, model, run)
     n_years_run = len(esm[0])
-    years = np.arange(1, n_years_run + 1)
-    title = f"{model} {run}" if multi_member[idx] else model
-
     fits = {}
     for fit, df in ebm7.items():
         match = df[(df["model"] == model) & (df["run"] == run)]
@@ -181,43 +170,54 @@ for idx, (model, run) in runs7.iterrows():
         row = match.iloc[0]
         n_fit = int(row.n_years) if fit == "full" else int(fit.split()[0])
         fits[fit] = (n_fit, run_ebm(row, n_years_run))
+    panels.append((f"{model} {run}" if multi_member[idx] else model, esm, fits))
 
-    for var, props in variables.items():
-        i = props["index"]
-        axi = ax[idx // runs_per_row, 2 * (idx % runs_per_row) + i]
+# %%
+ncols7 = 4
+nrows7 = int(np.ceil(len(panels) / ncols7))
+for var, props in variables.items():
+    i = props["index"]
+    fig, ax = pl.subplots(
+        nrows7,
+        ncols7,
+        figsize=(18 / 2.54, (4.5 * nrows7 + 1.5) / 2.54),
+        sharey=True,
+        squeeze=False,
+    )
+    fit_handles = {}
+    for idx, (title, esm, fits) in enumerate(panels):
+        axi = ax[idx // ncols7, idx % ncols7]
+        n_years_run = len(esm[i])
+        years = np.arange(1, n_years_run + 1)
         esm_handle = axi.scatter(years, esm[i], s=2, lw=0, color="0.5")
         for fit, (n_fit, ebm) in fits.items():
             color = cmip7_colors[fit]
-            (fit_handles[fit],) = axi.plot(
-                years[:n_fit], ebm[i][:n_fit], color=color, lw=1
-            )
-            axi.plot(
-                years[n_fit - 1 :], ebm[i][n_fit - 1 :], color=color, ls="--", lw=0.6
-            )
+            (fit_handles[fit],) = axi.plot(years[:n_fit], ebm[i][:n_fit], color=color, lw=1)
+            axi.plot(years[n_fit - 1 :], ebm[i][n_fit - 1 :], color=color, ls="--", lw=0.6)
         axi.axhline(0, color="0.7", lw=0.4, zorder=0)
         axi.set_xlim(0, n_years_run)
         axi.set_ylim(*props["ylim"])
-        axi.set_ylabel(props["label"])
-        axi.set_title(title, fontsize=6)
-        if idx // runs_per_row == nrows7 - 1:
+        axi.set_title(f"{title} ({n_years_run} yr)", fontsize=6)
+        if idx % ncols7 == 0:
+            axi.set_ylabel(props["label"])
+        if idx + ncols7 >= len(panels):  # no panel below
             axi.set_xlabel("Year")
 
-for idx in range(len(runs7), nrows7 * runs_per_row):
-    for i in range(2):
-        ax[idx // runs_per_row, 2 * (idx % runs_per_row) + i].set_visible(False)
+    for idx in range(len(panels), nrows7 * ncols7):
+        ax[idx // ncols7, idx % ncols7].set_visible(False)
 
-fig.legend(
-    [esm_handle]
-    + list(fit_handles.values())
-    + [pl.Line2D([], [], color="k", ls="--", lw=0.6)],
-    ["ESM abrupt-4xCO2"]
-    + [f"EBM fit to {fit}" if fit != "full" else "EBM fit to full run" for fit in fit_handles]
-    + ["EBM beyond calibration period"],
-    loc="lower center",
-    ncol=5,
-    frameon=False,
-    markerscale=2,
-)
-fig.tight_layout(rect=(0, 0.03, 1, 1))
-pl.savefig("../plots/abrupt-4xCO2-ebm-timeseries-cmip7.png")
-pl.savefig("../plots/abrupt-4xCO2-ebm-timeseries-cmip7.pdf")
+    fig.legend(
+        [esm_handle]
+        + list(fit_handles.values())
+        + [pl.Line2D([], [], color="k", ls="--", lw=0.6)],
+        ["ESM abrupt-4xCO2"]
+        + [f"EBM fit to {fit}" if fit != "full" else "EBM fit to full run" for fit in fit_handles]
+        + ["EBM beyond calibration period"],
+        loc="lower center",
+        ncol=5,
+        frameon=False,
+        markerscale=2,
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    pl.savefig(f"../plots/abrupt-4xCO2-ebm-timeseries-cmip7-{var}.png")
+    pl.savefig(f"../plots/abrupt-4xCO2-ebm-timeseries-cmip7-{var}.pdf")

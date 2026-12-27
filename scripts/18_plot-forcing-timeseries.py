@@ -247,11 +247,37 @@ df_summary_cmip7
 # ## CMIP6 and CMIP7 together
 #
 # Multi-model means of both eras on the same axes: CMIP6 dashed, CMIP7 solid. The annual plumes are left out
-# to keep the lines readable; the range across models in 2100 is shown in the panel below each time series
-# (CMIP6 scenarios first, then CMIP7, with a gap between them).
+# to keep the lines readable; the panel below each time series shows the multi-model mean and range across
+# models in single years: first the historical runs (CMIP6 in 2014; CMIP7 in 2014, the same year for
+# comparison, and 2021), then 2100 (CMIP6 scenarios followed by CMIP7), with gaps between the groups. For
+# the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6 and VL) the peak forcing is shown as a triangle
+# beside the 2100 value. Peaks are found as in script 19: the maximum from 2000 of the 11-year running mean
+# of each model's ensemble-mean series (each variable peaks in its own year), so that single noisy years
+# are not picked out.
 
 # %%
-# fixed y-axis limits: (time series, 2100 ranges)
+# historical years shown beside the 2100 values
+historical_years = {'CMIP6': [2014], 'CMIP7': [2014, 2021]}
+
+# scenarios for which the peak forcing is also shown
+peak_scenarios = ['ssp119', 'ssp126', 'scen7-vl']
+PEAK_WINDOW = 11          # years, centred running mean (as in script 19)
+PEAK_SEARCH_START = 2000  # first year in which the peak is searched for (as in script 19)
+
+
+def peak_forcing(data, scenario, variable):
+    """dict: model -> peak of the smoothed ensemble-mean series."""
+    series = model_means(data, scenario, variable, slice(0, 251), 251)
+    return {
+        model: np.nanmax(
+            pd.Series(x).rolling(PEAK_WINDOW, center=True, min_periods=PEAK_WINDOW // 2 + 1).mean()
+            .values[PEAK_SEARCH_START - 1850:]
+        )
+        for model, x in series.items()
+    }
+
+
+# fixed y-axis limits: (time series, single-year ranges)
 ylims = {
     'forcing_fitted': ((-2, 10), (0, 14)),
     'forcing_co2'   : ((-2, 10), (0, 14)),
@@ -259,17 +285,39 @@ ylims = {
 }
 
 
+short_titles = {'forcing_fitted': 'Total', 'forcing_co2': 'CO$_2$', 'forcing_nonco2': 'non-CO$_2$'}
+
+
 def plot_forcing_both(datasets, variables, filename, figsize):
     styles = {'CMIP6': {'ls': (0, (3, 1)), 'lw': 0.7}, 'CMIP7': {'ls': '-', 'lw': 0.8}}
     historical_color = {'CMIP6': '0.6', 'CMIP7': '#000000'}
     n = len(variables)
-    fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.45])
+    fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.8])
     ax, ax_bar = axes[0], axes[1]
     short_names = {'scen7-vl': 'VL', 'scen7-m': 'M', 'scen7-h': 'H'}
+    markers = {'CMIP6': 's', 'CMIP7': 'o'}
+
+    def plot_range(a, position, series, index, color, era):
+        """Range across models (bar) and multi-model mean (marker) in one year."""
+        mean, lo, hi = summarise(series)
+        a.plot([position, position], [lo[index], hi[index]], color=color, lw=1.5, solid_capstyle='butt')
+        a.plot(position, mean[index], marker=markers[era], ms=2.5, mfc='w', mec=color, mew=0.8)
 
     for iax, variable in enumerate(variables):
         position = 0
         ticks, ticklabels = [], []
+
+        # historical years first
+        for era, data in datasets.items():
+            cfg = eras[era]
+            hist = model_means(data, 'historical', variable, cfg['hist_slice'], len(cfg['hist_years']))
+            for year in historical_years[era]:
+                plot_range(ax_bar[iax], position, hist, year - cfg['hist_years'][0], historical_color[era], era)
+                ticks.append(position)
+                ticklabels.append(str(year))
+                position += 1
+        position += 1  # gap before the 2100 values
+
         for era, data in datasets.items():
             cfg = eras[era]
             hist = model_means(data, 'historical', variable, cfg['hist_slice'], len(cfg['hist_years']))
@@ -281,11 +329,16 @@ def plot_forcing_both(datasets, variables, filename, figsize):
                 mean, lo, hi = summarise(scen)
                 name = cfg['fullnames'][scenario] if era == 'CMIP6' else f"{era} {short_names[scenario]}"
                 ax[iax].plot(cfg['scen_years'], mean, color=color, label=f"{name} ({len(scen)})", **styles[era])
-                ax_bar[iax].plot([position, position], [lo[-1], hi[-1]], color=color, lw=1.5,
-                                 solid_capstyle='butt')
-                ax_bar[iax].plot(position, mean[-1], marker='s' if era == 'CMIP6' else 'o', ms=2.5,
-                                 mfc='w', mec=color, mew=0.8)
-                ticks.append(position)
+                tick = position
+                if scenario in peak_scenarios:
+                    peaks = np.array(list(peak_forcing(data, scenario, variable).values()))
+                    ax_bar[iax].plot([position, position], [peaks.min(), peaks.max()], color=color, lw=1.5,
+                                     alpha=0.45, solid_capstyle='butt')
+                    ax_bar[iax].plot(position, peaks.mean(), marker='^', ms=3, mfc='w', mec=color, mew=0.8)
+                    tick = position + 0.3
+                    position += 0.6
+                plot_range(ax_bar[iax], position, scen, -1, color, era)
+                ticks.append(tick)
                 ticklabels.append(short_names.get(scenario, cfg['fullnames'][scenario]))
                 position += 1
             position += 1  # gap between the eras
@@ -298,26 +351,64 @@ def plot_forcing_both(datasets, variables, filename, figsize):
         ax_bar[iax].set_xticks(ticks, ticklabels, rotation=90, fontsize=5)
         ax_bar[iax].tick_params(axis='x', which='both', bottom=False, top=False)
         ax_bar[iax].tick_params(axis='x', which='minor', labelbottom=False)
-        ax_bar[iax].set_title(f'({string.ascii_lowercase[n + iax]}) 2100', fontsize=6)
+        ax_bar[iax].set_title(f'({string.ascii_lowercase[n + iax]}) Historical, peak and 2100 ({short_titles[variable]})', fontsize=6)
         ax_bar[iax].axhline(0, ls=':', color='k', lw=0.5)
 
     for iax, variable in enumerate(variables):
         ax[iax].set_ylim(ylims[variable][0])
         ax_bar[iax].set_ylim(ylims[variable][1])
+        # guide lines every 1 W m-2 behind the ranges
+        low, high = ylims[variable][1]
+        for level in range(int(np.ceil(low)), int(np.floor(high)) + 1):
+            ax_bar[iax].axhline(level, color='0.75', lw=0.4, ls=(0, (4, 3)), zorder=0)
 
     ax[0].set_ylabel('W m$^{-2}$')
     ax_bar[0].set_ylabel('W m$^{-2}$')
-    # one legend below the panels, so that it does not cover any lines
+    # legends in the empty upper left of the first two time series panels: CMIP6 in the first, CMIP7 (and the
+    # peak marker of the lower panels) in the second
     handles, labels = ax[0].get_legend_handles_labels()
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
-    fig.legend(handles, labels, loc='lower center', ncol=4, frameon=False, fontsize=6,
-               title='(number of models)', title_fontsize=6)
+    n_cmip6 = 1 + len(eras['CMIP6']['scenarios'])
+    peak = pl.Line2D([], [], color='0.4', ls='none', marker='^', ms=3, mfc='w')
+    fig.tight_layout()
+    for a, h, lab in [(ax[0], handles[:n_cmip6], labels[:n_cmip6]),
+                      (ax[1], handles[n_cmip6:] + [peak], labels[n_cmip6:] + ['Peak (lower panels)'])]:
+        a.legend(h, lab, loc='upper left', frameon=True, facecolor='w', edgecolor='none', framealpha=1, fontsize=5, title='(number of models)',
+                 title_fontsize=5, handlelength=1.8, labelspacing=0.3, borderaxespad=0.3)
     pl.savefig(f'../plots/{filename}.png')
     pl.savefig(f'../plots/{filename}.pdf')
 
 
 # %%
 datasets = {era: load(era) for era in eras}
-plot_forcing_both(datasets, ['forcing_fitted', 'forcing_nonco2'], 'forcing-timeseries-cmip6-cmip7', (18/2.54, 14/2.54))
+plot_forcing_both(datasets, ['forcing_fitted', 'forcing_nonco2'], 'forcing-timeseries-cmip6-cmip7', (18/2.54, 15/2.54))
 plot_forcing_both(datasets, ['forcing_fitted', 'forcing_co2', 'forcing_nonco2'],
-                  'forcing-timeseries-with-co2-cmip6-cmip7', (18/2.54, 13/2.54))
+                  'forcing-timeseries-with-co2-cmip6-cmip7', (18/2.54, 14/2.54))
+
+# %%
+# check that the fixed limits of the single-year panels do not clip any range
+for era, data in datasets.items():
+    cfg = eras[era]
+    for variable in titles:
+        hist = model_means(data, 'historical', variable, cfg['hist_slice'], len(cfg['hist_years']))
+        _, lo, hi = summarise(hist)
+        for year in historical_years[era]:
+            i = year - cfg['hist_years'][0]
+            print(era, variable, year, f'{lo[i]:.2f} {summarise(hist)[0][i]:.2f} {hi[i]:.2f}',
+                  '' if ylims[variable][1][0] <= lo[i] and hi[i] <= ylims[variable][1][1] else 'CLIPPED')
+
+# %%
+# peak forcing of the declining scenarios
+rows = []
+for era, data in datasets.items():
+    for scenario in [s for s in eras[era]['scenarios'] if s in peak_scenarios]:
+        for variable in titles:
+            x = np.array(list(peak_forcing(data, scenario, variable).values()))
+            clipped = not (ylims[variable][1][0] <= x.min() and x.max() <= ylims[variable][1][1])
+            if clipped:
+                print(f'{era} {scenario} {variable}: peak range CLIPPED in the figure')
+            rows.append((era, variable.replace('forcing_', '').replace('fitted', 'total'), scenario, len(x),
+                         x.mean(), x.min(), x.max()))
+df_peak = pd.DataFrame(rows, columns=['era', 'variable', 'scenario', 'n_models', 'mean', 'min', 'max'])
+if SAVE_CSV:
+    df_peak.round(3).to_csv('../output/tables/forcing_peak_cmip6_cmip7.csv', index=False)
+print(df_peak.round(2).to_string(index=False))

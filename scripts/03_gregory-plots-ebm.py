@@ -22,18 +22,12 @@
 # with a step forcing of F_4xCO2. The EBM is run beyond 150 years (dashed) to show
 # the approach to equilibrium.
 #
-# Where available (18 models), the RFMIP piClim-4xCO2 effective radiative forcing is shown
-# on the N axis for comparison with the EBM's fitted F_4xCO2. The tier 1 pickle holds raw net
-# TOA flux from the fixed-SST experiments, so the ERF is the time-mean of piClim-4xCO2 minus
-# the time-mean of piClim-control for the same member, averaged over members.
-#
 # A second figure does the same for the CMIP7 models, overlaying the three EBM
 # calibrations: to the first 150 years, the first 300 years (runs of at least 300 years)
 # and the full length of the run (runs longer than 300 years).
 
 # %%
 import os
-import pickle
 
 import matplotlib.colors
 import matplotlib.pyplot as pl
@@ -57,22 +51,6 @@ ebm_df = (
 )
 esm_df = pd.read_csv("../output/calibrations/4xCO2_cmip6.csv")
 year_cols = [f"X{year}" for year in range(1, 151)]
-
-# %%
-with open("../data/rfmip_cmip6_tier1_erf.pickle", "rb") as handle:
-    rfmip_tier1 = pickle.load(handle)
-
-rfmip_erf_4xco2 = {}
-for model, runs in rfmip_tier1.items():
-    erfs = [
-        np.mean(data["4xCO2"]) - np.mean(data["control"])
-        for data in runs.values()
-        if "4xCO2" in data and "control" in data
-    ]
-    if erfs:
-        rfmip_erf_4xco2[model] = np.mean(erfs)
-
-print(f"RFMIP piClim-4xCO2 ERF available for {len(rfmip_erf_4xco2)} models")
 
 # %%
 n_years_esm = 150
@@ -146,20 +124,7 @@ for idx, row in ebm_df.iterrows():
         clip_on=False,
         label=r"EBM $F_{4\times}$ and $2\times$ECS",
     )
-    label = f"ECS={ecs / 2:.1f}°C\n" + rf"$F_{{4\times}}$={row.F_4xCO2:.1f}"
-    if row.model in rfmip_erf_4xco2:
-        erf = rfmip_erf_4xco2[row.model]
-        l5 = axi.scatter(
-            0,
-            erf,
-            marker="D",
-            s=8,
-            color="tab:blue",
-            lw=0,
-            zorder=6,
-            clip_on=False,
-        )
-        label = label + f"\nRFMIP={erf:.1f}"
+    label = f"ECS={ecs / 2:.1f}°C\n" + rf"$F_{{4\times}}$={row.F_4xCO2:.1f}" + "\n" + rf"$\epsilon$={row.epsilon:.2f}"
     axi.text(
         0.9,
         0.92,
@@ -180,13 +145,12 @@ for idx, row in ebm_df.iterrows():
 format_axes(ax)
 
 fig.legend(
-    [l1, l2, l3, l4, l5],
+    [l1, l2, l3, l4],
     [
         "ESM abrupt-4xCO2 (colour = year 1-150)",
         "EBM fit (years 1-150)",
         f"EBM extended to year {n_years_long}",
         r"EBM $F_{4\times}$ and equilibrium",
-        "RFMIP piClim-4xCO2 ERF",
     ],
     loc="lower center",
     ncol=3,
@@ -213,11 +177,12 @@ cmip7_fits = {
     "full": "_full",
 }
 # categorical slots 1-3 of the cmip7-analysis palette (palette.py), in fixed order
+from cmip7_tracks import drop_excluded_runs
 from palette import CALIBRATION_COLOR
 cmip7_colors = CALIBRATION_COLOR
 
 ebm7 = {
-    fit: pd.read_csv(f"../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv")
+    fit: drop_excluded_runs(pd.read_csv(f"../output/calibrations/4xCO2_cummins_ebm2_cmip7{suffix}.csv"))
     for fit, suffix in cmip7_fits.items()
 }
 esm7_df = pd.read_csv("../output/calibrations/4xCO2_cmip7.csv")
@@ -290,12 +255,12 @@ for idx, (model, run) in runs7.iterrows():
             zorder=5,
             clip_on=False,
         )
-        ecs_text.append(f"{fit}: {ecs / 2:.1f}°C")
+        ecs_text.append(f"{fit}: {ecs / 2:.1f}°C, {row.epsilon:.2f}")
 
     axi.text(
         0.95,
         0.95,
-        "ECS\n" + "\n".join(ecs_text),
+        r"ECS, $\epsilon$" + "\n" + "\n".join(ecs_text),
         ha="right",
         va="top",
         transform=axi.transAxes,
@@ -306,8 +271,9 @@ for idx, (model, run) in runs7.iterrows():
     axi.axhline(0, color="0.7", lw=0.4, zorder=0)
     if idx % ncols7 == 0:
         axi.set_ylabel("N, W m$^{-2}$")
-    if idx // ncols7 == nrows7 - 1:
+    if idx + ncols7 >= len(runs7):  # no panel below
         axi.set_xlabel("T, °C")
+        axi.tick_params(labelbottom=True)
 
 for idx in range(len(runs7), nrows7 * ncols7):
     ax[idx // ncols7, idx % ncols7].set_visible(False)

@@ -20,6 +20,7 @@ import numpy as np
 import pickle
 import pandas as pd
 import matplotlib.pyplot as pl
+from matplotlib.ticker import MultipleLocator
 from scipy.stats import linregress
 
 from calibration_compare import load_calibrations, plot_calibration_points
@@ -55,6 +56,8 @@ eras = {
             'ssp585': ('ssp585', 240, 250),
         },
         'n_hist': 165,
+        # symmetric y limits of the residual plot: N (W m-2), T (K), and the tick spacing of each
+        'residual_ylim': ((0.8, 0.4), (0.5, 0.25)),
         # exclude models not running to end of century
         'exclude_future': ['MPI-ESM-1-2-HAM', 'BCC-ESM1'],
         'label_model': 'EC-Earth3-Veg',  # the model whose points carry the legend labels
@@ -94,6 +97,7 @@ eras = {
             'scen7-h': ('scen7-h', 240, 250),
         },
         'n_hist': 172,
+        'residual_ylim': ((0.4, 0.2), (0.3, 0.15)),
         'exclude_future': [],
         'label_model': 'CanESM6-0-MR',
         'title': 'non-CO$_2$ radiative forcing fraction in CMIP7 historical (2005-14, 2012-21) and future (2090-99) simulations',
@@ -225,7 +229,9 @@ def plot_residuals(data, cfg):
     """Emulator fit residuals: ESM minus two-layer EBM (ESM-calibrated) fit.
 
     left: TOA imbalance N; right: surface temperature T
-    thin lines: one per model (mean over its runs); white with black outline: multi-model mean
+    thin lines: one per model (mean over its runs); thick line: multi-model mean
+    mean style: white with black outline; with fewer than FEW_MODELS models it is a solid line in the colour
+    of its period instead, and the model lines are faded so that it stands out
     black: historical simulations; coloured: scenario simulations
     """
     n_hist = cfg['n_hist']
@@ -252,10 +258,19 @@ def plot_residuals(data, cfg):
                     resid[var][model] = np.mean(diffs, axis=0)
         return resid
 
-    def plot_mmm(a, x, y):
-        """Multi-model mean as a solid white line with a thin black outline."""
-        a.plot(x, y, color='k', lw=2.3)
-        a.plot(x, y, color='w', lw=1.5)
+    FEW_MODELS = 10
+
+    def plot_lines(a, x, series, color):
+        """One line per model and the multi-model mean."""
+        few = len(series) < FEW_MODELS
+        for diff in series.values():
+            a.plot(x, diff, color=color, lw=0.3, alpha=0.4 if few else 1)
+        mean = np.nanmean(list(series.values()), axis=0)
+        if few:
+            a.plot(x, mean, color=color, lw=1.2, zorder=3)
+        else:
+            a.plot(x, mean, color='k', lw=2.3)
+            a.plot(x, mean, color='w', lw=1.5)
 
     fig, ax = pl.subplots(len(scenarios_future), 2, figsize=(18/2.54, (4 * len(scenarios_future)) / 2.54),
                           sharex=True, sharey='col', squeeze=False)
@@ -264,17 +279,18 @@ def plot_residuals(data, cfg):
         fut = model_residuals(scenario, 251, slice(n_hist, None))
         for var, icol in variables:
             a = ax[irow, icol]
-            for diff in hist[var].values():
-                a.plot(years_hist, diff, color='k', lw=0.3, alpha=1)
-            plot_mmm(a, years_hist, np.nanmean(list(hist[var].values()), axis=0))
-            for diff in fut[var].values():
-                a.plot(years_fut, diff, color=cfg['colors'][scenario], lw=0.3, alpha=1)
-            plot_mmm(a, years_fut, np.nanmean(list(fut[var].values()), axis=0))
-            a.axhline(0, ls=':', color='k')
+            plot_lines(a, years_hist, hist[var], 'k')
+            plot_lines(a, years_fut, fut[var], cfg['colors'][scenario])
+            # a thinner zero line where it would otherwise compete with a solid mean
+            a.axhline(0, ls=':', color='k', lw=0.6 if len(hist[var]) < FEW_MODELS else pl.rcParams['lines.linewidth'])
             a.set_xlim(1850, 2100)
             a.text(0.98, 0.04, cfg['fullnames'][scenario], transform=a.transAxes, ha='right', va='bottom')
         ax[irow, 0].set_ylabel('W m$^{-2}$')
         ax[irow, 1].set_ylabel('K')
+    # the panels of a column share their y axis
+    for icol, (limit, step) in enumerate(cfg['residual_ylim']):
+        ax[0, icol].set_ylim(-limit, limit)
+        ax[0, icol].yaxis.set_major_locator(MultipleLocator(step))
     ax[0, 0].set_title('Top-of-atmosphere imbalance, ESM $-$ EBM')
     ax[0, 1].set_title('Surface temperature, ESM $-$ EBM')
     ax[-1, 0].set_xlabel('Year')
@@ -347,10 +363,11 @@ df_proportions.round(3).to_csv('../output/tables/forcing_fraction_scenarios_cmip
 df_proportions.round(2)
 
 # %% [markdown]
-# ## 150-year and 300-year EBM calibrations
+# ## 150-year, 300-year and full-length EBM calibrations
 #
-# CMIP7 non-CO2 forcing fraction (top) and non-CO2 forcing (bottom) with each calibration, for the models that
-# have both, one track per model: history in 2012-21 and the scenarios in 2090-99.
+# CMIP7 non-CO2 forcing fraction (top) and non-CO2 forcing (bottom) with each calibration, for the models with
+# a 300-year one (plus full-length where run beyond 300 years), one track per model: history in 2012-21 and the
+# scenarios in 2090-99.
 
 # %%
 pl.rcParams['xtick.major.size'] = 2

@@ -170,10 +170,10 @@ fraction_cmip7, absolute_cmip7 = diagnose('CMIP7')
 pd.concat({'fraction': fraction_cmip7, 'absolute (W m-2)': absolute_cmip7}, axis=1).sort_values(('fraction', '2005-14 historical'))
 
 # %% [markdown]
-# ## 150-year and 300-year EBM calibrations
+# ## 150-year, 300-year and full-length EBM calibrations
 #
-# CMIP7 forcing in 2012-21 with each calibration, for the models that have both, in `historical` (top) and
-# `esm-hist` (bottom).
+# CMIP7 forcing in 2012-21 with each calibration, for the models with a 300-year one (plus full-length where
+# run beyond 300 years), in `historical` (top) and `esm-hist` (bottom).
 
 # %%
 pl.rcParams['xtick.major.size'] = 2
