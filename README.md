@@ -53,4 +53,18 @@ R
 
 ## Reproduction
 
-`cd` to the `scripts` directory and run everything in order. Scripts number 1 and 2 are executable, after this you should open them in a `jupyter` notebook.
+`cd` to the `scripts` directory and run everything in order. Scripts number 1 to 3 are executable, after this you should open them in a `jupyter` notebook.
+
+## Extra CMIP6 scenarios
+
+`scripts/01_get-cmip6-scenarios.py` downloads ssp434, ssp460 and ssp534-over from the Pangeo CMIP6 mirror and writes
+global annual mean anomalies to `data/cmip6-scens/`, processed as in
+[Hege-Beate Fredriksen's dataset](https://github.com/Hegebf/CMIP6-forcing) (`data/cmip6-hbf/`). `log.csv` there lists
+every run that was processed or skipped. It runs first in `run_all.sh` and skips runs it has already made (`--overwrite` redoes them), so it only needs
+`gcsfs` when there is something to download. Script 12 reads its output.
+Script 12 prepends ssp585 to the ssp534-over runs that start at the 2040 branch point, and uses the CanESM5 p1
+members for these three scenarios (its other scenarios use p2). No EC-Earth3 runs can be used: they belong to the
+r101+ ensemble, whose historical runs start in 1970.
+
+The figures and tables of scripts 14, 19, 22 and 23 come in two versions: the usual filenames have the five principal
+SSPs, and copies ending `-all-ssps` add these three (see `scripts/scenario_sets.py`).

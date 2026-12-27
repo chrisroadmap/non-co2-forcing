@@ -8,5 +8,5 @@ SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#625
 SCEN_COLOR = {"vl": SLOTS[0], "hl": SLOTS[6], "m": SLOTS[3], "h": SLOTS[7]}
 TRACK_COLOR = {"historical": SLOTS[0], "esm-hist": SLOTS[1]}
 
-# CMIP7 EBM calibrations, by length of the abrupt-4xCO2 run used (scripts 03, 04 and 06)
+# CMIP7 EBM calibrations, by length of the abrupt-4xCO2 run used (scripts 04, 05 and 07)
 CALIBRATION_COLOR = {"150 yr": SLOTS[0], "300 yr": SLOTS[1], "full": SLOTS[2]}
