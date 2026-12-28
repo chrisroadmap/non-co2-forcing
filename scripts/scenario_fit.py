@@ -1,7 +1,7 @@
-"""Fit the forcing in scenario runs: the code shared by scripts 11 (CMIP6) and 12 (CMIP7).
+"""Fit the forcing in scenario runs: the code shared by scripts 12 (CMIP6) and 13 (CMIP7).
 
 Each scenario run is joined to its historical run and the forcing over the whole period is fitted as in
-script 07: the EBM calibrated to abrupt-4xCO2 is matched to the ESM T and N with one weighted linear
+script 08: the EBM calibrated to abrupt-4xCO2 is matched to the ESM T and N with one weighted linear
 least-squares solve.
 """
 
@@ -88,6 +88,12 @@ def read_co2(model, experiment, run, file_df):
     return None
 
 
+def read_anomalies(data_dir, model, experiment, run):
+    """One run's anomaly table (indexed by year), or None if there is no such file."""
+    path = f'{data_dir}/{model}/{experiment}/{model}_{experiment}_{run}_anomalies.csv'
+    return pd.read_csv(path, index_col=0) if os.path.exists(path) else None
+
+
 def plot_diagnostics(data, scenarios):
     panels = {
         'temperature': [('temperature_fitted', 'k'), ('temperature_truth', 'b')],
@@ -152,11 +158,14 @@ def run_era(era, cfg):
 
     for scenario, (parent_experiment, conc_column) in cfg['scenarios'].items():
         experiment_sigma = 'esm-piControl' if parent_experiment == 'esm-hist' else 'piControl'
+        scenario_dir = cfg.get('scenario_dirs', {}).get(scenario, cfg['data_dir'])
+        bridge = cfg.get('bridges', {}).get(scenario)
         for model in tqdm(data, desc=scenario):
             if model not in ebm_df.index or parent_experiment not in data[model]:
                 continue
             if era == 'cmip6':
-                available_files = glob.glob(f"{cfg['data_dir']}/{model}/{scenario}/*{overrides[model]}*.csv")
+                pattern = cfg.get('member_exceptions', {}).get((model, scenario), overrides[model])
+                available_files = glob.glob(f"{scenario_dir}/{model}/{scenario}/*{pattern}*.csv")
             else:
                 available_files = glob.glob(f"{cfg['data_dir']}/{model}/{scenario}/*_anomalies.csv")
             available_files = sorted(available_files)
@@ -185,11 +194,30 @@ def run_era(era, cfg):
                     if int(run.split('i')[0][1:]) == 10:
                         continue
 
-                hist_run = parent_run(model, parent_experiment, run)
-                if hist_run is None:
-                    continue
-                hist = data[model][parent_experiment][hist_run]
                 scen_df = pd.read_csv(file, index_col=0)
+                hist_run = parent_run(model, parent_experiment, run)
+                if hist_run is not None:
+                    hist = data[model][parent_experiment][hist_run]
+                else:
+                    # a member excepted from the calibration's variant has no fitted historical: read its data
+                    if (model, scenario) not in cfg.get('member_exceptions', {}):
+                        continue
+                    hist_df = read_anomalies(cfg['data_dir'], model, parent_experiment, run)
+                    if hist_df is None:
+                        continue
+                    hist_run = run
+                    hist = {
+                        'temperature_truth': hist_df['tas'].values,
+                        'toa_truth': (hist_df['rsdt'] - hist_df['rsut'] - hist_df['rlut']).values,
+                    }
+                # a scenario that branches from another one (ssp534-over from ssp585) needs the years between
+                first_year = 1850 + n_hist
+                if bridge is not None and scen_df.index[0] > first_year:
+                    bridge_df = read_anomalies(cfg['data_dir'], model, bridge, run)
+                    if bridge_df is None:
+                        continue
+                    scen_df = pd.concat([bridge_df.loc[:scen_df.index[0] - 1], scen_df])
+                    assert (np.diff(scen_df.index) == 1).all() and scen_df.index[0] == first_year, (model, run)
                 if cfg['last_year'] is not None:
                     scen_df = scen_df.iloc[: cfg['last_year'] - 2021]
                 scen_df['rndt'] = scen_df['rsdt'] - scen_df['rsut'] - scen_df['rlut']
@@ -229,6 +257,8 @@ def run_era(era, cfg):
                 result['forcing_nonco2'] = forcing_fitted - forcing_co2
                 result['parent_run'] = hist_run
                 data[model][scenario][run] = result
+            if scenario in data[model] and not data[model][scenario]:
+                del data[model][scenario]  # every file was excluded
 
     with open(cfg['out_pickle'], 'wb') as handle:
         pickle.dump(data, handle, protocol=pickle.HIGHEST_PROTOCOL)

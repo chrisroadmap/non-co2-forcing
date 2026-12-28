@@ -15,7 +15,7 @@ import numpy as np
 def has_co2(run):
     """False for an emissions-driven run without its own CO2 (NaN CO2 forcing).
 
-    The temperature attribution results (script 21) only hold runs with CO2 and have no `forcing_co2` key.
+    The temperature attribution results (script 22) only hold runs with CO2 and have no `forcing_co2` key.
     """
     return 'forcing_co2' not in run or bool(np.isfinite(run['forcing_co2']).all())
 

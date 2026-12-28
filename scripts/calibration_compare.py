@@ -1,6 +1,6 @@
 """Compare the CMIP7 forcing derived with the 150-year, 300-year and full-length EBM calibrations.
 
-The 150-year calibration is the one used everywhere else. The others (script 02) exist only for models whose
+The 150-year calibration is the one used everywhere else. The others (script 03) exist only for models whose
 abrupt-4xCO2 run is long enough: comparisons cover the models with 150-year and 300-year calibrations, and add
 the full-length one for those run beyond 300 years. A model's calibrations are compared on the same runs.
 """
@@ -23,7 +23,7 @@ def load_calibrations(kind, select=True):
     """({calibration: results}, {model: track}) restricted to the models, experiments and runs that have both
     the 150-year and 300-year calibrations. 'full' holds only the models that also have that calibration.
 
-    kind: 'historical' (script 07) or 'scenarios' (script 12). With select, each model has one track
+    kind: 'historical' (script 08) or 'scenarios' (script 13). With select, each model has one track
     (`cmip7_tracks.py`); without, every experiment is kept under its own name and the tracks are empty.
     """
     data, tracks = {}, {}
