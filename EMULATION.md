@@ -5,6 +5,10 @@ forcing (`erf`) for every combination of model, scenario (`vl`, `hl`, `m`, `h`) 
 and emissions-driven or `esm-`), 1850-2100. Where a model ran a combination, its own result is used. Where it did not,
 the gap is filled from what that model and other models did run.
 
+The PolMIP scenarios `SSP2-com-CMIP7` and `vl-cf` are also filled, with more limitations (see
+[PolMIP scenarios](#polmip-scenarios)). The counts, tests and figures elsewhere on this page are for `vl`, `hl`,
+`m` and `h`.
+
 ## Running it
 
 The script needs the output of scripts 09 and 13 (`output/results_scenarios_cmip7.pickle` and the calibrations in
@@ -173,6 +177,29 @@ be revisited with CO2 output from ACCESS-ESM1-6 and CanESM6-0-MR.
 - **Consistency is between a filled series and its source.** No series satisfies the EBM exactly year by year, because
   temperature from runs includes internal variability.
 
+## PolMIP scenarios
+
+Only FGOALS-g3-5 has run `SSP2-com-CMIP7` and `vl-cf`, so it is the only donor. Both are filled for the six other
+models that ran at least one of `vl`, `hl`, `m` or `h`, using *nearest run + difference* from the model's own run
+closest in CO2 forcing. `vl-cf` leaves the historical run in 2016, so the difference is applied from then.
+MRI-ESM3-4 ran no scenarios and is not filled.
+
+These fills cannot be tested directly. As a stand-in, `vl` and `h` were withheld and predicted with FGOALS-g3-5 as
+the only donor, and compared with all donors on the same 18 cases:
+
+| Donors | Temperature RMSE, 2022-2100 (K) | Mean absolute error of 2081-2100 temperature (K) | Largest (K) | ERF RMSE (W m⁻²) | Mean absolute error of 2081-2100 ERF (W m⁻²) |
+|---|---|---|---|---|---|
+| all | 0.13 | 0.15 | 0.36 | 0.29 | 0.22 |
+| FGOALS-g3-5 only | 0.22 | 0.29 | 0.59 | 0.42 | 0.43 |
+
+FGOALS-g3-5 has only `vl` and `h`, so each was predicted from the other. The PolMIP fills start from `vl`, which is
+a smaller step, so their errors may well be lower, but this is not tested. The scores are in
+`output/tables/emulation_single_donor_cmip7.csv`.
+
+![PolMIP temperature projections](plots/emulation_projections_polmip.png)
+
+![PolMIP ERF projections](plots/emulation_projections_polmip_erf.png)
+
 ## Outputs
 
 `output/emulated_scenarios_cmip7_scmdata.csv` holds the projections in ScmData layout, one timeseries per row and one
@@ -181,7 +208,7 @@ column per year, so that `scmdata.ScmRun('output/emulated_scenarios_cmip7_scmdat
 | Column | Meaning |
 |---|---|
 | `model` | The Earth system model (not the integrated assessment model, as ScmData files often have it) |
-| `scenario` | `scen7-*`, or `esm-scen7-*` for emissions-driven series |
+| `scenario` | `scen7-*`, `SSP2-com-CMIP7` or `vl-cf`; with an `esm-` prefix for emissions-driven series |
 | `region`, `mip_era` | `World`, `CMIP7` |
 | `variable`, `unit` | `Surface Air Temperature Change` (K, relative to pre-industrial) and `Effective Radiative Forcing` (W/m^2) |
 | `source` | `run`, `transferred` or `emulated` |
@@ -191,7 +218,7 @@ column per year, so that `scmdata.ScmRun('output/emulated_scenarios_cmip7_scmdat
 | `difference_assumed_zero` | No `esm-hist` run, so no shift was applied |
 
 `output/emulated_scenarios_cmip7_donor_range_scmdata.csv` holds the donor range of the emulated series, for 2022-2100.
-It has the same columns plus `statistic` (`donor_min` or `donor_max`).
+It has the same columns plus `statistic` (`donor_min` or `donor_max`). It starts in 2022, also for `vl-cf`.
 
 `output/tables/emulation_leave_one_out_cmip7.csv` has the test scores for every method and case. Plots are saved as
 `plots/emulation_*.png` and `.pdf`. In the projection plots, solid lines are runs, dashed are transferred and dotted are

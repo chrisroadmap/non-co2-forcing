@@ -5,7 +5,10 @@ CMIP6_SCENARIOS = {
     'ssp119': 'SSP1-1.9', 'ssp126': 'SSP1-2.6', 'ssp434': 'SSP4-3.4', 'ssp534-over': 'SSP5-3.4-OS',
     'ssp245': 'SSP2-4.5', 'ssp460': 'SSP4-6.0', 'ssp370': 'SSP3-7.0', 'ssp585': 'SSP5-8.5',
 }
-CMIP7_SCENARIOS = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H'}
+CMIP7_SCENARIOS = {
+    'vl-cf': 'VL-CF', 'scen7-vl': 'VL', 'SSP2-com-CMIP7': 'SSP2-com', 'scen7-hl': 'HL', 'scen7-m': 'M',
+    'scen7-h': 'H',
+}
 
 
 def latex_number(x):

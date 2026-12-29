@@ -36,6 +36,9 @@
 # repeat the concentration-driven ones and are flagged `difference_assumed_zero`.
 #
 # The emulation methods are compared by withholding one scenario at a time (from both tracks).
+#
+# The PolMIP scenarios `SSP2-com-CMIP7` and `vl-cf` are filled separately (below), for models that ran some
+# other scenario. They play no part in the methods, tests or ratios of `vl`, `hl`, `m` and `h`.
 
 # %%
 import os
@@ -48,6 +51,7 @@ import pandas as pd
 
 from palette import SCEN_COLOR, SLOTS
 from scenario_fit import make_ebm, make_grid
+from scenario_sets import CMIP7_BRANCH_YEAR, CMIP7_POLMIP
 
 # %%
 pl.style.use('../defaults.mplstyle')
@@ -475,12 +479,167 @@ for model in models:
                 'erf_min': scenario_only(erf_low), 'erf_max': scenario_only(erf_high),
             }))
 projections = pd.concat(table, ignore_index=True)
+
+# %% [markdown]
+# ## PolMIP scenarios
+#
+# `SSP2-com-CMIP7` and `vl-cf` are filled with *nearest run + difference*: the target's own scenario closest in
+# CO2 forcing, plus its energy balance model response to the donor's forcing difference between the wanted and
+# the chosen scenario, scaled by the forcing ratio. The donors are the models that ran the PolMIP scenario,
+# currently only FGOALS-g3-5. `vl-cf` leaves the historical run in 2016, so the difference is applied from then.
+# A model with no scenario runs at all (MRI-ESM3-4) is not filled: with one donor the error is too large.
+
+# %%
+POLMIP_TRACKS = {'concentration': '{}', 'esm': 'esm-{}'}
+Tp, Fp, n_runs_p = {}, {}, {}  # [model][track][PolMIP scenario]
+for model in models:
+    Tp[model], Fp[model], n_runs_p[model] = ({t: {} for t in POLMIP_TRACKS} for _ in range(3))
+    for track, name in POLMIP_TRACKS.items():
+        for scenario in CMIP7_POLMIP:
+            runs = results[model].get(name.format(scenario))
+            if not runs:
+                continue
+            Tp[model][track][scenario] = ensemble_mean(runs, 'temperature_truth', N)
+            Fp[model][track][scenario] = ensemble_mean(runs, 'forcing_fitted', N)
+            n_runs_p[model][track][scenario] = len(runs)
+
+
+def first_index(scenario):
+    """Index of the first year in which the scenario differs from the historical run."""
+    return CMIP7_BRANCH_YEAR.get(scenario, 1850 + N_HIST) - 1850
+
+
+def donor_forcing(donor, scenario, shift):
+    """The donor's concentration-driven forcing for a scenario of either kind, or None."""
+    if scenario not in CMIP7_POLMIP:
+        return own_runs(F, F_shift, donor, []).get(scenario)
+    if scenario in Fp[donor]['concentration']:
+        return Fp[donor]['concentration'][scenario]
+    if scenario in Fp[donor]['esm']:
+        return Fp[donor]['esm'][scenario] - shift[donor]
+    return None
+
+
+def from_nearest_run(model, scenario, donors, withheld=()):
+    """Concentration-driven temperature and forcing, with their members per donor, or None.
+
+    Unlike `nearest_run_plus_difference`, the difference can start before 2022 and the donors are given.
+    """
+    temperature, forcing = own_runs(T, T_shift, model, withheld), own_runs(F, F_shift, model, withheld)
+    start = first_index(scenario)
+    column = scenario if scenario in CMIP7_POLMIP else f'scen7-{scenario}'
+    alpha = ebm_df.loc[model, 'F_4xCO2'] / np.log(4)
+    wanted_co2 = alpha * np.log(co2[column].values[:N] / co2.iloc[0, 0])
+    by_distance = sorted(temperature, key=lambda s: np.abs(co2_forcing(model, s) - wanted_co2)[start:].mean())
+    for reference in by_distance:
+        t_members, f_members = [], []
+        for donor in donors:
+            wanted = donor_forcing(donor, scenario, F_shift)
+            base = donor_forcing(donor, reference, F_shift)
+            if wanted is None or base is None:
+                continue
+            base = join(F[donor]['concentration']['hist'], base[N_HIST:])
+            delta = np.zeros(N)
+            delta[start:] = ratio_to(F, F_shift, model, donor, list(withheld)) * (wanted - base)[start:]
+            t_members.append(join(T[model]['concentration']['hist'], temperature[reference][N_HIST:])
+                             + respond(model, delta))
+            f_members.append(join(F[model]['concentration']['hist'], forcing[reference][N_HIST:]) + delta)
+        if t_members:
+            return np.array(t_members), np.array(f_members), reference
+    return None
+
+
+# %% [markdown]
+# ### How well does a single donor do?
+#
+# The PolMIP fills cannot be tested, as no second model ran these scenarios. As a stand-in, `vl` and `h` are
+# withheld in turn and predicted with the PolMIP donors alone (the same code), and compared with *nearest run +
+# difference* using all donors on the same cases. Only FGOALS-g3-5 `vl` and `h` are available, so each is
+# predicted from the other, a much bigger step than from `vl` to either PolMIP scenario.
+
+# %%
+polmip_donors = [m for m in models if Tp[m]['concentration'] or Tp[m]['esm']]
+rows = []
+for model in models:
+    if model in polmip_donors:
+        continue
+    for track in TRACKS:
+        for scenario in SCENARIOS:
+            if scenario not in T[model][track]:
+                continue
+            predicted = from_nearest_run(model, scenario, polmip_donors, withheld=[scenario])
+            all_donors = loo_series.get((model, track, scenario, 'one scenario', METHOD))
+            if predicted is None or all_donors is None:
+                continue
+            for donors, series, erf in [
+                ('PolMIP donors only', add_track(model, track, predicted[0].mean(axis=0), T_shift),
+                 add_track(model, track, predicted[1].mean(axis=0), F_shift)),
+                ('all donors', all_donors, loo_forcing[model, track, scenario, 'one scenario', METHOD]),
+            ]:
+                error = (series - T[model][track][scenario])[N_HIST:]
+                erf_error = (erf - F[model][track][scenario])[N_HIST:]
+                rows.append({
+                    'model': model, 'track': track, 'scenario': scenario, 'donors': donors,
+                    'rmse': np.sqrt(np.mean(error ** 2)), 'abs_bias_2081_2100': abs(error[-20:].mean()),
+                    'erf_rmse': np.sqrt(np.mean(erf_error ** 2)), 'erf_abs_bias_2081_2100': abs(erf_error[-20:].mean()),
+                })
+single_donor = pd.DataFrame(rows)
+single_donor.round(3).to_csv('../output/tables/emulation_single_donor_cmip7.csv', index=False)
+single_donor.groupby('donors')[['rmse', 'abs_bias_2081_2100', 'erf_rmse', 'erf_abs_bias_2081_2100']].mean().round(2)
+
+# %%
+table = []
+for model in models:
+    if not own_runs(T, T_shift, model, []):
+        continue
+    for track in POLMIP_TRACKS:
+        other = 'esm' if track == 'concentration' else 'concentration'
+        sign = 1 if track == 'esm' else -1
+        for scenario in CMIP7_POLMIP:
+            start = first_index(scenario)
+            low = high = erf_low = erf_high = None
+            n_donors, method, assumed = 0, '', False
+            if scenario in Tp[model][track]:
+                source, series, erf = 'run', Tp[model][track][scenario], Fp[model][track][scenario]
+            elif scenario in Tp[model][other]:
+                source = 'transferred'
+                series = Tp[model][other][scenario] + sign * T_shift[model]
+                erf = Fp[model][other][scenario] + sign * F_shift[model]
+                assumed = model not in has_difference
+            else:
+                predicted = from_nearest_run(model, scenario, polmip_donors)
+                if predicted is None:
+                    continue
+                source, method = 'emulated', METHOD
+                members, erf_members = predicted[0], predicted[1]
+                n_donors = len(members)
+                series, erf = (add_track(model, track, x.mean(axis=0), shift)
+                               for x, shift in [(members, T_shift), (erf_members, F_shift)])
+                low, high = (add_track(model, track, f(members, axis=0), T_shift) for f in (np.min, np.max))
+                erf_low, erf_high = (add_track(model, track, f(erf_members, axis=0), F_shift) for f in (np.min, np.max))
+                assumed = track == 'esm' and model not in has_difference
+            history = T[model][track].get('hist', T[model]['concentration']['hist'])
+            erf_history = F[model][track].get('hist', F[model]['concentration']['hist'])
+            scenario_only = lambda x: np.nan if x is None else np.where(np.arange(N) >= start, x, np.nan)
+            table.append(pd.DataFrame({
+                'model': model, 'track': track, 'scenario': scenario, 'year': YEARS,
+                'tas': np.concatenate([history[:start], series[start:]]), 'source': source,
+                'method': method, 'n_donors': n_donors,
+                'n_members': (n_runs_p[model][track if source == 'run' else other][scenario]
+                              if source != 'emulated' else 0),
+                'difference_assumed_zero': assumed,
+                'tas_min': scenario_only(low), 'tas_max': scenario_only(high),
+                'erf': np.concatenate([erf_history[:start], erf[start:]]),
+                'erf_min': scenario_only(erf_low), 'erf_max': scenario_only(erf_high),
+            }))
+polmip = pd.concat(table, ignore_index=True)
 # %% [markdown]
 # ## ScmData layout
 #
 # The projections are saved with one timeseries per row and one column per year, which `scmdata.ScmRun` reads directly.
-# `model` is the Earth system model. Emissions-driven scenarios are named `esm-scen7-*`. The donor range of the
-# emulated series goes in a second file, for 2022-2100 only, with `statistic` `donor_min` or `donor_max`.
+# `model` is the Earth system model. Emissions-driven scenarios are named `esm-scen7-*`, and `esm-` plus the
+# name for PolMIP. The donor range of the emulated series goes in a second file, for 2022-2100 only, with
+# `statistic` `donor_min` or `donor_max`.
 
 # %%
 VARIABLES = {
@@ -490,18 +649,20 @@ VARIABLES = {
 STATISTICS = {'central': '', 'donor_min': '_min', 'donor_max': '_max'}
 SERIES = ['model', 'track', 'scenario']
 
-info = projections.drop_duplicates(SERIES)[
+everything = pd.concat([projections, polmip], ignore_index=True)
+info = everything.drop_duplicates(SERIES)[
     SERIES + ['source', 'method', 'n_members', 'n_donors', 'difference_assumed_zero']]
 wide = []
 for short, (variable, unit) in VARIABLES.items():
     for statistic, suffix in STATISTICS.items():
-        values = projections.pivot(index=SERIES, columns='year', values=short + suffix).dropna(how='all')
+        values = everything.pivot(index=SERIES, columns='year', values=short + suffix).dropna(how='all')
         rows = info.merge(values.round(4).reset_index(), on=SERIES)
         rows = rows.assign(variable=variable, unit=unit, statistic=statistic)
         wide.append(rows)
 wide = pd.concat(wide, ignore_index=True)
 wide = wide.assign(
-    scenario=np.where(wide['track'] == 'esm', 'esm-scen7-', 'scen7-') + wide['scenario'],
+    scenario=(np.where(wide['track'] == 'esm', 'esm-', '')
+              + np.where(wide['scenario'].isin(CMIP7_POLMIP), '', 'scen7-') + wide['scenario']),
     region='World',
     mip_era='CMIP7',
     method=wide['method'].replace('', 'none'),
@@ -587,3 +748,38 @@ fig.tight_layout()
 pl.savefig('../plots/emulation_withheld_timeseries_erf.png')
 pl.savefig('../plots/emulation_withheld_timeseries_erf.pdf')
 pl.show()
+
+# %% [markdown]
+# ## PolMIP projections
+#
+# Kept apart from the figures above. Line styles as there. The models that could not be filled are left out.
+
+# %%
+colors = {'vl-cf': SCEN_COLOR['vl-cf'], 'SSP2-com-CMIP7': SCEN_COLOR['ssp2-com']}
+for variable, label, filename in [
+    ('tas', 'temperature relative to pre-industrial (K)', '../plots/emulation_projections_polmip'),
+    ('erf', 'effective radiative forcing (W m-2)', '../plots/emulation_projections_polmip_erf'),
+]:
+    filled = [m for m in models if m in set(polmip['model'])]
+    fig, ax = pl.subplots(len(filled), 2, figsize=(9, 2.4 * len(filled)), sharex=True, sharey=True, squeeze=False)
+    for i, model in enumerate(filled):
+        for j, track in enumerate(POLMIP_TRACKS):
+            a = ax[i, j]
+            d = polmip[(polmip['model'] == model) & (polmip['track'] == track)]
+            for scenario, s in d.groupby('scenario', sort=False):
+                s = s[s['year'] >= 1850 + first_index(scenario)]
+                a.plot(s['year'], s[variable], color=colors[scenario], ls=LINESTYLE[s['source'].iloc[0]], label=scenario)
+            history = d[(d['year'] <= 2015) & (d['scenario'] == d['scenario'].iloc[0])]
+            a.plot(history['year'], history[variable], color='k')
+            a.set_title(f"{model}, {track}{' *' if d['difference_assumed_zero'].any() else ''}", fontsize=9)
+    for scenario in CMIP7_POLMIP:
+        ax[0, 0].plot([], [], color=colors[scenario], label=scenario)
+    for source, ls in LINESTYLE.items():
+        ax[0, 0].plot([], [], color='0.4', ls=ls, label=source)
+    ax[0, 0].legend(handles=ax[0, 0].get_lines()[-5:], ncols=2, fontsize=8)
+    ax[0, 0].set_xlim(1950, 2100)
+    fig.supylabel(label)
+    fig.tight_layout()
+    pl.savefig(f'{filename}.png')
+    pl.savefig(f'{filename}.pdf')
+    pl.show()

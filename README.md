@@ -67,5 +67,5 @@ members for these three scenarios (its other scenarios use p2). No EC-Earth3 run
 r101+ ensemble, whose historical runs start in 1970.
 
 The figures and tables of scripts 13, 14, 18, 19, 22 and 23 come in two versions: the usual filenames have the five principal
-SSPs and CMIP7 `scen7-vl`, `scen7-m` and `scen7-h`; copies ending `-all-ssps` add these three and `scen7-hl`
-(see `scripts/scenario_sets.py`).
+SSPs and CMIP7 `scen7-vl`, `scen7-m` and `scen7-h`; copies ending `-all-ssps` add these three, `scen7-hl` and the PolMIP scenarios
+`SSP2-com-CMIP7` and `vl-cf` (see `scripts/scenario_sets.py`).

@@ -26,13 +26,13 @@ from scipy.stats import linregress
 from calibration_compare import load_calibrations, plot_calibration_points
 from cmip7_tracks import select_tracks
 from palette import SCEN_COLOR
-from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_POLMIP, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 
 # %%
 pl.style.use('../defaults.mplstyle')
 
 # %% [markdown]
-# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-hl`, `scen7-m`, `scen7-h`) are treated alike. Each CMIP7 model uses its
+# CMIP6 (SSPs) and CMIP7 (`scen7-vl`, `scen7-hl`, `scen7-m`, `scen7-h`, and PolMIP `vl-cf`, `SSP2-com-CMIP7`) are treated alike. Each CMIP7 model uses its
 # emissions-driven `esm-*` runs where they have CO2 and its concentration-driven runs otherwise
 # (`cmip7_tracks.py`). Index 0 of every series is 1850. CMIP6 history ends in 2014 and CMIP7 history in 2021.
 # CMIP6 outputs keep their names; CMIP7 outputs have a `-cmip7` suffix. Both eras have `-all-ssps` copies with the
@@ -231,6 +231,8 @@ def plot_regression(cfg, fraction_mean_df):
         ax.scatter(fraction_mean_df['historical'], fraction_mean_df[scenario], facecolor='None',
                    edgecolors=cfg['colors'][scenario])
         mask = ~np.isnan(fraction_mean_df['historical']) & ~np.isnan(fraction_mean_df[scenario])
+        if mask.sum() < 3:  # too few models for a regression (the PolMIP scenarios)
+            continue
         lr = linregress(fraction_mean_df['historical'][mask], fraction_mean_df[scenario][mask])
         xmin = fraction_mean_df['historical'].min()
         xmax = fraction_mean_df['historical'].max()
@@ -321,10 +323,10 @@ def with_scenarios(cfg, suffix, scenarios):
     keep = ['historical'] + scenarios
     out = dict(cfg, suffix=cfg['suffix'] + suffix, scenarios_future=scenarios)
     out['windows'] = {g: w for g, w in cfg['windows'].items() if w[0] in keep}
-    if 'scen7-hl' in scenarios:  # closer spacing to fit the extra scenario
+    if 'scen7-hl' in scenarios:  # closer spacing to fit the extra scenarios
         out['xoffset'] = {
-            'historical-2005-14': -0.35, 'historical': -0.21, 'scen7-vl': -0.07, 'scen7-hl': +0.07, 'scen7-m': +0.21,
-            'scen7-h': +0.35,
+            'historical-2005-14': -0.38, 'historical': -0.27, 'vl-cf': -0.16, 'scen7-vl': -0.05,
+            'SSP2-com-CMIP7': +0.06, 'scen7-hl': +0.17, 'scen7-m': +0.28, 'scen7-h': +0.39,
         }
     elif suffix == '' and 'ssp119' in scenarios:  # wider spacing for the fewer points
         out['xoffset'] = {
@@ -365,10 +367,12 @@ fraction_cmip6.sort_values('historical')
 # the CMIP7 configuration as written has the main scenarios; add what the extra ones need
 cfg_cmip7_all = dict(
     eras['CMIP7'],
-    windows=dict(eras['CMIP7']['windows'], **{'scen7-hl': ('scen7-hl', 240, 250)}),
-    colors=dict(eras['CMIP7']['colors'], **{'scen7-hl': SCEN_COLOR['hl']}),
-    fullnames=dict(eras['CMIP7']['fullnames'], **{'scen7-hl': 'High-to-low (HL)'}),
-    markersize=dict(eras['CMIP7']['markersize'], **{'scen7-hl': 25}),
+    windows=dict(eras['CMIP7']['windows'], **{s: (s, 240, 250) for s in ['scen7-hl'] + CMIP7_POLMIP}),
+    colors=dict(eras['CMIP7']['colors'], **{
+        'scen7-hl': SCEN_COLOR['hl'], 'vl-cf': SCEN_COLOR['vl-cf'], 'SSP2-com-CMIP7': SCEN_COLOR['ssp2-com']}),
+    fullnames=dict(eras['CMIP7']['fullnames'], **{
+        'scen7-hl': 'High-to-low (HL)', 'vl-cf': 'VL counterfactual (VL-CF)', 'SSP2-com-CMIP7': 'SSP2-com'}),
+    markersize=dict(eras['CMIP7']['markersize'], **{s: 25 for s in ['scen7-hl'] + CMIP7_POLMIP}),
 )
 # legend and point order follows the windows
 cfg_cmip7_all['windows'] = {g: cfg_cmip7_all['windows'][g] for g in ['historical-2005-14', 'historical'] + CMIP7_ALL}

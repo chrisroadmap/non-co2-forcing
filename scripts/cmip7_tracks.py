@@ -2,14 +2,19 @@
 
 A model uses its `esm-*` runs if they can give both the total forcing and its CO2 / non-CO2 split: `esm-hist`
 has at least one run with CO2, and so does the `esm-scen7-*` counterpart of every `scen7-*` scenario the
-model ran. Otherwise it uses the concentration-driven `historical` and `scen7-*` runs. The choice is made
+model ran. Otherwise it uses the concentration-driven `historical` and scenario runs. The choice is made
 per model, so that history and scenarios always come from the same track.
+
+PolMIP scenarios (`scenario_sets.py`) come from the same track as the rest but do not enter the choice: they
+are not in the main figures, so must not change which runs those use.
 
 The selected runs are returned under the concentration-driven names (`historical`, `scen7-*`), so the
 plotting and analysis code does not depend on the track.
 """
 
 import numpy as np
+
+from scenario_sets import CMIP7_POLMIP
 
 
 def has_co2(run):
@@ -34,7 +39,7 @@ def select_tracks(data):
         }
         concentration = {
             experiment: runs for experiment, runs in experiments.items()
-            if experiment == 'historical' or experiment.startswith('scen7-')
+            if experiment in ['historical'] + CMIP7_POLMIP or experiment.startswith('scen7-')
         }
         use_esm = bool(esm.get('esm-hist')) and all(
             esm.get(f'esm-{scenario}') for scenario, runs in concentration.items()
