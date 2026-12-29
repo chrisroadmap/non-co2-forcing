@@ -144,9 +144,12 @@ def run_era(era, cfg):
     overrides['GISS-E2-1-H'] = 'r*i1p1f2'
     overrides['CanESM5'] = 'r*i1p2f1'
 
-    def parent_run(model, parent_experiment, run):
+    def parent_run(model, scenario, parent_experiment, run):
         """The historical (or esm-hist) run a scenario run continues, or None."""
         runs = data[model].get(parent_experiment, {})
+        parents = cfg.get('parent_runs', {}).get((model, scenario))
+        if parents is not None:  # member numbers do not match: taken from the files' metadata
+            return parents[run] if parents[run] in runs else None
         if run in runs:
             return run
         if era == 'cmip7':
@@ -160,6 +163,8 @@ def run_era(era, cfg):
         experiment_sigma = 'esm-piControl' if parent_experiment == 'esm-hist' else 'piControl'
         scenario_dir = cfg.get('scenario_dirs', {}).get(scenario, cfg['data_dir'])
         bridge = cfg.get('bridges', {}).get(scenario)
+        # years of history before the scenario starts (fewer for a scenario that branches early)
+        n_before = cfg.get('branch_years', {}).get(scenario, 1850 + n_hist) - 1850
         for model in tqdm(data, desc=scenario):
             if model not in ebm_df.index or parent_experiment not in data[model]:
                 continue
@@ -195,7 +200,7 @@ def run_era(era, cfg):
                         continue
 
                 scen_df = pd.read_csv(file, index_col=0)
-                hist_run = parent_run(model, parent_experiment, run)
+                hist_run = parent_run(model, scenario, parent_experiment, run)
                 if hist_run is not None:
                     hist = data[model][parent_experiment][hist_run]
                 else:
@@ -211,7 +216,7 @@ def run_era(era, cfg):
                         'toa_truth': (hist_df['rsdt'] - hist_df['rsut'] - hist_df['rlut']).values,
                     }
                 # a scenario that branches from another one (ssp534-over from ssp585) needs the years between
-                first_year = 1850 + n_hist
+                first_year = 1850 + n_before
                 if bridge is not None and scen_df.index[0] > first_year:
                     bridge_df = read_anomalies(cfg['data_dir'], model, bridge, run)
                     if bridge_df is None:
@@ -219,11 +224,11 @@ def run_era(era, cfg):
                     scen_df = pd.concat([bridge_df.loc[:scen_df.index[0] - 1], scen_df])
                     assert (np.diff(scen_df.index) == 1).all() and scen_df.index[0] == first_year, (model, run)
                 if cfg['last_year'] is not None:
-                    scen_df = scen_df.iloc[: cfg['last_year'] - 2021]
+                    scen_df = scen_df.loc[: cfg['last_year']]
                 scen_df['rndt'] = scen_df['rsdt'] - scen_df['rsut'] - scen_df['rlut']
                 result = {}
-                result['toa_truth'] = np.concatenate([hist['toa_truth'][:n_hist], scen_df['rndt'].values])
-                result['temperature_truth'] = np.concatenate([hist['temperature_truth'][:n_hist], scen_df['tas'].values])
+                result['toa_truth'] = np.concatenate([hist['toa_truth'][:n_before], scen_df['rndt'].values])
+                result['temperature_truth'] = np.concatenate([hist['temperature_truth'][:n_before], scen_df['tas'].values])
 
                 # exact noise-weighted least-squares solve for the forcing
                 forcing_fitted, chi2 = solve_forcing(
@@ -251,7 +256,7 @@ def run_era(era, cfg):
                     if scen_co2 is None or len(scen_co2) < len(scen_df):
                         scen_co2 = np.full(len(scen_df), np.nan)
                     forcing_co2 = np.concatenate([
-                        hist['forcing_co2'][:n_hist], alpha * np.log(scen_co2[:len(scen_df)] / x0)
+                        hist['forcing_co2'][:n_before], alpha * np.log(scen_co2[:len(scen_df)] / x0)
                     ])
                 result['forcing_co2'] = forcing_co2
                 result['forcing_nonco2'] = forcing_fitted - forcing_co2

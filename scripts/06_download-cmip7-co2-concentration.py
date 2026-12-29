@@ -17,7 +17,11 @@ Output: ../data/cmip7_co2_concentration.csv, columns year, scen7-h, scen7-hl, sc
 scen7-m, scen7-ml, scen7-vl, one row per year 1850-2500 (as ssp_co2_concentration.csv does for the SSPs).
 
 Downloads go to a temporary directory and are checked against the md5 checksums Zenodo publishes.
-If the output file already exists nothing is downloaded (so run_all.sh does not fetch it every time);
+The PolMIP scenarios SSP2-com-CMIP7 and vl-cf are added as columns of the same names, from the input4MIPs
+annual global means on ESGF (CR-SSP2-com-CMIP7-1-1-0 from 2022, CR-vl-cf-1-1-0 from 2016), with the CMIP7
+historical concentration before that. They are checked against the sha256 checksums ESGF publishes.
+
+If the output file already has every column nothing is downloaded (so run_all.sh does not fetch it every time);
 pass --force to download and rebuild it. Run from anywhere. Needs pandas, pyarrow (feather files), xarray and netCDF4 (or h5netcdf).
 """
 
@@ -51,6 +55,23 @@ FIRST_SCENARIO_YEAR = 2022
 
 OUT_FILE = Path(__file__).resolve().parent.parent / "data" / "cmip7_co2_concentration.csv"
 
+ESGF = "https://esgf-node.ornl.gov/thredds/fileServer/user_pub_work/input4MIPs/CMIP7/PolMIP/CR"
+# scenario: (input4MIPs source ID, version, first year, sha256)
+POLMIP = {
+    "SSP2-com-CMIP7": (
+        "CR-SSP2-com-CMIP7-1-1-0",
+        "v20261109",
+        2022,
+        "c3eb52f180a02666eb3f20eb907d1c8ffa29cec89f2128ec6dc243acf10b0b20",
+    ),
+    "vl-cf": (
+        "CR-vl-cf-1-1-0",
+        "v20260723",
+        2016,
+        "c4cf9e9113a2a881bd25ccb26b049fdbdbbcdb2f6e1ec08ffdd0922046866842",
+    ),
+}
+
 
 def download(name, md5, directory):
     """Download one file of the record, check its md5, and return its path."""
@@ -73,11 +94,35 @@ def extract_member(archive, member, directory):
     return directory / member
 
 
+def add_polmip(table):
+    """Add a column for each PolMIP scenario: the historical concentration, then the scenario's own."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for scenario, (source, version, first_year, sha256) in POLMIP.items():
+            name = f"co2_input4MIPs_GHGConcentrations_PolMIP_{source}_gm_{first_year}-2100.nc"
+            path = Path(tmp) / name
+            print(f"Downloading {name} ...")
+            urllib.request.urlretrieve(f"{ESGF}/{source}/atmos/yr/co2/gm/{version}/{name}", path)
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != sha256:
+                raise RuntimeError(f"{name}: sha256 {digest} does not match the ESGF checksum {sha256}")
+            with xr.open_dataset(path) as data:
+                values = pd.Series(data["co2"].values, index=data["time"].dt.year.values)
+            # history is the same in every ScenarioMIP column; these files end in 2100
+            history = table.loc[FIRST_YEAR : first_year - 1, "scen7-h"]
+            table[scenario] = pd.concat([history, values.round(3)])
+    return table
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--force", action="store_true", help="download and rebuild even if the output exists")
     if not parser.parse_args().force and OUT_FILE.exists():
-        print(f"{OUT_FILE.name} already exists; use --force to download it again")
+        table = pd.read_csv(OUT_FILE, index_col=0)
+        if set(POLMIP) <= set(table.columns):
+            print(f"{OUT_FILE.name} already exists; use --force to download it again")
+        else:
+            add_polmip(table).to_csv(OUT_FILE)
+            print(f"Added the PolMIP scenarios to {OUT_FILE.name}")
         return
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -124,7 +169,8 @@ def main():
         table.index.name = "year"
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    table.round(3).to_csv(OUT_FILE)
+    table = add_polmip(table.round(3))
+    table.to_csv(OUT_FILE)
     print(f"Wrote {OUT_FILE.name}: {table.shape[0]} years ({table.index[0]}-{table.index[-1]}), {table.shape[1]} scenarios")
 
 
