@@ -21,7 +21,7 @@ import matplotlib.pyplot as pl
 import numpy as np
 import pandas as pd
 
-from scenario_sets import CMIP7_SCENARIO_SETS, SCENARIO_SETS
+from scenario_sets import CMIP7_BRANCH_YEAR, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 
 # %%
 pl.style.use('../defaults.mplstyle')
@@ -115,81 +115,86 @@ fullnames = {
     'ssp534-over': 'SSP5-3.4-OS',
 }
 
+# %% [markdown]
+# The CMIP6 and CMIP7 panels are drawn by the same function, so that they look alike. With 43 models the CMIP6
+# panels are small, so their scenarios are smoothed with an 11-year centred running mean (the window shortens at
+# 2015 and 2100). Each run is smoothed before taking the mean and range. History is never smoothed, to keep the
+# volcanic eruptions.
+
+# %%
+LINE_WIDTH = 0.5
+SHADE_ALPHA = 0.15
+LEGEND_LINE_WIDTH = 1
+FRAME_WIDTH = 0.4        # axes and major ticks: thinner than the data lines
+MINOR_TICK_WIDTH = 0.3
+CMIP6_SMOOTHING = 11  # years, scenarios only
+
+
+def smooth_runs(df, window):
+    """Centred running mean of each run (column), leaving years without data empty."""
+    return df.rolling(window, center=True, min_periods=window // 2 + 1).mean().where(df.notna())
+
+
+def plot_runs(a, df, color, label=None, start=None):
+    """Mean (line) and range (shading) over runs. `start`: (year, value) that the line and shading join from."""
+    mean, low, high = df.mean(axis=1), df.min(axis=1), df.max(axis=1)
+    if start is not None:
+        year, value = start
+        mean, low, high = (pd.concat([pd.Series({year: value}), x]) for x in (mean, low, high))
+    a.fill_between(mean.index, low, high, color=color, alpha=SHADE_ALPHA, lw=0)
+    a.plot(mean.index, mean, color=color, lw=LINE_WIDTH, label=label)
+
+
+def format_panel(a, xticklabels=('1850', '1975', '2100')):
+    a.set_ylim(-3, 3)
+    a.set_xlim(1850, 2100)
+    a.set_xticks([1850, 1975, 2100], xticklabels)
+    ticks = a.xaxis.get_major_ticks()
+    ticks[0].label1.set_horizontalalignment('left')
+    ticks[-1].label1.set_horizontalalignment('right')
+    a.xaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator(5))
+    a.tick_params(which='major', width=FRAME_WIDTH)
+    a.tick_params(which='minor', width=MINOR_TICK_WIDTH)
+    for spine in a.spines.values():
+        spine.set_linewidth(FRAME_WIDTH)
+
+
+def legend_labels(data, keys, names):
+    """Each scenario's name with the number of models that have runs of it."""
+    return [f'{names[key]} ({sum(1 for model in data if data[model].get(key))})' for key in keys]
+
+
 # %%
 # the main scenarios, and a copy with all of them (scenario_sets.py)
 for suffix, scenarios in SCENARIO_SETS.items():
     fig, ax = pl.subplots(7, 7, figsize=(18/2.54, 22/2.54))
 
     for idx, model in enumerate(sorted(data)):
-        ax[idx//7, idx%7].set_title(model, fontsize=7)
+        panel = ax[idx//7, idx%7]
+        panel.set_title(model, fontsize=6)
         df_hist = pd.concat([pd.Series(data[model]['historical'][run]['forcing_nonco2'][:165], name=run, index=np.arange(1850,2015)) for run in data[model]['historical']], axis=1)
-        if model=='CanESM5':
-            label = fullnames['historical']
-        else:
-            label = None
-        ax[idx//7, idx%7].fill_between(
-            np.arange(1850, 2015),
-            np.min(df_hist, axis=1),
-            np.max(df_hist, axis=1),
-            color=colors['historical'],
-            alpha=0.15,
-            lw=0,
-        )
-        ax[idx//7, idx%7].plot(
-            np.arange(1850, 2015),
-            np.mean(df_hist, axis=1),
-            color=colors['historical'],
-            lw=0.5,
-            label=label
-        )
+        plot_runs(panel, df_hist, colors['historical'])
 
         for scenario in scenarios:
             if scenario not in data[model]:
                 continue
-            if model=='CanESM5':
-                label = fullnames[scenario]
-            else:
-                label = None
             df_future = pd.concat([pd.Series(data[model][scenario][run]['forcing_nonco2'], name=run, index=np.arange(1850,len(data[model][scenario][run]['forcing_nonco2'])+1850)) for run in data[model][scenario]], axis=1)
-            ax[idx//7, idx%7].fill_between(
-                np.arange(2014, 1850+len(df_future)),
-                np.min(df_future, axis=1)[164:],
-                np.max(df_future, axis=1)[164:],
-                color=colors[scenario],
-                alpha=0.15,
-                lw=0,
-            )
-            ax[idx//7, idx%7].plot(
-                np.arange(2014, 1850+len(df_future)),
-                np.mean(df_future, axis=1)[164:],
-                color=colors[scenario],
-                lw=0.5,
-                label=label
-            )
-        ax[idx//7, idx%7].set_ylim(-3, 3)
-        ax[idx//7, idx%7].set_xlim(1850, 2100)
-
+            plot_runs(panel, smooth_runs(df_future.loc[2015:2100], CMIP6_SMOOTHING), colors[scenario],
+                      start=(2014, df_hist.loc[2014].mean()))
+        format_panel(panel, xticklabels=('1850', '', '2100'))  # no room for the middle label
 
         if idx%7==0:
-            ax[idx//7, idx%7].set_ylabel('W m$^{-2}$')
-    #     ax[idx//7, idx%7].set_xlim(0, 150)
-    #     ax[idx//7, idx%7].set_ylim(0, 8)
-        ax[idx//7, idx%7].set_xticks([1850, 1975, 2100])
-        xTick_objects = ax[idx//7, idx%7].xaxis.get_major_ticks()
-        xTick_objects[0].label1.set_horizontalalignment('left')
-        xTick_objects[-1].label1.set_horizontalalignment('right')
-        ax[idx//7, idx%7].xaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator(5))
+            panel.set_ylabel('W m$^{-2}$')
 
     ax[6, 3].axis('off')
     ax[6, 4].axis('off')
     ax[6, 5].axis('off')
     ax[6, 6].axis('off')
 
-    l = {}
-    for scenario in ['historical'] + scenarios:
-        l[scenario] = ax[6, 3].plot(0, 0, color=colors[scenario], lw=0.5, label=label)
-
-    ax[6, 3].legend([val[0] for val in l.values()], [fullnames[key] for key in l.keys()], loc='upper left', frameon=False)
+    handles = [ax[6, 3].plot(0, 0, color=colors[key], lw=LEGEND_LINE_WIDTH)[0] for key in ['historical'] + scenarios]
+    legend = ax[6, 3].legend(handles, legend_labels(data, ['historical'] + scenarios, fullnames), loc='upper left',
+                             frameon=False, ncols=2, title=f'(number of models)\nScenarios: {CMIP6_SMOOTHING}-year running mean', alignment='left')
+    legend.set_in_layout(False)  # it spreads over the empty panels; counting it would squash every column
 
     fig.tight_layout()
     pl.savefig(f'../plots/non-co2-timeseries{suffix}.png')
@@ -199,7 +204,7 @@ for suffix, scenarios in SCENARIO_SETS.items():
 # ## CMIP7
 #
 # Non-CO2 forcing in each CMIP7 model: the historical runs (1850-2021) and the scenario runs
-# (`scen7-vl`, `scen7-m`, `scen7-h`, 2022-2100; `-all-ssps` copies add `scen7-hl`), emissions-driven (`esm`) where those have CO2 and
+# (`scen7-vl`, `scen7-m`, `scen7-h`, 2022-2100; `-all-ssps` copies add `scen7-hl` and the PolMIP `vl-cf`, from 2016, and `SSP2-com-CMIP7`), emissions-driven (`esm`) where those have CO2 and
 # concentration-driven otherwise (`cmip7_tracks.py`). Line: mean over runs; shading: range over runs. Each
 # scenario is drawn from 2021, the last historical year, so that it joins the historical line.
 
@@ -216,6 +221,8 @@ colors_cmip7 = {
     'scen7-hl': SCEN_COLOR['hl'],
     'scen7-m': SCEN_COLOR['m'],
     'scen7-h': SCEN_COLOR['h'],
+    'vl-cf': SCEN_COLOR['vl-cf'],
+    'SSP2-com-CMIP7': SCEN_COLOR['ssp2-com'],
 }
 fullnames_cmip7 = {
     'historical': 'Historical',
@@ -223,6 +230,8 @@ fullnames_cmip7 = {
     'scen7-hl': 'High-to-low (HL)',
     'scen7-m': 'Medium (M)',
     'scen7-h': 'High (H)',
+    'vl-cf': 'VL counterfactual (VL-CF)',
+    'SSP2-com-CMIP7': 'SSP2-com',
 }
 N_HIST_CMIP7 = 172  # 1850-2021
 LAST_HIST_INDEX = N_HIST_CMIP7 - 1
@@ -250,33 +259,23 @@ for suffix, scenarios in CMIP7_SCENARIO_SETS.items():
         a = ax[idx]
         a.set_title(f'{model} (esm)' if tracks_cmip7[model] == 'esm' else model, fontsize=7)
         df_hist = forcing_frame(data_cmip7[model]['historical'], N_HIST_CMIP7)
-        a.fill_between(df_hist.index, df_hist.min(axis=1), df_hist.max(axis=1),
-                       color=colors_cmip7['historical'], alpha=0.15, lw=0)
-        a.plot(df_hist.index, df_hist.mean(axis=1), color=colors_cmip7['historical'], lw=0.5)
+        plot_runs(a, df_hist, colors_cmip7['historical'])
 
         for scenario in scenarios:
             if len(data_cmip7[model].get(scenario, {})) == 0:
                 continue
             df_future = forcing_frame(data_cmip7[model][scenario])
-            future = df_future.loc[1850 + LAST_HIST_INDEX:]
-            a.fill_between(future.index, future.min(axis=1), future.max(axis=1),
-                           color=colors_cmip7[scenario], alpha=0.15, lw=0)
-            a.plot(future.index, future.mean(axis=1), color=colors_cmip7[scenario], lw=0.5)
-        a.set_ylim(-3, 3)
-        a.set_xlim(1850, 2100)
+            plot_runs(a, df_future.loc[CMIP7_BRANCH_YEAR.get(scenario, 1850 + N_HIST_CMIP7) - 1:], colors_cmip7[scenario])
+        format_panel(a)
         if idx % ncols == 0:
             a.set_ylabel('W m$^{-2}$')
-        a.set_xticks([1850, 1975, 2100])
-        ticks = a.xaxis.get_major_ticks()
-        ticks[0].label1.set_horizontalalignment('left')
-        ticks[-1].label1.set_horizontalalignment('right')
-        a.xaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator(5))
 
     # the first unused panel holds the legend; the rest are hidden
     legend_ax = ax[len(models_cmip7)]
     legend_ax.axis('off')
-    handles = [legend_ax.plot(0, 0, color=colors_cmip7[key], lw=1)[0] for key in ['historical'] + scenarios]
-    legend_ax.legend(handles, [fullnames_cmip7[key] for key in ['historical'] + scenarios], loc='upper left', frameon=False)
+    handles = [legend_ax.plot(0, 0, color=colors_cmip7[key], lw=LEGEND_LINE_WIDTH)[0] for key in ['historical'] + scenarios]
+    legend_ax.legend(handles, legend_labels(data_cmip7, ['historical'] + scenarios, fullnames_cmip7), loc='upper left',
+                     frameon=False, title='(number of models)', alignment='left')
     for a in ax[len(models_cmip7) + 1:]:
         a.axis('off')
 

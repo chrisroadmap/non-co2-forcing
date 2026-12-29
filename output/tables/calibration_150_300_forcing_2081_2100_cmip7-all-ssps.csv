@@ -53,3 +53,9 @@ CanESM6-0-MR,concentration,scen7-vl,forcing_nonco2,0.396,0.47,,0.074,
 FGOALS-g3-5,concentration,scen7-vl,forcing_nonco2,-0.361,-0.338,,0.023,
 UKCM2-0-LL,concentration,scen7-vl,forcing_nonco2,-0.012,0.066,0.108,0.078,0.121
 UKESM1-3-LL,esm,scen7-vl,forcing_nonco2,0.043,0.072,0.075,0.029,0.031
+FGOALS-g3-5,concentration,vl-cf,forcing_fitted,1.49,1.553,,0.064,
+FGOALS-g3-5,concentration,vl-cf,forcing_co2,1.808,1.851,,0.042,
+FGOALS-g3-5,concentration,vl-cf,forcing_nonco2,-0.319,-0.298,,0.021,
+FGOALS-g3-5,concentration,SSP2-com-CMIP7,forcing_fitted,2.486,2.576,,0.091,
+FGOALS-g3-5,concentration,SSP2-com-CMIP7,forcing_co2,2.47,2.528,,0.058,
+FGOALS-g3-5,concentration,SSP2-com-CMIP7,forcing_nonco2,0.016,0.048,,0.033,

@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from cmip7_tracks import select_tracks
-from scenario_sets import ALL, CMIP7_ALL, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
+from scenario_sets import ALL, CMIP7_ALL, CMIP7_BRANCH_YEAR, CMIP7_CORE, CMIP7_SCENARIO_SETS, SCENARIO_SETS
 from palette import SCEN_COLOR
 
 # %%
@@ -82,6 +82,8 @@ eras = {
             'scen7-hl': SCEN_COLOR['hl'],
             'scen7-m': SCEN_COLOR['m'],
             'scen7-h': SCEN_COLOR['h'],
+            'vl-cf': SCEN_COLOR['vl-cf'],
+            'SSP2-com-CMIP7': SCEN_COLOR['ssp2-com'],
         },
         'fullnames': {
             'historical': 'Historical',
@@ -89,6 +91,8 @@ eras = {
             'scen7-hl': 'High-to-low (HL)',
             'scen7-m': 'Medium (M)',
             'scen7-h': 'High (H)',
+            'vl-cf': 'VL counterfactual (VL-CF)',
+            'SSP2-com-CMIP7': 'SSP2-com',
         },
         'hist_slice': slice(0, 172),       # 1850-2021
         'scen_slice': slice(172, 251),     # 2022-2100
@@ -157,6 +161,14 @@ def summarise(series):
 
 
 # %%
+def scenario_years(cfg, scenario):
+    """(slice, years) over which a scenario is drawn: from its branch year if it starts before the others."""
+    if scenario not in CMIP7_BRANCH_YEAR:
+        return cfg['scen_slice'], cfg['scen_years']
+    first = CMIP7_BRANCH_YEAR[scenario]
+    return slice(first - 1850, 251), np.arange(first, 2101)
+
+
 def plot_temperature(data, cfg, variables, filename, figsize, share_y=()):
     """share_y: indices of panels that are given a common y-axis range.
 
@@ -182,10 +194,11 @@ def plot_temperature(data, cfg, variables, filename, figsize, share_y=()):
         ax[iax].plot(hist_years, mean, color=colors['historical'], lw=1, label=f"{fullnames['historical']} ({len(hist)})")
 
         for iscen, scenario in enumerate(scenarios):
-            scen = model_means(data, scenario, variable, cfg['scen_slice'], len(scen_years))
+            sl, years = scenario_years(cfg, scenario)
+            scen = model_means(data, scenario, variable, sl, len(years))
             mean, lo, hi = summarise(scen)
-            ax[iax].fill_between(scen_years, lo, hi, color=colors[scenario], alpha=0.15, lw=0)
-            ax[iax].plot(scen_years, mean, color=colors[scenario], lw=1, label=f"{fullnames[scenario]} ({len(scen)})")
+            ax[iax].fill_between(years, lo, hi, color=colors[scenario], alpha=0.15, lw=0)
+            ax[iax].plot(years, mean, color=colors[scenario], lw=1, label=f"{fullnames[scenario]} ({len(scen)})")
 
             # end-of-century (2100) multi-model mean and range
             ax_bar[iax].plot([iscen, iscen], [lo[-1], hi[-1]], color=colors[scenario], lw=2, solid_capstyle='butt')
@@ -243,7 +256,7 @@ for suffix in SCENARIO_SETS:
 # to keep the lines readable; the panel below each time series shows the multi-model mean and range across
 # models in single years, laid out as in script 19: first the historical runs (CMIP6 in 2014; CMIP7 in 2014,
 # the same year for comparison, and 2021), then 2100 (CMIP6 scenarios followed by CMIP7), with gaps between
-# the groups. For the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS, VL and HL) the peak warming is shown
+# the groups. For the scenarios whose forcing declines (SSP1-1.9, SSP1-2.6, SSP5-3.4-OS, VL, HL, VL-CF and SSP2-com) the peak warming is shown
 # as a triangle beside the 2100 value: the maximum from 2000 of the 11-year running mean of each model's
 # ensemble-mean series (each variable peaks in its own year).
 
@@ -252,7 +265,7 @@ for suffix in SCENARIO_SETS:
 historical_years = {'CMIP6': [2014], 'CMIP7': [2014, 2021]}
 
 # scenarios for which the peak warming is also shown
-peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl', 'scen7-hl']
+peak_scenarios = ['ssp119', 'ssp126', 'ssp534-over', 'scen7-vl', 'scen7-hl', 'vl-cf', 'SSP2-com-CMIP7']
 PEAK_WINDOW = 11          # years, centred running mean (as in script 19)
 PEAK_SEARCH_START = 2000  # first year in which the peak is searched for (as in script 19)
 
@@ -286,7 +299,8 @@ def plot_temperature_both(datasets, variables, filename, figsize):
     n = len(variables)
     fig, axes = pl.subplots(2, n, figsize=figsize, squeeze=False, height_ratios=[1, 0.8])
     ax, ax_bar = axes[0], axes[1]
-    short_names = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H'}
+    short_names = {'scen7-vl': 'VL', 'scen7-hl': 'HL', 'scen7-m': 'M', 'scen7-h': 'H',
+                   'vl-cf': 'VL-CF', 'SSP2-com-CMIP7': 'SSP2-com'}
     markers = {'CMIP6': 's', 'CMIP7': 'o'}
 
     def plot_range(a, position, series, index, color, era):
@@ -317,10 +331,11 @@ def plot_temperature_both(datasets, variables, filename, figsize):
                          label=f"{era} historical ({len(hist)})", **styles[era])
             for scenario in cfg['scenarios']:
                 color = cfg['colors'][scenario]
-                scen = model_means(data, scenario, variable, cfg['scen_slice'], len(cfg['scen_years']))
+                sl, years = scenario_years(cfg, scenario)
+                scen = model_means(data, scenario, variable, sl, len(years))
                 mean, lo, hi = summarise(scen)
                 name = cfg['fullnames'][scenario] if era == 'CMIP6' else f"{era} {short_names[scenario]}"
-                ax[iax].plot(cfg['scen_years'], mean, color=color, label=f"{name} ({len(scen)})", **styles[era])
+                ax[iax].plot(years, mean, color=color, label=f"{name} ({len(scen)})", **styles[era])
                 tick = position
                 if scenario in peak_scenarios:
                     peaks = np.array(list(peak_warming(data, scenario, variable).values()))

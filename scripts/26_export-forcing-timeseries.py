@@ -20,6 +20,7 @@
 # layout (one timeseries per row, one column per year). Ensemble means over `n_members` runs.
 #
 # - `historical` and `esm-hist` cover the historical period only; scenario rows run from 1850 to 2100.
+# - PolMIP scenarios (`SSP2-com-CMIP7`, `vl-cf`) keep those names; `vl-cf` leaves the historical run in 2016.
 # - CMIP7 concentration-driven and emissions-driven (`esm-`) runs are both given.
 # - Runs excluded from the figures (script 19) are excluded here.
 # - Runs that stop early are left out, unless a model has no complete run for that experiment. Its row then ends
