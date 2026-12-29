@@ -1,0 +1,409 @@
+era,model,scenario,source,method
+CMIP6,ACCESS-CM2,ssp119,emulated,nearest run + difference
+CMIP6,ACCESS-CM2,ssp126,run,
+CMIP6,ACCESS-CM2,ssp434,emulated,nearest run + difference
+CMIP6,ACCESS-CM2,ssp534-over,emulated,nearest run + difference
+CMIP6,ACCESS-CM2,ssp245,run,
+CMIP6,ACCESS-CM2,ssp460,emulated,nearest run + difference
+CMIP6,ACCESS-CM2,ssp370,run,
+CMIP6,ACCESS-CM2,ssp585,run,
+CMIP6,ACCESS-ESM1-5,ssp119,emulated,nearest run + difference
+CMIP6,ACCESS-ESM1-5,ssp126,run,
+CMIP6,ACCESS-ESM1-5,ssp434,emulated,nearest run + difference
+CMIP6,ACCESS-ESM1-5,ssp534-over,emulated,nearest run + difference
+CMIP6,ACCESS-ESM1-5,ssp245,run,
+CMIP6,ACCESS-ESM1-5,ssp460,emulated,nearest run + difference
+CMIP6,ACCESS-ESM1-5,ssp370,run,
+CMIP6,ACCESS-ESM1-5,ssp585,run,
+CMIP6,AWI-CM-1-1-MR,ssp119,emulated,nearest run + difference
+CMIP6,AWI-CM-1-1-MR,ssp126,run,
+CMIP6,AWI-CM-1-1-MR,ssp434,emulated,nearest run + difference
+CMIP6,AWI-CM-1-1-MR,ssp534-over,emulated,nearest run + difference
+CMIP6,AWI-CM-1-1-MR,ssp245,run,
+CMIP6,AWI-CM-1-1-MR,ssp460,emulated,nearest run + difference
+CMIP6,AWI-CM-1-1-MR,ssp370,run,
+CMIP6,AWI-CM-1-1-MR,ssp585,run,
+CMIP6,BCC-CSM2-MR,ssp119,emulated,nearest run + difference
+CMIP6,BCC-CSM2-MR,ssp126,run,
+CMIP6,BCC-CSM2-MR,ssp434,emulated,nearest run + difference
+CMIP6,BCC-CSM2-MR,ssp534-over,emulated,nearest run + difference
+CMIP6,BCC-CSM2-MR,ssp245,run,
+CMIP6,BCC-CSM2-MR,ssp460,emulated,nearest run + difference
+CMIP6,BCC-CSM2-MR,ssp370,run,
+CMIP6,BCC-CSM2-MR,ssp585,run,
+CMIP6,BCC-ESM1,ssp119,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp126,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp434,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp534-over,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp245,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp460,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp370,emulated,anchored mean
+CMIP6,BCC-ESM1,ssp585,emulated,anchored mean
+CMIP6,CAMS-CSM1-0,ssp119,extended,
+CMIP6,CAMS-CSM1-0,ssp126,extended,
+CMIP6,CAMS-CSM1-0,ssp434,emulated,nearest run + difference
+CMIP6,CAMS-CSM1-0,ssp534-over,emulated,nearest run + difference
+CMIP6,CAMS-CSM1-0,ssp245,extended,
+CMIP6,CAMS-CSM1-0,ssp460,emulated,nearest run + difference
+CMIP6,CAMS-CSM1-0,ssp370,extended,
+CMIP6,CAMS-CSM1-0,ssp585,extended,
+CMIP6,CAS-ESM2-0,ssp119,emulated,nearest run + difference
+CMIP6,CAS-ESM2-0,ssp126,run,
+CMIP6,CAS-ESM2-0,ssp434,emulated,nearest run + difference
+CMIP6,CAS-ESM2-0,ssp534-over,emulated,nearest run + difference
+CMIP6,CAS-ESM2-0,ssp245,run,
+CMIP6,CAS-ESM2-0,ssp460,emulated,nearest run + difference
+CMIP6,CAS-ESM2-0,ssp370,run,
+CMIP6,CAS-ESM2-0,ssp585,run,
+CMIP6,CESM2-FV2,ssp119,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp126,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp434,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp534-over,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp245,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp460,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp370,emulated,anchored mean
+CMIP6,CESM2-FV2,ssp585,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp119,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp126,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp434,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp534-over,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp245,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp460,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp370,emulated,anchored mean
+CMIP6,CESM2-WACCM-FV2,ssp585,emulated,anchored mean
+CMIP6,CESM2-WACCM,ssp119,emulated,nearest run + difference
+CMIP6,CESM2-WACCM,ssp126,run,
+CMIP6,CESM2-WACCM,ssp434,emulated,nearest run + difference
+CMIP6,CESM2-WACCM,ssp534-over,run,
+CMIP6,CESM2-WACCM,ssp245,run,
+CMIP6,CESM2-WACCM,ssp460,emulated,nearest run + difference
+CMIP6,CESM2-WACCM,ssp370,run,
+CMIP6,CESM2-WACCM,ssp585,run,
+CMIP6,CESM2,ssp119,emulated,nearest run + difference
+CMIP6,CESM2,ssp126,run,
+CMIP6,CESM2,ssp434,emulated,nearest run + difference
+CMIP6,CESM2,ssp534-over,emulated,nearest run + difference
+CMIP6,CESM2,ssp245,run,
+CMIP6,CESM2,ssp460,emulated,nearest run + difference
+CMIP6,CESM2,ssp370,run,
+CMIP6,CESM2,ssp585,run,
+CMIP6,CIESM,ssp119,emulated,nearest run + difference
+CMIP6,CIESM,ssp126,run,
+CMIP6,CIESM,ssp434,emulated,nearest run + difference
+CMIP6,CIESM,ssp534-over,emulated,nearest run + difference
+CMIP6,CIESM,ssp245,run,
+CMIP6,CIESM,ssp460,emulated,nearest run + difference
+CMIP6,CIESM,ssp370,emulated,nearest run + difference
+CMIP6,CIESM,ssp585,run,
+CMIP6,CMCC-CM2-SR5,ssp119,emulated,nearest run + difference
+CMIP6,CMCC-CM2-SR5,ssp126,run,
+CMIP6,CMCC-CM2-SR5,ssp434,emulated,nearest run + difference
+CMIP6,CMCC-CM2-SR5,ssp534-over,emulated,nearest run + difference
+CMIP6,CMCC-CM2-SR5,ssp245,run,
+CMIP6,CMCC-CM2-SR5,ssp460,emulated,nearest run + difference
+CMIP6,CMCC-CM2-SR5,ssp370,run,
+CMIP6,CMCC-CM2-SR5,ssp585,run,
+CMIP6,CNRM-CM6-1-HR,ssp119,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1-HR,ssp126,run,
+CMIP6,CNRM-CM6-1-HR,ssp434,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1-HR,ssp534-over,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1-HR,ssp245,run,
+CMIP6,CNRM-CM6-1-HR,ssp460,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1-HR,ssp370,run,
+CMIP6,CNRM-CM6-1-HR,ssp585,run,
+CMIP6,CNRM-CM6-1,ssp119,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1,ssp126,run,
+CMIP6,CNRM-CM6-1,ssp434,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1,ssp534-over,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1,ssp245,run,
+CMIP6,CNRM-CM6-1,ssp460,emulated,nearest run + difference
+CMIP6,CNRM-CM6-1,ssp370,run,
+CMIP6,CNRM-CM6-1,ssp585,run,
+CMIP6,CNRM-ESM2-1,ssp119,run,
+CMIP6,CNRM-ESM2-1,ssp126,run,
+CMIP6,CNRM-ESM2-1,ssp434,run,
+CMIP6,CNRM-ESM2-1,ssp534-over,run,
+CMIP6,CNRM-ESM2-1,ssp245,run,
+CMIP6,CNRM-ESM2-1,ssp460,run,
+CMIP6,CNRM-ESM2-1,ssp370,run,
+CMIP6,CNRM-ESM2-1,ssp585,run,
+CMIP6,CanESM5,ssp119,run,
+CMIP6,CanESM5,ssp126,run,
+CMIP6,CanESM5,ssp434,run,
+CMIP6,CanESM5,ssp534-over,run,
+CMIP6,CanESM5,ssp245,run,
+CMIP6,CanESM5,ssp460,run,
+CMIP6,CanESM5,ssp370,run,
+CMIP6,CanESM5,ssp585,run,
+CMIP6,E3SM-1-0,ssp119,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp126,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp434,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp534-over,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp245,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp460,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp370,emulated,anchored mean
+CMIP6,E3SM-1-0,ssp585,emulated,anchored mean
+CMIP6,EC-Earth3-Veg,ssp119,run,
+CMIP6,EC-Earth3-Veg,ssp126,run,
+CMIP6,EC-Earth3-Veg,ssp434,emulated,nearest run + difference
+CMIP6,EC-Earth3-Veg,ssp534-over,emulated,nearest run + difference
+CMIP6,EC-Earth3-Veg,ssp245,run,
+CMIP6,EC-Earth3-Veg,ssp460,emulated,nearest run + difference
+CMIP6,EC-Earth3-Veg,ssp370,run,
+CMIP6,EC-Earth3-Veg,ssp585,run,
+CMIP6,EC-Earth3,ssp119,run,
+CMIP6,EC-Earth3,ssp126,run,
+CMIP6,EC-Earth3,ssp434,emulated,nearest run + difference
+CMIP6,EC-Earth3,ssp534-over,emulated,nearest run + difference
+CMIP6,EC-Earth3,ssp245,run,
+CMIP6,EC-Earth3,ssp460,emulated,nearest run + difference
+CMIP6,EC-Earth3,ssp370,run,
+CMIP6,EC-Earth3,ssp585,run,
+CMIP6,FGOALS-f3-L,ssp119,emulated,nearest run + difference
+CMIP6,FGOALS-f3-L,ssp126,run,
+CMIP6,FGOALS-f3-L,ssp434,emulated,nearest run + difference
+CMIP6,FGOALS-f3-L,ssp534-over,emulated,nearest run + difference
+CMIP6,FGOALS-f3-L,ssp245,run,
+CMIP6,FGOALS-f3-L,ssp460,emulated,nearest run + difference
+CMIP6,FGOALS-f3-L,ssp370,run,
+CMIP6,FGOALS-f3-L,ssp585,run,
+CMIP6,FGOALS-g3,ssp119,run,
+CMIP6,FGOALS-g3,ssp126,run,
+CMIP6,FGOALS-g3,ssp434,run,
+CMIP6,FGOALS-g3,ssp534-over,run,
+CMIP6,FGOALS-g3,ssp245,run,
+CMIP6,FGOALS-g3,ssp460,run,
+CMIP6,FGOALS-g3,ssp370,run,
+CMIP6,FGOALS-g3,ssp585,run,
+CMIP6,GFDL-CM4,ssp119,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp126,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp434,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp534-over,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp245,run,
+CMIP6,GFDL-CM4,ssp460,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp370,emulated,nearest run + difference
+CMIP6,GFDL-CM4,ssp585,run,
+CMIP6,GFDL-ESM4,ssp119,run,
+CMIP6,GFDL-ESM4,ssp126,run,
+CMIP6,GFDL-ESM4,ssp434,emulated,nearest run + difference
+CMIP6,GFDL-ESM4,ssp534-over,emulated,nearest run + difference
+CMIP6,GFDL-ESM4,ssp245,run,
+CMIP6,GFDL-ESM4,ssp460,emulated,nearest run + difference
+CMIP6,GFDL-ESM4,ssp370,run,
+CMIP6,GFDL-ESM4,ssp585,run,
+CMIP6,GISS-E2-1-G,ssp119,run,
+CMIP6,GISS-E2-1-G,ssp126,run,
+CMIP6,GISS-E2-1-G,ssp434,run,
+CMIP6,GISS-E2-1-G,ssp534-over,emulated,nearest run + difference
+CMIP6,GISS-E2-1-G,ssp245,run,
+CMIP6,GISS-E2-1-G,ssp460,run,
+CMIP6,GISS-E2-1-G,ssp370,run,
+CMIP6,GISS-E2-1-G,ssp585,run,
+CMIP6,GISS-E2-1-H,ssp119,run,
+CMIP6,GISS-E2-1-H,ssp126,run,
+CMIP6,GISS-E2-1-H,ssp434,emulated,nearest run + difference
+CMIP6,GISS-E2-1-H,ssp534-over,emulated,nearest run + difference
+CMIP6,GISS-E2-1-H,ssp245,run,
+CMIP6,GISS-E2-1-H,ssp460,emulated,nearest run + difference
+CMIP6,GISS-E2-1-H,ssp370,run,
+CMIP6,GISS-E2-1-H,ssp585,run,
+CMIP6,HadGEM3-GC31-LL,ssp119,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-LL,ssp126,run,
+CMIP6,HadGEM3-GC31-LL,ssp434,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-LL,ssp534-over,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-LL,ssp245,run,
+CMIP6,HadGEM3-GC31-LL,ssp460,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-LL,ssp370,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-LL,ssp585,run,
+CMIP6,HadGEM3-GC31-MM,ssp119,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp126,run,
+CMIP6,HadGEM3-GC31-MM,ssp434,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp534-over,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp245,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp460,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp370,emulated,nearest run + difference
+CMIP6,HadGEM3-GC31-MM,ssp585,run,
+CMIP6,IITM-ESM,ssp119,emulated,nearest run + difference
+CMIP6,IITM-ESM,ssp126,extended,
+CMIP6,IITM-ESM,ssp434,emulated,nearest run + difference
+CMIP6,IITM-ESM,ssp534-over,emulated,nearest run + difference
+CMIP6,IITM-ESM,ssp245,extended,
+CMIP6,IITM-ESM,ssp460,emulated,nearest run + difference
+CMIP6,IITM-ESM,ssp370,extended,
+CMIP6,IITM-ESM,ssp585,extended,
+CMIP6,INM-CM4-8,ssp119,emulated,nearest run + difference
+CMIP6,INM-CM4-8,ssp126,run,
+CMIP6,INM-CM4-8,ssp434,emulated,nearest run + difference
+CMIP6,INM-CM4-8,ssp534-over,emulated,nearest run + difference
+CMIP6,INM-CM4-8,ssp245,run,
+CMIP6,INM-CM4-8,ssp460,emulated,nearest run + difference
+CMIP6,INM-CM4-8,ssp370,run,
+CMIP6,INM-CM4-8,ssp585,run,
+CMIP6,INM-CM5-0,ssp119,emulated,nearest run + difference
+CMIP6,INM-CM5-0,ssp126,run,
+CMIP6,INM-CM5-0,ssp434,emulated,nearest run + difference
+CMIP6,INM-CM5-0,ssp534-over,emulated,nearest run + difference
+CMIP6,INM-CM5-0,ssp245,run,
+CMIP6,INM-CM5-0,ssp460,emulated,nearest run + difference
+CMIP6,INM-CM5-0,ssp370,run,
+CMIP6,INM-CM5-0,ssp585,run,
+CMIP6,IPSL-CM6A-LR,ssp119,run,
+CMIP6,IPSL-CM6A-LR,ssp126,run,
+CMIP6,IPSL-CM6A-LR,ssp434,run,
+CMIP6,IPSL-CM6A-LR,ssp534-over,run,
+CMIP6,IPSL-CM6A-LR,ssp245,run,
+CMIP6,IPSL-CM6A-LR,ssp460,run,
+CMIP6,IPSL-CM6A-LR,ssp370,run,
+CMIP6,IPSL-CM6A-LR,ssp585,run,
+CMIP6,MIROC-ES2L,ssp119,run,
+CMIP6,MIROC-ES2L,ssp126,run,
+CMIP6,MIROC-ES2L,ssp434,emulated,nearest run + difference
+CMIP6,MIROC-ES2L,ssp534-over,emulated,nearest run + difference
+CMIP6,MIROC-ES2L,ssp245,run,
+CMIP6,MIROC-ES2L,ssp460,emulated,nearest run + difference
+CMIP6,MIROC-ES2L,ssp370,run,
+CMIP6,MIROC-ES2L,ssp585,run,
+CMIP6,MIROC6,ssp119,run,
+CMIP6,MIROC6,ssp126,run,
+CMIP6,MIROC6,ssp434,run,
+CMIP6,MIROC6,ssp534-over,emulated,nearest run + difference
+CMIP6,MIROC6,ssp245,run,
+CMIP6,MIROC6,ssp460,run,
+CMIP6,MIROC6,ssp370,run,
+CMIP6,MIROC6,ssp585,run,
+CMIP6,MPI-ESM-1-2-HAM,ssp119,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp126,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp434,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp534-over,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp245,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp460,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp370,emulated,anchored mean
+CMIP6,MPI-ESM-1-2-HAM,ssp585,emulated,anchored mean
+CMIP6,MPI-ESM1-2-HR,ssp119,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-HR,ssp126,run,
+CMIP6,MPI-ESM1-2-HR,ssp434,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-HR,ssp534-over,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-HR,ssp245,run,
+CMIP6,MPI-ESM1-2-HR,ssp460,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-HR,ssp370,run,
+CMIP6,MPI-ESM1-2-HR,ssp585,run,
+CMIP6,MPI-ESM1-2-LR,ssp119,run,
+CMIP6,MPI-ESM1-2-LR,ssp126,run,
+CMIP6,MPI-ESM1-2-LR,ssp434,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-LR,ssp534-over,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-LR,ssp245,run,
+CMIP6,MPI-ESM1-2-LR,ssp460,emulated,nearest run + difference
+CMIP6,MPI-ESM1-2-LR,ssp370,run,
+CMIP6,MPI-ESM1-2-LR,ssp585,run,
+CMIP6,MRI-ESM2-0,ssp119,run,
+CMIP6,MRI-ESM2-0,ssp126,run,
+CMIP6,MRI-ESM2-0,ssp434,run,
+CMIP6,MRI-ESM2-0,ssp534-over,emulated,nearest run + difference
+CMIP6,MRI-ESM2-0,ssp245,run,
+CMIP6,MRI-ESM2-0,ssp460,run,
+CMIP6,MRI-ESM2-0,ssp370,run,
+CMIP6,MRI-ESM2-0,ssp585,run,
+CMIP6,NESM3,ssp119,emulated,nearest run + difference
+CMIP6,NESM3,ssp126,run,
+CMIP6,NESM3,ssp434,emulated,nearest run + difference
+CMIP6,NESM3,ssp534-over,emulated,nearest run + difference
+CMIP6,NESM3,ssp245,run,
+CMIP6,NESM3,ssp460,emulated,nearest run + difference
+CMIP6,NESM3,ssp370,emulated,nearest run + difference
+CMIP6,NESM3,ssp585,run,
+CMIP6,NorCPM1,ssp119,emulated,anchored mean
+CMIP6,NorCPM1,ssp126,emulated,anchored mean
+CMIP6,NorCPM1,ssp434,emulated,anchored mean
+CMIP6,NorCPM1,ssp534-over,emulated,anchored mean
+CMIP6,NorCPM1,ssp245,emulated,anchored mean
+CMIP6,NorCPM1,ssp460,emulated,anchored mean
+CMIP6,NorCPM1,ssp370,emulated,anchored mean
+CMIP6,NorCPM1,ssp585,emulated,anchored mean
+CMIP6,NorESM2-LM,ssp119,emulated,nearest run + difference
+CMIP6,NorESM2-LM,ssp126,run,
+CMIP6,NorESM2-LM,ssp434,emulated,nearest run + difference
+CMIP6,NorESM2-LM,ssp534-over,emulated,nearest run + difference
+CMIP6,NorESM2-LM,ssp245,run,
+CMIP6,NorESM2-LM,ssp460,emulated,nearest run + difference
+CMIP6,NorESM2-LM,ssp370,run,
+CMIP6,NorESM2-LM,ssp585,run,
+CMIP6,NorESM2-MM,ssp119,emulated,nearest run + difference
+CMIP6,NorESM2-MM,ssp126,run,
+CMIP6,NorESM2-MM,ssp434,emulated,nearest run + difference
+CMIP6,NorESM2-MM,ssp534-over,emulated,nearest run + difference
+CMIP6,NorESM2-MM,ssp245,run,
+CMIP6,NorESM2-MM,ssp460,emulated,nearest run + difference
+CMIP6,NorESM2-MM,ssp370,run,
+CMIP6,NorESM2-MM,ssp585,run,
+CMIP6,SAM0-UNICON,ssp119,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp126,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp434,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp534-over,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp245,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp460,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp370,emulated,anchored mean
+CMIP6,SAM0-UNICON,ssp585,emulated,anchored mean
+CMIP6,TaiESM1,ssp119,emulated,nearest run + difference
+CMIP6,TaiESM1,ssp126,run,
+CMIP6,TaiESM1,ssp434,emulated,nearest run + difference
+CMIP6,TaiESM1,ssp534-over,emulated,nearest run + difference
+CMIP6,TaiESM1,ssp245,run,
+CMIP6,TaiESM1,ssp460,emulated,nearest run + difference
+CMIP6,TaiESM1,ssp370,run,
+CMIP6,TaiESM1,ssp585,run,
+CMIP6,UKESM1-0-LL,ssp119,run,
+CMIP6,UKESM1-0-LL,ssp126,run,
+CMIP6,UKESM1-0-LL,ssp434,run,
+CMIP6,UKESM1-0-LL,ssp534-over,run,
+CMIP6,UKESM1-0-LL,ssp245,run,
+CMIP6,UKESM1-0-LL,ssp460,emulated,nearest run + difference
+CMIP6,UKESM1-0-LL,ssp370,run,
+CMIP6,UKESM1-0-LL,ssp585,run,
+CMIP7,ACCESS-ESM1-6,vl-cf,emulated,nearest run + difference
+CMIP7,ACCESS-ESM1-6,scen7-vl,run,
+CMIP7,ACCESS-ESM1-6,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,ACCESS-ESM1-6,scen7-hl,run,
+CMIP7,ACCESS-ESM1-6,scen7-m,run,
+CMIP7,ACCESS-ESM1-6,scen7-h,run,
+CMIP7,CanESM5-1,vl-cf,emulated,nearest run + difference
+CMIP7,CanESM5-1,scen7-vl,run,
+CMIP7,CanESM5-1,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,CanESM5-1,scen7-hl,emulated,nearest run + difference
+CMIP7,CanESM5-1,scen7-m,run,
+CMIP7,CanESM5-1,scen7-h,run,
+CMIP7,CanESM6-0-MR,vl-cf,emulated,nearest run + difference
+CMIP7,CanESM6-0-MR,scen7-vl,run,
+CMIP7,CanESM6-0-MR,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,CanESM6-0-MR,scen7-hl,emulated,nearest run + difference
+CMIP7,CanESM6-0-MR,scen7-m,run,
+CMIP7,CanESM6-0-MR,scen7-h,run,
+CMIP7,FGOALS-g3-5,vl-cf,run,
+CMIP7,FGOALS-g3-5,scen7-vl,run,
+CMIP7,FGOALS-g3-5,SSP2-com-CMIP7,run,
+CMIP7,FGOALS-g3-5,scen7-hl,emulated,nearest run + difference
+CMIP7,FGOALS-g3-5,scen7-m,emulated,nearest run + difference
+CMIP7,FGOALS-g3-5,scen7-h,run,
+CMIP7,MRI-ESM3-4,vl-cf,not filled,
+CMIP7,MRI-ESM3-4,scen7-vl,emulated,anchored forcing
+CMIP7,MRI-ESM3-4,SSP2-com-CMIP7,not filled,
+CMIP7,MRI-ESM3-4,scen7-hl,emulated,anchored forcing
+CMIP7,MRI-ESM3-4,scen7-m,emulated,anchored forcing
+CMIP7,MRI-ESM3-4,scen7-h,emulated,anchored forcing
+CMIP7,UKCM2-0-LL,vl-cf,emulated,nearest run + difference
+CMIP7,UKCM2-0-LL,scen7-vl,run,
+CMIP7,UKCM2-0-LL,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,UKCM2-0-LL,scen7-hl,emulated,nearest run + difference
+CMIP7,UKCM2-0-LL,scen7-m,run,
+CMIP7,UKCM2-0-LL,scen7-h,run,
+CMIP7,UKCM2a-0-HH,vl-cf,emulated,nearest run + difference
+CMIP7,UKCM2a-0-HH,scen7-vl,run,
+CMIP7,UKCM2a-0-HH,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,UKCM2a-0-HH,scen7-hl,emulated,nearest run + difference
+CMIP7,UKCM2a-0-HH,scen7-m,emulated,nearest run + difference
+CMIP7,UKCM2a-0-HH,scen7-h,run,
+CMIP7,UKESM1-3-LL,vl-cf,emulated,nearest run + difference
+CMIP7,UKESM1-3-LL,scen7-vl,run,
+CMIP7,UKESM1-3-LL,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,UKESM1-3-LL,scen7-hl,emulated,nearest run + difference
+CMIP7,UKESM1-3-LL,scen7-m,run,
+CMIP7,UKESM1-3-LL,scen7-h,run,

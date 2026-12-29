@@ -1,6 +1,9 @@
 # Emulating the CMIP7 scenarios that a model did not run
 
-`scripts/25_emulate-missing-scenarios.py` estimates global annual mean temperature (`tas`) and effective radiative
+This page describes script 21 (CMIP7). For CMIP6, and for the forcing and warming figures and tables with every
+scenario filled, see [All scenarios filled](#all-scenarios-filled).
+
+`scripts/21_emulate-missing-scenarios.py` estimates global annual mean temperature (`tas`) and effective radiative
 forcing (`erf`) for every combination of model, scenario (`vl`, `hl`, `m`, `h`) and run type (concentration-driven,
 and emissions-driven or `esm-`), 1850-2100. Where a model ran a combination, its own result is used. Where it did not,
 the gap is filled from what that model and other models did run.
@@ -11,28 +14,28 @@ The PolMIP scenarios `SSP2-com-CMIP7` and `vl-cf` are also filled, with more lim
 
 ## Running it
 
-The script needs the output of scripts 09 and 13 (`output/results_scenarios_cmip7.pickle` and the calibrations in
+The script needs the output of scripts 10 and 14 (`output/results_scenarios_cmip7.pickle` and the calibrations in
 `output/calibrations/`). `run_all.sh` includes it. To run it alone, or to read it as a notebook:
 
 ```
 cd scripts
-python 25_emulate-missing-scenarios.py
-jupytext --to ipynb 25_emulate-missing-scenarios.py
-jupyter lab 25_emulate-missing-scenarios.ipynb
+python 21_emulate-missing-scenarios.py
+jupytext --to ipynb 21_emulate-missing-scenarios.py
+jupyter lab 21_emulate-missing-scenarios.ipynb
 ```
 
 ## Inputs
 
 | Input | Used for |
 |---|---|
-| `output/results_scenarios_cmip7.pickle` | Temperature of each run, and the forcing diagnosed from it by script 13 |
+| `output/results_scenarios_cmip7.pickle` | Temperature of each run, and the forcing diagnosed from it by script 14 |
 | `output/calibrations/4xCO2_cummins_ebm2_cmip7.csv` | Each model's two-layer energy balance model (EBM) and 4xCO2 forcing |
 | `data/cmip7_co2_concentration.csv` | Prescribed CO2 concentration of each scenario |
 
 Each model, run type and experiment is first averaged over its ensemble members. History is 1850-2021 and scenarios
 are 2022-2100.
 
-Eight models are covered. CAS-ESM2-1-CSM and GFDL-ESM4p5 are not in script 13's results, so they are left out. The
+Eight models are covered. CAS-ESM2-1-CSM and GFDL-ESM4p5 are not in script 14's results, so they are left out. The
 other CMIP7 scenarios (`l`, `ln`, `ml`) have no runs in these results and are not estimated.
 
 ## How each series is filled
@@ -68,7 +71,7 @@ source's own departure from the EBM (mostly internal variability) is carried ove
 FGOALS-g3-5, UKCM2-0-LL and UKCM2a-0-HH have no `esm-hist` run. Their shifts are taken as zero, so their
 emissions-driven series repeat the concentration-driven ones. These rows have `difference_assumed_zero` set.
 
-![Emissions- minus concentration-driven temperature](plots/emulation_esm_minus_concentration.png)
+![Emissions- minus concentration-driven temperature](plots/emulation/emulation_esm_minus_concentration.png)
 
 ### Emulation
 
@@ -126,7 +129,7 @@ Bold marks the method used in each situation.
 0.29 W m⁻²). It was not used because it left a flat stretch after 2022 in the CanESM `hl`
 series, which these tests cannot detect.
 
-![Method scores](plots/emulation_method_scores.png)
+![Method scores](plots/emulation/emulation_method_scores.png)
 
 ## Accuracy of the methods used
 
@@ -139,11 +142,11 @@ series, which these tests cannot detect.
 
 The largest errors with scenarios available are for FGOALS-g3-5 `h`. Without them, they are for UKESM1-3-LL `h`.
 
-![Predicted and actual temperature for withheld scenarios](plots/emulation_withheld_timeseries.png)
+![Predicted and actual temperature for withheld scenarios](plots/emulation/emulation_withheld_timeseries.png)
 
-![Predicted and actual 2081-2100 temperature](plots/emulation_withheld_2081_2100.png)
+![Predicted and actual 2081-2100 temperature](plots/emulation/emulation_withheld_2081_2100.png)
 
-![Predicted and diagnosed ERF for withheld scenarios](plots/emulation_withheld_timeseries_erf.png)
+![Predicted and diagnosed ERF for withheld scenarios](plots/emulation/emulation_withheld_timeseries_erf.png)
 
 ### Transferred series
 
@@ -196,9 +199,9 @@ FGOALS-g3-5 has only `vl` and `h`, so each was predicted from the other. The Pol
 a smaller step, so their errors may well be lower, but this is not tested. The scores are in
 `output/tables/emulation_single_donor_cmip7.csv`.
 
-![PolMIP temperature projections](plots/emulation_projections_polmip.png)
+![PolMIP temperature projections](plots/emulation/emulation_projections_polmip.png)
 
-![PolMIP ERF projections](plots/emulation_projections_polmip_erf.png)
+![PolMIP ERF projections](plots/emulation/emulation_projections_polmip_erf.png)
 
 ## Outputs
 
@@ -224,6 +227,54 @@ It has the same columns plus `statistic` (`donor_min` or `donor_max`). It starts
 `plots/emulation_*.png` and `.pdf`. In the projection plots, solid lines are runs, dashed are transferred and dotted are
 emulated, and `*` marks an assumed zero difference.
 
-![Temperature projections](plots/emulation_projections.png)
+![Temperature projections](plots/emulation/emulation_projections.png)
 
-![ERF projections](plots/emulation_projections_erf.png)
+![ERF projections](plots/emulation/emulation_projections_erf.png)
+
+## All scenarios filled
+
+`scripts/22_fill-scenarios.py` fills every CMIP6 SSP (all eight) and every CMIP7 scenario, including PolMIP.
+`scripts/23_filled-outputs.py` then runs scripts 16, 17, 18 and 19 on the result. All their figures and tables are
+repeated with all scenarios and an `-filled` suffix. The other outputs are unchanged.
+
+```
+cd scripts
+python 22_fill-scenarios.py   # needs scripts 13, 14 and 21
+python 23_filled-outputs.py
+```
+
+A filled scenario is one run with the total, CO2 and non-CO2 forcing, and warming is the model's EBM response to
+them, as for the model runs. `output/tables/scenario_fill_sources.csv` says where each model and scenario comes from.
+
+| Case | Method |
+|---|---|
+| CMIP6, model ran at least one SSP | *nearest run + difference*, as above |
+| CMIP6, history only | *anchored mean*: the model's 2005-14 forcing plus the other models' mean change from theirs |
+| CMIP6, run stops in 2098 or 2099 | extended: non-CO2 forcing held at its last 10-year mean, CO2 as prescribed |
+| CMIP7 | the forcing of script 21, on each model's track (`cmip7_tracks.py`) |
+
+For a model with history only, script 21 scales the other models' change by a forcing ratio. In CMIP6 that scores
+worse than not scaling, so it is not scaled. Leave-one-scenario-out scores, 2015-2100
+(`output/tables/emulation_leave_one_out_cmip6.csv`):
+
+| Method | One scenario withheld, T RMSE (K) | All scenarios withheld, T RMSE (K) |
+|---|---|---|
+| nearest run + difference | **0.12** | not applicable |
+| anchored mean | 0.23 | **0.23** |
+| donor mean | 0.34 | 0.34 |
+| anchored forcing | 0.20 | 0.41 |
+
+CO2 forcing is from the prescribed concentration. For CMIP7 models on the emissions-driven track, the difference from
+it in the model's own nearest `esm` scenario is added (MRI-ESM3-4, with no scenarios, uses other models' departure).
+The RMSE over 2022-2100 is 0.05 W m⁻², against 0.17 W m⁻² for the prescribed concentration alone
+(`output/tables/emulation_esm_co2_forcing_cmip7.csv`).
+
+Reading the filled outputs:
+
+- Many series are emulated: for example 39 of 45 models for SSP5-3.4-OS. A filled multi-model range is partly a
+  product of the method, not extra model evidence.
+- Comparing with the `-all-ssps` outputs shows the effect of which models ran a scenario, as well as any emulation
+  error. SSP5-3.4-OS warming in 2100 goes from 2.73 K (6 models) to 2.27 K (45).
+- A model's peculiarities carry into its filled scenarios. CMCC-CM2-SR5 has high diagnosed forcing in its own
+  SSP1-2.6 run, and sets the top of several filled ranges.
+- MRI-ESM3-4 ran no CMIP7 scenarios and has no PolMIP fill (see above), so PolMIP has 7 models and the rest 8.

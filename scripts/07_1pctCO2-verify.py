@@ -32,6 +32,8 @@ import matplotlib.pyplot as pl
 import numpy as np
 import pandas as pd
 
+from common.paths import plot_path
+
 from fair.energy_balance_model import EnergyBalanceModel
 from scipy.optimize import minimize
 
@@ -123,8 +125,8 @@ ax[6, 6].axis('off')
 ax[6, 5].legend([l1, l2], ['ESM', 'EBM fit'], loc='upper left', frameon=False)
 
 fig.tight_layout()
-pl.savefig('../plots/1pctCO2-validation-tas.png')
-pl.savefig('../plots/1pctCO2-validation-tas.pdf')
+pl.savefig(plot_path('1pctCO2-validation-tas.png'))
+pl.savefig(plot_path('1pctCO2-validation-tas.pdf'))
 
 # %% [markdown]
 # Notes:
@@ -192,15 +194,15 @@ ax[6, 6].axis('off')
 ax[6, 5].legend([l1, l2], ['ESM', 'EBM fit'], loc='upper left', frameon=False)
 
 fig.tight_layout()
-pl.savefig('../plots/1pctCO2-validation-rndt.png')
-pl.savefig('../plots/1pctCO2-validation-rndt.pdf')
+pl.savefig(plot_path('1pctCO2-validation-rndt.png'))
+pl.savefig(plot_path('1pctCO2-validation-rndt.pdf'))
 
 # %% [markdown]
 # ## CMIP7
 #
 # Each model's 1pctCO2 run is compared against the EBM calibrated to its abrupt-4xCO2 run of
 # the same ensemble member. Here year 1 of the ESM lines up with the EBM after one year of
-# 1% per year CO2 increase (index 0 of the EBM is its initial state), as in scripts 04 and 05.
+# 1% per year CO2 increase (index 0 of the EBM is its initial state), as in scripts 05 and 06.
 
 # %%
 # the 1% per year increase starts from the CMIP7 1850 CO2 concentration, not the CMIP6 one above
@@ -215,7 +217,7 @@ cmip7_fits = {
 }
 # categorical slots 1-3 of the cmip7-analysis palette (palette.py), in fixed order, matching scripts
 # 04 and 05
-from palette import CALIBRATION_COLOR
+from common.palette import CALIBRATION_COLOR
 cmip7_colors = CALIBRATION_COLOR
 
 ebm7 = {}
@@ -314,8 +316,8 @@ fig.legend(
     frameon=False,
 )
 fig.tight_layout(rect=(0, 0.1, 1, 1))
-pl.savefig("../plots/1pctCO2-validation-tas-cmip7.png")
-pl.savefig("../plots/1pctCO2-validation-tas-cmip7.pdf")
+pl.savefig(plot_path("1pctCO2-validation-tas-cmip7.png"))
+pl.savefig(plot_path("1pctCO2-validation-tas-cmip7.pdf"))
 
 # %% [markdown]
 # ### CMIP7 top-of-atmosphere imbalance (N)
@@ -402,7 +404,7 @@ else:
         frameon=False,
     )
     fig.tight_layout(rect=(0, 0.1, 1, 1))
-    pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.png")
-    pl.savefig("../plots/1pctCO2-validation-rndt-cmip7.pdf")
+    pl.savefig(plot_path("1pctCO2-validation-rndt-cmip7.png"))
+    pl.savefig(plot_path("1pctCO2-validation-rndt-cmip7.pdf"))
 
 # %%
