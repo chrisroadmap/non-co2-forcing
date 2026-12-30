@@ -71,7 +71,7 @@ source's own departure from the EBM (mostly internal variability) is carried ove
 FGOALS-g3-5, UKCM2-0-LL and UKCM2a-0-HH have no `esm-hist` run. Their shifts are taken as zero, so their
 emissions-driven series repeat the concentration-driven ones. These rows have `difference_assumed_zero` set.
 
-![Emissions- minus concentration-driven temperature](plots/emulation/emulation_esm_minus_concentration.png)
+![Emissions- minus concentration-driven temperature](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_esm_minus_concentration.png)
 
 ### Emulation
 
@@ -129,7 +129,7 @@ Bold marks the method used in each situation.
 0.29 W m⁻²). It was not used because it left a flat stretch after 2022 in the CanESM `hl`
 series, which these tests cannot detect.
 
-![Method scores](plots/emulation/emulation_method_scores.png)
+![Method scores](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_method_scores.png)
 
 ## Accuracy of the methods used
 
@@ -142,11 +142,11 @@ series, which these tests cannot detect.
 
 The largest errors with scenarios available are for FGOALS-g3-5 `h`. Without them, they are for UKESM1-3-LL `h`.
 
-![Predicted and actual temperature for withheld scenarios](plots/emulation/emulation_withheld_timeseries.png)
+![Predicted and actual temperature for withheld scenarios](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_withheld_timeseries.png)
 
-![Predicted and actual 2081-2100 temperature](plots/emulation/emulation_withheld_2081_2100.png)
+![Predicted and actual 2081-2100 temperature](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_withheld_2081_2100.png)
 
-![Predicted and diagnosed ERF for withheld scenarios](plots/emulation/emulation_withheld_timeseries_erf.png)
+![Predicted and diagnosed ERF for withheld scenarios](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_withheld_timeseries_erf.png)
 
 ### Transferred series
 
@@ -199,9 +199,9 @@ FGOALS-g3-5 has only `vl` and `h`, so each was predicted from the other. The Pol
 a smaller step, so their errors may well be lower, but this is not tested. The scores are in
 `output/tables/emulation_single_donor_cmip7.csv`.
 
-![PolMIP temperature projections](plots/emulation/emulation_projections_polmip.png)
+![PolMIP temperature projections](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_projections_polmip.png)
 
-![PolMIP ERF projections](plots/emulation/emulation_projections_polmip_erf.png)
+![PolMIP ERF projections](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_projections_polmip_erf.png)
 
 ## Outputs
 
@@ -227,9 +227,9 @@ It has the same columns plus `statistic` (`donor_min` or `donor_max`). It starts
 `plots/emulation_*.png` and `.pdf`. In the projection plots, solid lines are runs, dashed are transferred and dotted are
 emulated, and `*` marks an assumed zero difference.
 
-![Temperature projections](plots/emulation/emulation_projections.png)
+![Temperature projections](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_projections.png)
 
-![ERF projections](plots/emulation/emulation_projections_erf.png)
+![ERF projections](https://raw.githubusercontent.com/chrisroadmap/non-co2-forcing/plots/plots/emulation/emulation_projections_erf.png)
 
 ## All scenarios filled
 

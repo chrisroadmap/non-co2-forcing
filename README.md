@@ -72,6 +72,10 @@ Scripts are numbered in the order they run, and a script only needs the output o
 
 ### Plots
 
+Figures are not tracked on the code branches. The latest set is on the
+[`plots` branch](https://github.com/chrisroadmap/non-co2-forcing/tree/plots/plots). After a full run, publish it from
+`scripts/` with `./publish_plots.sh`, which replaces the previous set and keeps no history.
+
 | Folder | Contents |
 |---|---|
 | `plots/calibration/` | 4xCO2 fits and time series, 1pctCO2 validation |
@@ -82,8 +86,7 @@ Scripts are numbered in the order they run, and a script only needs the output o
 | `plots/scenarios/filled/` | The same with all scenarios and every model, gaps emulated |
 | `plots/emulation/` | Method tests and emulated projections for CMIP7 |
 | `plots/analysis/` | TCRE, peak lags, extension scenarios, RFMIP comparison |
-| `plots/unused/` | Figures that no current script makes |
-| `plots/diagnostics/` | Per-model fit diagnostics (not in git) |
+| `plots/diagnostics/` | Per-model fit diagnostics (not published) |
 
 `scripts/common/paths.py` puts each figure in its folder according to its filename.
 

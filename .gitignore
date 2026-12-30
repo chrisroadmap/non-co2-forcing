@@ -1,8 +1,8 @@
 # OS junk
 .DS_Store
 
-# testing
-plots/diagnostics
+# figures are published to the `plots` branch by scripts/publish_plots.sh
+plots/
 
 # large output files
 output/*.pickle
