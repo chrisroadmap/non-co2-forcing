@@ -151,7 +151,6 @@ fig.supylabel('esm minus concentration-driven temperature (K)')
 fig.tight_layout()
 pl.savefig(plot_path('emulation_esm_minus_concentration.png'))
 pl.savefig(plot_path('emulation_esm_minus_concentration.pdf'))
-pl.show()
 
 # %% [markdown]
 # ## Emulation methods
@@ -369,7 +368,6 @@ ax[0].legend()
 fig.tight_layout()
 pl.savefig(plot_path('emulation_method_scores.png'))
 pl.savefig(plot_path('emulation_method_scores.pdf'))
-pl.show()
 
 # %% [markdown]
 # Every method and case, including those not all methods can do.
@@ -405,7 +403,6 @@ fig.supylabel('temperature (K)')
 fig.tight_layout()
 pl.savefig(plot_path('emulation_withheld_timeseries.png'))
 pl.savefig(plot_path('emulation_withheld_timeseries.pdf'))
-pl.show()
 
 # %%
 fig, ax = pl.subplots(figsize=(4.5, 4.5))
@@ -424,7 +421,6 @@ ax.legend()
 fig.tight_layout()
 pl.savefig(plot_path('emulation_withheld_2081_2100.png'))
 pl.savefig(plot_path('emulation_withheld_2081_2100.pdf'))
-pl.show()
 
 # %% [markdown]
 # ## Projections for every model, track and scenario
@@ -718,7 +714,6 @@ def plot_projections(variable, label, filename):
     fig.tight_layout()
     pl.savefig(f'{filename}.png')
     pl.savefig(f'{filename}.pdf')
-    pl.show()
 
 
 plot_projections('tas', 'temperature relative to pre-industrial (K)', plot_path('emulation_projections'))
@@ -748,7 +743,6 @@ fig.supylabel('effective radiative forcing (W m-2)')
 fig.tight_layout()
 pl.savefig(plot_path('emulation_withheld_timeseries_erf.png'))
 pl.savefig(plot_path('emulation_withheld_timeseries_erf.pdf'))
-pl.show()
 
 # %% [markdown]
 # ## PolMIP projections
@@ -783,4 +777,3 @@ for variable, label, filename in [
     fig.tight_layout()
     pl.savefig(f'{filename}.png')
     pl.savefig(f'{filename}.pdf')
-    pl.show()

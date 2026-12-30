@@ -365,6 +365,12 @@ CMIP7,ACCESS-ESM1-6,SSP2-com-CMIP7,emulated,nearest run + difference
 CMIP7,ACCESS-ESM1-6,scen7-hl,run,
 CMIP7,ACCESS-ESM1-6,scen7-m,run,
 CMIP7,ACCESS-ESM1-6,scen7-h,run,
+CMIP7,CAS-ESM2-1-CSM,vl-cf,not filled,
+CMIP7,CAS-ESM2-1-CSM,scen7-vl,emulated,anchored forcing
+CMIP7,CAS-ESM2-1-CSM,SSP2-com-CMIP7,not filled,
+CMIP7,CAS-ESM2-1-CSM,scen7-hl,emulated,anchored forcing
+CMIP7,CAS-ESM2-1-CSM,scen7-m,emulated,anchored forcing
+CMIP7,CAS-ESM2-1-CSM,scen7-h,emulated,anchored forcing
 CMIP7,CanESM5-1,vl-cf,emulated,nearest run + difference
 CMIP7,CanESM5-1,scen7-vl,run,
 CMIP7,CanESM5-1,SSP2-com-CMIP7,emulated,nearest run + difference
@@ -383,12 +389,12 @@ CMIP7,FGOALS-g3-5,SSP2-com-CMIP7,run,
 CMIP7,FGOALS-g3-5,scen7-hl,emulated,nearest run + difference
 CMIP7,FGOALS-g3-5,scen7-m,emulated,nearest run + difference
 CMIP7,FGOALS-g3-5,scen7-h,run,
-CMIP7,MRI-ESM3-4,vl-cf,not filled,
-CMIP7,MRI-ESM3-4,scen7-vl,emulated,anchored forcing
-CMIP7,MRI-ESM3-4,SSP2-com-CMIP7,not filled,
-CMIP7,MRI-ESM3-4,scen7-hl,emulated,anchored forcing
-CMIP7,MRI-ESM3-4,scen7-m,emulated,anchored forcing
-CMIP7,MRI-ESM3-4,scen7-h,emulated,anchored forcing
+CMIP7,MRI-ESM3-4,vl-cf,emulated,nearest run + difference
+CMIP7,MRI-ESM3-4,scen7-vl,run,
+CMIP7,MRI-ESM3-4,SSP2-com-CMIP7,emulated,nearest run + difference
+CMIP7,MRI-ESM3-4,scen7-hl,emulated,nearest run + difference
+CMIP7,MRI-ESM3-4,scen7-m,transferred,
+CMIP7,MRI-ESM3-4,scen7-h,run,
 CMIP7,UKCM2-0-LL,vl-cf,emulated,nearest run + difference
 CMIP7,UKCM2-0-LL,scen7-vl,run,
 CMIP7,UKCM2-0-LL,SSP2-com-CMIP7,emulated,nearest run + difference

@@ -1,327 +1,387 @@
 model,track,scenario,withheld,method,rmse,bias_2081_2100,erf_rmse,erf_bias_2081_2100,n_runs
-ACCESS-ESM1-6,concentration,vl,one scenario,donor mean,0.431,0.413,,,10
-ACCESS-ESM1-6,concentration,vl,one scenario,scaled temperature,0.076,0.024,,,10
-ACCESS-ESM1-6,concentration,vl,one scenario,scaled forcing,0.063,0.05,0.156,0.072,10
-ACCESS-ESM1-6,concentration,vl,one scenario,anchored temperature,0.167,-0.144,,,10
-ACCESS-ESM1-6,concentration,vl,one scenario,anchored forcing,0.124,-0.08,0.255,-0.126,10
+ACCESS-ESM1-6,concentration,vl,one scenario,donor mean,0.425,0.408,,,10
+ACCESS-ESM1-6,concentration,vl,one scenario,scaled temperature,0.065,0.022,,,10
+ACCESS-ESM1-6,concentration,vl,one scenario,scaled forcing,0.059,0.047,0.155,0.063,10
+ACCESS-ESM1-6,concentration,vl,one scenario,anchored temperature,0.143,-0.121,,,10
+ACCESS-ESM1-6,concentration,vl,one scenario,anchored forcing,0.102,-0.056,0.223,-0.093,10
 ACCESS-ESM1-6,concentration,vl,one scenario,CO2 + own non-CO2,0.342,0.566,0.616,0.912,10
-ACCESS-ESM1-6,concentration,vl,one scenario,nearest run + difference,0.134,0.229,0.296,0.413,10
-ACCESS-ESM1-6,concentration,vl,all scenarios,donor mean,0.431,0.413,,,10
-ACCESS-ESM1-6,concentration,vl,all scenarios,scaled temperature,0.338,-0.281,,,10
-ACCESS-ESM1-6,concentration,vl,all scenarios,scaled forcing,0.277,-0.21,0.498,-0.288,10
-ACCESS-ESM1-6,concentration,vl,all scenarios,anchored temperature,0.22,-0.157,,,10
-ACCESS-ESM1-6,concentration,vl,all scenarios,anchored forcing,0.135,-0.033,0.266,-0.021,10
+ACCESS-ESM1-6,concentration,vl,one scenario,nearest run + difference,0.127,0.209,0.289,0.383,10
+ACCESS-ESM1-6,concentration,vl,all scenarios,donor mean,0.425,0.408,,,10
+ACCESS-ESM1-6,concentration,vl,all scenarios,scaled temperature,0.31,-0.257,,,10
+ACCESS-ESM1-6,concentration,vl,all scenarios,scaled forcing,0.25,-0.188,0.454,-0.261,10
+ACCESS-ESM1-6,concentration,vl,all scenarios,anchored temperature,0.195,-0.137,,,10
+ACCESS-ESM1-6,concentration,vl,all scenarios,anchored forcing,0.114,-0.016,0.235,-0.002,10
 ACCESS-ESM1-6,concentration,hl,one scenario,CO2 + own non-CO2,0.12,0.099,0.27,0.325,10
-ACCESS-ESM1-6,concentration,m,one scenario,donor mean,0.634,0.695,,,10
-ACCESS-ESM1-6,concentration,m,one scenario,scaled temperature,0.142,-0.209,,,10
-ACCESS-ESM1-6,concentration,m,one scenario,scaled forcing,0.117,-0.173,0.247,-0.333,10
-ACCESS-ESM1-6,concentration,m,one scenario,anchored temperature,0.217,-0.32,,,10
-ACCESS-ESM1-6,concentration,m,one scenario,anchored forcing,0.175,-0.261,0.341,-0.467,10
+ACCESS-ESM1-6,concentration,m,one scenario,donor mean,0.625,0.684,,,10
+ACCESS-ESM1-6,concentration,m,one scenario,scaled temperature,0.131,-0.195,,,10
+ACCESS-ESM1-6,concentration,m,one scenario,scaled forcing,0.111,-0.164,0.239,-0.325,10
+ACCESS-ESM1-6,concentration,m,one scenario,anchored temperature,0.186,-0.282,,,10
+ACCESS-ESM1-6,concentration,m,one scenario,anchored forcing,0.144,-0.22,0.292,-0.409,10
 ACCESS-ESM1-6,concentration,m,one scenario,CO2 + own non-CO2,0.106,-0.157,0.239,-0.391,10
-ACCESS-ESM1-6,concentration,m,one scenario,nearest run + difference,0.077,-0.104,0.199,-0.171,10
-ACCESS-ESM1-6,concentration,m,all scenarios,donor mean,0.634,0.695,,,10
-ACCESS-ESM1-6,concentration,m,all scenarios,scaled temperature,0.474,-0.669,,,10
-ACCESS-ESM1-6,concentration,m,all scenarios,scaled forcing,0.405,-0.578,0.734,-0.983,10
-ACCESS-ESM1-6,concentration,m,all scenarios,anchored temperature,0.388,-0.571,,,10
-ACCESS-ESM1-6,concentration,m,all scenarios,anchored forcing,0.294,-0.443,0.551,-0.778,10
-ACCESS-ESM1-6,concentration,h,one scenario,donor mean,0.62,0.737,,,10
-ACCESS-ESM1-6,concentration,h,one scenario,scaled temperature,0.136,-0.175,,,10
-ACCESS-ESM1-6,concentration,h,one scenario,scaled forcing,0.1,-0.119,0.214,-0.239,10
-ACCESS-ESM1-6,concentration,h,one scenario,anchored temperature,0.232,-0.313,,,10
-ACCESS-ESM1-6,concentration,h,one scenario,anchored forcing,0.163,-0.215,0.316,-0.384,10
+ACCESS-ESM1-6,concentration,m,one scenario,nearest run + difference,0.075,-0.102,0.199,-0.168,10
+ACCESS-ESM1-6,concentration,m,all scenarios,donor mean,0.625,0.684,,,10
+ACCESS-ESM1-6,concentration,m,all scenarios,scaled temperature,0.427,-0.61,,,10
+ACCESS-ESM1-6,concentration,m,all scenarios,scaled forcing,0.356,-0.517,0.652,-0.89,10
+ACCESS-ESM1-6,concentration,m,all scenarios,anchored temperature,0.342,-0.513,,,10
+ACCESS-ESM1-6,concentration,m,all scenarios,anchored forcing,0.247,-0.381,0.473,-0.684,10
+ACCESS-ESM1-6,concentration,h,one scenario,donor mean,0.625,0.752,,,10
+ACCESS-ESM1-6,concentration,h,one scenario,scaled temperature,0.118,-0.152,,,10
+ACCESS-ESM1-6,concentration,h,one scenario,scaled forcing,0.09,-0.103,0.2,-0.218,10
+ACCESS-ESM1-6,concentration,h,one scenario,anchored temperature,0.198,-0.269,,,10
+ACCESS-ESM1-6,concentration,h,one scenario,anchored forcing,0.134,-0.176,0.272,-0.329,10
 ACCESS-ESM1-6,concentration,h,one scenario,CO2 + own non-CO2,0.111,-0.002,0.229,-0.092,10
-ACCESS-ESM1-6,concentration,h,one scenario,nearest run + difference,0.08,0.111,0.205,0.184,10
-ACCESS-ESM1-6,concentration,h,all scenarios,donor mean,0.62,0.737,,,10
-ACCESS-ESM1-6,concentration,h,all scenarios,scaled temperature,0.588,-0.809,,,10
-ACCESS-ESM1-6,concentration,h,all scenarios,scaled forcing,0.487,-0.673,0.877,-1.146,10
-ACCESS-ESM1-6,concentration,h,all scenarios,anchored temperature,0.477,-0.685,,,10
-ACCESS-ESM1-6,concentration,h,all scenarios,anchored forcing,0.341,-0.496,0.635,-0.879,10
-ACCESS-ESM1-6,esm,vl,one scenario,donor mean,0.427,0.409,,,30
-ACCESS-ESM1-6,esm,vl,one scenario,scaled temperature,0.068,0.021,,,30
-ACCESS-ESM1-6,esm,vl,one scenario,scaled forcing,0.056,0.047,0.138,0.038,30
-ACCESS-ESM1-6,esm,vl,one scenario,anchored temperature,0.166,-0.147,,,30
-ACCESS-ESM1-6,esm,vl,one scenario,anchored forcing,0.123,-0.084,0.267,-0.16,30
+ACCESS-ESM1-6,concentration,h,one scenario,nearest run + difference,0.078,0.108,0.203,0.179,10
+ACCESS-ESM1-6,concentration,h,all scenarios,donor mean,0.625,0.752,,,10
+ACCESS-ESM1-6,concentration,h,all scenarios,scaled temperature,0.535,-0.737,,,10
+ACCESS-ESM1-6,concentration,h,all scenarios,scaled forcing,0.436,-0.605,0.791,-1.04,10
+ACCESS-ESM1-6,concentration,h,all scenarios,anchored temperature,0.427,-0.617,,,10
+ACCESS-ESM1-6,concentration,h,all scenarios,anchored forcing,0.296,-0.434,0.558,-0.781,10
+ACCESS-ESM1-6,esm,vl,one scenario,donor mean,0.421,0.405,,,30
+ACCESS-ESM1-6,esm,vl,one scenario,scaled temperature,0.056,0.018,,,30
+ACCESS-ESM1-6,esm,vl,one scenario,scaled forcing,0.051,0.043,0.132,0.029,30
+ACCESS-ESM1-6,esm,vl,one scenario,anchored temperature,0.142,-0.124,,,30
+ACCESS-ESM1-6,esm,vl,one scenario,anchored forcing,0.099,-0.06,0.228,-0.127,30
 ACCESS-ESM1-6,esm,vl,one scenario,CO2 + own non-CO2,0.338,0.562,0.592,0.878,30
-ACCESS-ESM1-6,esm,vl,one scenario,nearest run + difference,0.13,0.225,0.279,0.379,30
-ACCESS-ESM1-6,esm,vl,all scenarios,donor mean,0.427,0.409,,,30
-ACCESS-ESM1-6,esm,vl,all scenarios,scaled temperature,0.34,-0.284,,,30
-ACCESS-ESM1-6,esm,vl,all scenarios,scaled forcing,0.278,-0.213,0.518,-0.322,30
-ACCESS-ESM1-6,esm,vl,all scenarios,anchored temperature,0.22,-0.16,,,30
-ACCESS-ESM1-6,esm,vl,all scenarios,anchored forcing,0.133,-0.036,0.275,-0.055,30
+ACCESS-ESM1-6,esm,vl,one scenario,nearest run + difference,0.123,0.205,0.273,0.349,30
+ACCESS-ESM1-6,esm,vl,all scenarios,donor mean,0.421,0.405,,,30
+ACCESS-ESM1-6,esm,vl,all scenarios,scaled temperature,0.311,-0.26,,,30
+ACCESS-ESM1-6,esm,vl,all scenarios,scaled forcing,0.25,-0.191,0.472,-0.295,30
+ACCESS-ESM1-6,esm,vl,all scenarios,anchored temperature,0.195,-0.14,,,30
+ACCESS-ESM1-6,esm,vl,all scenarios,anchored forcing,0.111,-0.02,0.24,-0.036,30
 ACCESS-ESM1-6,esm,hl,one scenario,CO2 + own non-CO2,0.12,-0.021,0.263,0.075,10
-ACCESS-ESM1-6,esm,m,one scenario,donor mean,0.595,0.619,,,10
-ACCESS-ESM1-6,esm,m,one scenario,scaled temperature,0.178,-0.285,,,10
-ACCESS-ESM1-6,esm,m,one scenario,scaled forcing,0.155,-0.249,0.336,-0.504,10
-ACCESS-ESM1-6,esm,m,one scenario,anchored temperature,0.26,-0.397,,,10
-ACCESS-ESM1-6,esm,m,one scenario,anchored forcing,0.216,-0.338,0.439,-0.638,10
+ACCESS-ESM1-6,esm,m,one scenario,donor mean,0.586,0.607,,,10
+ACCESS-ESM1-6,esm,m,one scenario,scaled temperature,0.168,-0.272,,,10
+ACCESS-ESM1-6,esm,m,one scenario,scaled forcing,0.148,-0.24,0.33,-0.496,10
+ACCESS-ESM1-6,esm,m,one scenario,anchored temperature,0.229,-0.358,,,10
+ACCESS-ESM1-6,esm,m,one scenario,anchored forcing,0.185,-0.296,0.391,-0.58,10
 ACCESS-ESM1-6,esm,m,one scenario,CO2 + own non-CO2,0.138,-0.233,0.323,-0.562,10
-ACCESS-ESM1-6,esm,m,one scenario,nearest run + difference,0.116,-0.18,0.271,-0.342,10
-ACCESS-ESM1-6,esm,m,all scenarios,donor mean,0.595,0.619,,,10
-ACCESS-ESM1-6,esm,m,all scenarios,scaled temperature,0.517,-0.745,,,10
-ACCESS-ESM1-6,esm,m,all scenarios,scaled forcing,0.447,-0.655,0.835,-1.154,10
-ACCESS-ESM1-6,esm,m,all scenarios,anchored temperature,0.43,-0.648,,,10
-ACCESS-ESM1-6,esm,m,all scenarios,anchored forcing,0.337,-0.519,0.651,-0.949,10
-ACCESS-ESM1-6,esm,h,one scenario,donor mean,0.584,0.653,,,30
-ACCESS-ESM1-6,esm,h,one scenario,scaled temperature,0.163,-0.26,,,30
-ACCESS-ESM1-6,esm,h,one scenario,scaled forcing,0.127,-0.203,0.278,-0.408,30
-ACCESS-ESM1-6,esm,h,one scenario,anchored temperature,0.266,-0.397,,,30
-ACCESS-ESM1-6,esm,h,one scenario,anchored forcing,0.196,-0.299,0.395,-0.553,30
+ACCESS-ESM1-6,esm,m,one scenario,nearest run + difference,0.115,-0.178,0.273,-0.339,10
+ACCESS-ESM1-6,esm,m,all scenarios,donor mean,0.586,0.607,,,10
+ACCESS-ESM1-6,esm,m,all scenarios,scaled temperature,0.47,-0.687,,,10
+ACCESS-ESM1-6,esm,m,all scenarios,scaled forcing,0.398,-0.593,0.755,-1.061,10
+ACCESS-ESM1-6,esm,m,all scenarios,anchored temperature,0.385,-0.59,,,10
+ACCESS-ESM1-6,esm,m,all scenarios,anchored forcing,0.29,-0.457,0.574,-0.855,10
+ACCESS-ESM1-6,esm,h,one scenario,donor mean,0.589,0.668,,,30
+ACCESS-ESM1-6,esm,h,one scenario,scaled temperature,0.146,-0.236,,,30
+ACCESS-ESM1-6,esm,h,one scenario,scaled forcing,0.116,-0.187,0.262,-0.387,30
+ACCESS-ESM1-6,esm,h,one scenario,anchored temperature,0.232,-0.353,,,30
+ACCESS-ESM1-6,esm,h,one scenario,anchored forcing,0.166,-0.261,0.348,-0.498,30
 ACCESS-ESM1-6,esm,h,one scenario,CO2 + own non-CO2,0.114,-0.086,0.241,-0.261,30
-ACCESS-ESM1-6,esm,h,one scenario,nearest run + difference,0.048,0.027,0.164,0.015,30
-ACCESS-ESM1-6,esm,h,all scenarios,donor mean,0.584,0.653,,,30
-ACCESS-ESM1-6,esm,h,all scenarios,scaled temperature,0.625,-0.894,,,30
-ACCESS-ESM1-6,esm,h,all scenarios,scaled forcing,0.523,-0.757,0.966,-1.315,30
-ACCESS-ESM1-6,esm,h,all scenarios,anchored temperature,0.513,-0.77,,,30
-ACCESS-ESM1-6,esm,h,all scenarios,anchored forcing,0.377,-0.58,0.721,-1.049,30
-CanESM5-1,esm,vl,one scenario,donor mean,0.191,-0.138,,,25
-CanESM5-1,esm,vl,one scenario,scaled temperature,0.067,-0.026,,,25
-CanESM5-1,esm,vl,one scenario,scaled forcing,0.055,-0.003,0.136,0.03,25
-CanESM5-1,esm,vl,one scenario,anchored temperature,0.068,0.072,,,25
-CanESM5-1,esm,vl,one scenario,anchored forcing,0.081,0.11,0.167,0.176,25
+ACCESS-ESM1-6,esm,h,one scenario,nearest run + difference,0.049,0.024,0.173,0.01,30
+ACCESS-ESM1-6,esm,h,all scenarios,donor mean,0.589,0.668,,,30
+ACCESS-ESM1-6,esm,h,all scenarios,scaled temperature,0.571,-0.821,,,30
+ACCESS-ESM1-6,esm,h,all scenarios,scaled forcing,0.472,-0.689,0.879,-1.209,30
+ACCESS-ESM1-6,esm,h,all scenarios,anchored temperature,0.463,-0.701,,,30
+ACCESS-ESM1-6,esm,h,all scenarios,anchored forcing,0.331,-0.518,0.644,-0.95,30
+CanESM5-1,esm,vl,one scenario,donor mean,0.186,-0.131,,,25
+CanESM5-1,esm,vl,one scenario,scaled temperature,0.076,-0.029,,,25
+CanESM5-1,esm,vl,one scenario,scaled forcing,0.057,-0.008,0.141,0.02,25
+CanESM5-1,esm,vl,one scenario,anchored temperature,0.091,0.097,,,25
+CanESM5-1,esm,vl,one scenario,anchored forcing,0.105,0.135,0.197,0.206,25
 CanESM5-1,esm,vl,one scenario,CO2 + own non-CO2,0.364,0.549,0.57,0.782,25
-CanESM5-1,esm,vl,one scenario,nearest run + difference,0.09,0.007,0.21,-0.096,25
-CanESM5-1,esm,vl,all scenarios,donor mean,0.191,-0.138,,,25
-CanESM5-1,esm,vl,all scenarios,scaled temperature,0.148,0.168,,,25
-CanESM5-1,esm,vl,all scenarios,scaled forcing,0.072,0.091,0.157,0.145,25
-CanESM5-1,esm,vl,all scenarios,anchored temperature,0.152,0.172,,,25
-CanESM5-1,esm,vl,all scenarios,anchored forcing,0.104,0.134,0.193,0.201,25
-CanESM5-1,esm,m,one scenario,donor mean,0.241,-0.114,,,25
-CanESM5-1,esm,m,one scenario,scaled temperature,0.131,0.111,,,25
-CanESM5-1,esm,m,one scenario,scaled forcing,0.12,0.043,0.226,0.199,25
-CanESM5-1,esm,m,one scenario,anchored temperature,0.17,0.288,,,25
-CanESM5-1,esm,m,one scenario,anchored forcing,0.122,0.211,0.256,0.418,25
+CanESM5-1,esm,vl,one scenario,nearest run + difference,0.078,-0.007,0.204,-0.107,25
+CanESM5-1,esm,vl,all scenarios,donor mean,0.186,-0.131,,,25
+CanESM5-1,esm,vl,all scenarios,scaled temperature,0.184,0.197,,,25
+CanESM5-1,esm,vl,all scenarios,scaled forcing,0.101,0.118,0.192,0.172,25
+CanESM5-1,esm,vl,all scenarios,anchored temperature,0.186,0.199,,,25
+CanESM5-1,esm,vl,all scenarios,anchored forcing,0.133,0.158,0.231,0.224,25
+CanESM5-1,esm,m,one scenario,donor mean,0.22,-0.093,,,25
+CanESM5-1,esm,m,one scenario,scaled temperature,0.128,0.111,,,25
+CanESM5-1,esm,m,one scenario,scaled forcing,0.11,0.042,0.221,0.185,25
+CanESM5-1,esm,m,one scenario,anchored temperature,0.192,0.309,,,25
+CanESM5-1,esm,m,one scenario,anchored forcing,0.145,0.242,0.288,0.444,25
 CanESM5-1,esm,m,one scenario,CO2 + own non-CO2,0.106,-0.143,0.157,-0.162,25
-CanESM5-1,esm,m,one scenario,nearest run + difference,0.052,-0.042,0.144,-0.017,25
-CanESM5-1,esm,m,all scenarios,donor mean,0.241,-0.114,,,25
-CanESM5-1,esm,m,all scenarios,scaled temperature,0.517,0.792,,,25
-CanESM5-1,esm,m,all scenarios,scaled forcing,0.278,0.457,0.486,0.777,25
-CanESM5-1,esm,m,all scenarios,anchored temperature,0.477,0.745,,,25
-CanESM5-1,esm,m,all scenarios,anchored forcing,0.261,0.434,0.463,0.747,25
-CanESM5-1,esm,h,one scenario,donor mean,0.237,-0.18,,,25
-CanESM5-1,esm,h,one scenario,scaled temperature,0.099,0.155,,,25
-CanESM5-1,esm,h,one scenario,scaled forcing,0.079,0.076,0.169,0.2,25
-CanESM5-1,esm,h,one scenario,anchored temperature,0.14,0.238,,,25
-CanESM5-1,esm,h,one scenario,anchored forcing,0.104,0.182,0.211,0.338,25
+CanESM5-1,esm,m,one scenario,nearest run + difference,0.052,-0.043,0.153,-0.02,25
+CanESM5-1,esm,m,all scenarios,donor mean,0.22,-0.093,,,25
+CanESM5-1,esm,m,all scenarios,scaled temperature,0.551,0.822,,,25
+CanESM5-1,esm,m,all scenarios,scaled forcing,0.32,0.505,0.546,0.828,25
+CanESM5-1,esm,m,all scenarios,anchored temperature,0.516,0.783,,,25
+CanESM5-1,esm,m,all scenarios,anchored forcing,0.309,0.491,0.532,0.81,25
+CanESM5-1,esm,h,one scenario,donor mean,0.219,-0.147,,,25
+CanESM5-1,esm,h,one scenario,scaled temperature,0.11,0.167,,,25
+CanESM5-1,esm,h,one scenario,scaled forcing,0.078,0.08,0.171,0.199,25
+CanESM5-1,esm,h,one scenario,anchored temperature,0.169,0.277,,,25
+CanESM5-1,esm,h,one scenario,anchored forcing,0.128,0.216,0.242,0.375,25
 CanESM5-1,esm,h,one scenario,CO2 + own non-CO2,0.035,-0.017,0.084,-0.049,25
-CanESM5-1,esm,h,one scenario,nearest run + difference,0.055,0.05,0.148,0.028,25
-CanESM5-1,esm,h,all scenarios,donor mean,0.237,-0.18,,,25
-CanESM5-1,esm,h,all scenarios,scaled temperature,0.314,0.507,,,25
-CanESM5-1,esm,h,all scenarios,scaled forcing,0.148,0.257,0.282,0.457,25
-CanESM5-1,esm,h,all scenarios,anchored temperature,0.318,0.511,,,25
-CanESM5-1,esm,h,all scenarios,anchored forcing,0.177,0.3,0.32,0.513,25
-CanESM6-0-MR,concentration,vl,one scenario,donor mean,0.45,-0.478,,,25
-CanESM6-0-MR,concentration,vl,one scenario,scaled temperature,0.097,-0.086,,,25
-CanESM6-0-MR,concentration,vl,one scenario,scaled forcing,0.11,-0.165,0.213,-0.249,25
-CanESM6-0-MR,concentration,vl,one scenario,anchored temperature,0.1,-0.06,,,25
-CanESM6-0-MR,concentration,vl,one scenario,anchored forcing,0.106,-0.144,0.207,-0.221,25
+CanESM5-1,esm,h,one scenario,nearest run + difference,0.055,0.049,0.156,0.03,25
+CanESM5-1,esm,h,all scenarios,donor mean,0.219,-0.147,,,25
+CanESM5-1,esm,h,all scenarios,scaled temperature,0.381,0.596,,,25
+CanESM5-1,esm,h,all scenarios,scaled forcing,0.203,0.339,0.36,0.564,25
+CanESM5-1,esm,h,all scenarios,anchored temperature,0.383,0.599,,,25
+CanESM5-1,esm,h,all scenarios,anchored forcing,0.233,0.378,0.4,0.615,25
+CanESM6-0-MR,concentration,vl,one scenario,donor mean,0.438,-0.465,,,25
+CanESM6-0-MR,concentration,vl,one scenario,scaled temperature,0.103,-0.088,,,25
+CanESM6-0-MR,concentration,vl,one scenario,scaled forcing,0.111,-0.167,0.218,-0.254,25
+CanESM6-0-MR,concentration,vl,one scenario,anchored temperature,0.113,-0.03,,,25
+CanESM6-0-MR,concentration,vl,one scenario,anchored forcing,0.106,-0.11,0.211,-0.178,25
 CanESM6-0-MR,concentration,vl,one scenario,CO2 + own non-CO2,0.494,0.759,0.771,1.125,25
-CanESM6-0-MR,concentration,vl,one scenario,nearest run + difference,0.107,0.067,0.234,0.053,25
-CanESM6-0-MR,concentration,vl,all scenarios,donor mean,0.45,-0.478,,,25
-CanESM6-0-MR,concentration,vl,all scenarios,scaled temperature,0.098,-0.067,,,25
-CanESM6-0-MR,concentration,vl,all scenarios,scaled forcing,0.175,-0.262,0.284,-0.365,25
-CanESM6-0-MR,concentration,vl,all scenarios,anchored temperature,0.119,0.014,,,25
-CanESM6-0-MR,concentration,vl,all scenarios,anchored forcing,0.089,-0.097,0.178,-0.149,25
-CanESM6-0-MR,concentration,m,one scenario,donor mean,0.729,-0.934,,,25
-CanESM6-0-MR,concentration,m,one scenario,scaled temperature,0.115,-0.143,,,25
-CanESM6-0-MR,concentration,m,one scenario,scaled forcing,0.133,-0.219,0.223,-0.292,25
-CanESM6-0-MR,concentration,m,one scenario,anchored temperature,0.052,-0.019,,,25
-CanESM6-0-MR,concentration,m,one scenario,anchored forcing,0.076,-0.128,0.16,-0.172,25
+CanESM6-0-MR,concentration,vl,one scenario,nearest run + difference,0.098,0.047,0.246,0.034,25
+CanESM6-0-MR,concentration,vl,all scenarios,donor mean,0.438,-0.465,,,25
+CanESM6-0-MR,concentration,vl,all scenarios,scaled temperature,0.111,-0.032,,,25
+CanESM6-0-MR,concentration,vl,all scenarios,scaled forcing,0.145,-0.228,0.253,-0.326,25
+CanESM6-0-MR,concentration,vl,all scenarios,anchored temperature,0.15,0.045,,,25
+CanESM6-0-MR,concentration,vl,all scenarios,anchored forcing,0.1,-0.07,0.198,-0.119,25
+CanESM6-0-MR,concentration,m,one scenario,donor mean,0.684,-0.881,,,25
+CanESM6-0-MR,concentration,m,one scenario,scaled temperature,0.11,-0.132,,,25
+CanESM6-0-MR,concentration,m,one scenario,scaled forcing,0.125,-0.209,0.224,-0.288,25
+CanESM6-0-MR,concentration,m,one scenario,anchored temperature,0.084,0.018,,,25
+CanESM6-0-MR,concentration,m,one scenario,anchored forcing,0.077,-0.079,0.174,-0.117,25
 CanESM6-0-MR,concentration,m,one scenario,CO2 + own non-CO2,0.17,-0.255,0.276,-0.354,25
-CanESM6-0-MR,concentration,m,one scenario,nearest run + difference,0.117,-0.168,0.241,-0.234,25
-CanESM6-0-MR,concentration,m,all scenarios,donor mean,0.729,-0.934,,,25
-CanESM6-0-MR,concentration,m,all scenarios,scaled temperature,0.183,0.224,,,25
-CanESM6-0-MR,concentration,m,all scenarios,scaled forcing,0.116,-0.189,0.199,-0.248,25
-CanESM6-0-MR,concentration,m,all scenarios,anchored temperature,0.208,0.253,,,25
-CanESM6-0-MR,concentration,m,all scenarios,anchored forcing,0.063,-0.09,0.144,-0.118,25
-CanESM6-0-MR,concentration,h,one scenario,donor mean,0.707,-0.919,,,25
-CanESM6-0-MR,concentration,h,one scenario,scaled temperature,0.056,-0.014,,,25
-CanESM6-0-MR,concentration,h,one scenario,scaled forcing,0.051,-0.055,0.131,-0.059,25
-CanESM6-0-MR,concentration,h,one scenario,anchored temperature,0.055,0.021,,,25
-CanESM6-0-MR,concentration,h,one scenario,anchored forcing,0.048,-0.026,0.131,-0.021,25
+CanESM6-0-MR,concentration,m,one scenario,nearest run + difference,0.118,-0.164,0.259,-0.229,25
+CanESM6-0-MR,concentration,m,all scenarios,donor mean,0.684,-0.881,,,25
+CanESM6-0-MR,concentration,m,all scenarios,scaled temperature,0.234,0.277,,,25
+CanESM6-0-MR,concentration,m,all scenarios,scaled forcing,0.072,-0.113,0.168,-0.153,25
+CanESM6-0-MR,concentration,m,all scenarios,anchored temperature,0.264,0.311,,,25
+CanESM6-0-MR,concentration,m,all scenarios,anchored forcing,0.09,-0.01,0.188,-0.017,25
+CanESM6-0-MR,concentration,h,one scenario,donor mean,0.675,-0.87,,,25
+CanESM6-0-MR,concentration,h,one scenario,scaled temperature,0.068,0.009,,,25
+CanESM6-0-MR,concentration,h,one scenario,scaled forcing,0.052,-0.041,0.144,-0.046,25
+CanESM6-0-MR,concentration,h,one scenario,anchored temperature,0.087,0.072,,,25
+CanESM6-0-MR,concentration,h,one scenario,anchored forcing,0.071,0.021,0.163,0.035,25
 CanESM6-0-MR,concentration,h,one scenario,CO2 + own non-CO2,0.071,0.061,0.159,0.091,25
-CanESM6-0-MR,concentration,h,one scenario,nearest run + difference,0.124,0.183,0.252,0.256,25
-CanESM6-0-MR,concentration,h,all scenarios,donor mean,0.707,-0.919,,,25
-CanESM6-0-MR,concentration,h,all scenarios,scaled temperature,0.071,0.002,,,25
-CanESM6-0-MR,concentration,h,all scenarios,scaled forcing,0.213,-0.3,0.324,-0.403,25
-CanESM6-0-MR,concentration,h,all scenarios,anchored temperature,0.086,0.083,,,25
-CanESM6-0-MR,concentration,h,all scenarios,anchored forcing,0.081,-0.136,0.16,-0.187,25
-CanESM6-0-MR,esm,vl,one scenario,donor mean,0.49,-0.546,,,25
-CanESM6-0-MR,esm,vl,one scenario,scaled temperature,0.118,-0.154,,,25
-CanESM6-0-MR,esm,vl,one scenario,scaled forcing,0.142,-0.233,0.271,-0.353,25
-CanESM6-0-MR,esm,vl,one scenario,anchored temperature,0.111,-0.129,,,25
-CanESM6-0-MR,esm,vl,one scenario,anchored forcing,0.132,-0.212,0.259,-0.326,25
+CanESM6-0-MR,concentration,h,one scenario,nearest run + difference,0.125,0.177,0.269,0.249,25
+CanESM6-0-MR,concentration,h,all scenarios,donor mean,0.675,-0.87,,,25
+CanESM6-0-MR,concentration,h,all scenarios,scaled temperature,0.105,0.106,,,25
+CanESM6-0-MR,concentration,h,all scenarios,scaled forcing,0.142,-0.202,0.239,-0.272,25
+CanESM6-0-MR,concentration,h,all scenarios,anchored temperature,0.154,0.183,,,25
+CanESM6-0-MR,concentration,h,all scenarios,anchored forcing,0.057,-0.044,0.15,-0.065,25
+CanESM6-0-MR,esm,vl,one scenario,donor mean,0.478,-0.533,,,25
+CanESM6-0-MR,esm,vl,one scenario,scaled temperature,0.123,-0.156,,,25
+CanESM6-0-MR,esm,vl,one scenario,scaled forcing,0.142,-0.235,0.268,-0.358,25
+CanESM6-0-MR,esm,vl,one scenario,anchored temperature,0.114,-0.098,,,25
+CanESM6-0-MR,esm,vl,one scenario,anchored forcing,0.122,-0.178,0.241,-0.283,25
 CanESM6-0-MR,esm,vl,one scenario,CO2 + own non-CO2,0.457,0.691,0.71,1.021,25
-CanESM6-0-MR,esm,vl,one scenario,nearest run + difference,0.094,-0.002,0.234,-0.051,25
-CanESM6-0-MR,esm,vl,all scenarios,donor mean,0.49,-0.546,,,25
-CanESM6-0-MR,esm,vl,all scenarios,scaled temperature,0.119,-0.135,,,25
-CanESM6-0-MR,esm,vl,all scenarios,scaled forcing,0.217,-0.33,0.361,-0.47,25
-CanESM6-0-MR,esm,vl,all scenarios,anchored temperature,0.112,-0.054,,,25
-CanESM6-0-MR,esm,vl,all scenarios,anchored forcing,0.112,-0.165,0.227,-0.254,25
-CanESM6-0-MR,esm,m,one scenario,donor mean,0.716,-0.879,,,25
-CanESM6-0-MR,esm,m,one scenario,scaled temperature,0.111,-0.088,,,25
-CanESM6-0-MR,esm,m,one scenario,scaled forcing,0.115,-0.164,0.197,-0.201,25
-CanESM6-0-MR,esm,m,one scenario,anchored temperature,0.057,0.036,,,25
-CanESM6-0-MR,esm,m,one scenario,anchored forcing,0.054,-0.073,0.128,-0.081,25
+CanESM6-0-MR,esm,vl,one scenario,nearest run + difference,0.089,-0.021,0.238,-0.07,25
+CanESM6-0-MR,esm,vl,all scenarios,donor mean,0.478,-0.533,,,25
+CanESM6-0-MR,esm,vl,all scenarios,scaled temperature,0.118,-0.1,,,25
+CanESM6-0-MR,esm,vl,all scenarios,scaled forcing,0.185,-0.296,0.319,-0.431,25
+CanESM6-0-MR,esm,vl,all scenarios,anchored temperature,0.134,-0.023,,,25
+CanESM6-0-MR,esm,vl,all scenarios,anchored forcing,0.11,-0.138,0.22,-0.223,25
+CanESM6-0-MR,esm,m,one scenario,donor mean,0.672,-0.826,,,25
+CanESM6-0-MR,esm,m,one scenario,scaled temperature,0.107,-0.077,,,25
+CanESM6-0-MR,esm,m,one scenario,scaled forcing,0.107,-0.154,0.196,-0.197,25
+CanESM6-0-MR,esm,m,one scenario,anchored temperature,0.09,0.073,,,25
+CanESM6-0-MR,esm,m,one scenario,anchored forcing,0.062,-0.024,0.146,-0.026,25
 CanESM6-0-MR,esm,m,one scenario,CO2 + own non-CO2,0.145,-0.2,0.24,-0.263,25
-CanESM6-0-MR,esm,m,one scenario,nearest run + difference,0.095,-0.113,0.217,-0.143,25
-CanESM6-0-MR,esm,m,all scenarios,donor mean,0.716,-0.879,,,25
-CanESM6-0-MR,esm,m,all scenarios,scaled temperature,0.203,0.279,,,25
-CanESM6-0-MR,esm,m,all scenarios,scaled forcing,0.1,-0.134,0.178,-0.157,25
-CanESM6-0-MR,esm,m,all scenarios,anchored temperature,0.227,0.308,,,25
-CanESM6-0-MR,esm,m,all scenarios,anchored forcing,0.048,-0.035,0.122,-0.027,25
-CanESM6-0-MR,esm,h,one scenario,donor mean,0.729,-0.942,,,25
-CanESM6-0-MR,esm,h,one scenario,scaled temperature,0.065,-0.037,,,25
-CanESM6-0-MR,esm,h,one scenario,scaled forcing,0.062,-0.078,0.138,-0.099,25
-CanESM6-0-MR,esm,h,one scenario,anchored temperature,0.052,-0.002,,,25
-CanESM6-0-MR,esm,h,one scenario,anchored forcing,0.049,-0.049,0.126,-0.061,25
+CanESM6-0-MR,esm,m,one scenario,nearest run + difference,0.096,-0.109,0.235,-0.138,25
+CanESM6-0-MR,esm,m,all scenarios,donor mean,0.672,-0.826,,,25
+CanESM6-0-MR,esm,m,all scenarios,scaled temperature,0.252,0.332,,,25
+CanESM6-0-MR,esm,m,all scenarios,scaled forcing,0.059,-0.058,0.149,-0.062,25
+CanESM6-0-MR,esm,m,all scenarios,anchored temperature,0.281,0.366,,,25
+CanESM6-0-MR,esm,m,all scenarios,anchored forcing,0.091,0.045,0.177,0.074,25
+CanESM6-0-MR,esm,h,one scenario,donor mean,0.696,-0.893,,,25
+CanESM6-0-MR,esm,h,one scenario,scaled temperature,0.074,-0.014,,,25
+CanESM6-0-MR,esm,h,one scenario,scaled forcing,0.061,-0.064,0.143,-0.086,25
+CanESM6-0-MR,esm,h,one scenario,anchored temperature,0.075,0.049,,,25
+CanESM6-0-MR,esm,h,one scenario,anchored forcing,0.06,-0.002,0.139,-0.005,25
 CanESM6-0-MR,esm,h,one scenario,CO2 + own non-CO2,0.059,0.038,0.129,0.051,25
-CanESM6-0-MR,esm,h,one scenario,nearest run + difference,0.108,0.16,0.228,0.216,25
-CanESM6-0-MR,esm,h,all scenarios,donor mean,0.729,-0.942,,,25
-CanESM6-0-MR,esm,h,all scenarios,scaled temperature,0.081,-0.021,,,25
-CanESM6-0-MR,esm,h,all scenarios,scaled forcing,0.234,-0.323,0.361,-0.443,25
-CanESM6-0-MR,esm,h,all scenarios,anchored temperature,0.073,0.061,,,25
-CanESM6-0-MR,esm,h,all scenarios,anchored forcing,0.097,-0.159,0.179,-0.227,25
-FGOALS-g3-5,concentration,vl,one scenario,donor mean,0.613,0.843,,,12
-FGOALS-g3-5,concentration,vl,one scenario,scaled temperature,0.336,0.515,,,12
-FGOALS-g3-5,concentration,vl,one scenario,scaled forcing,0.265,0.4,0.501,0.637,12
-FGOALS-g3-5,concentration,vl,one scenario,anchored temperature,0.497,0.723,,,12
-FGOALS-g3-5,concentration,vl,one scenario,anchored forcing,0.359,0.521,0.674,0.85,12
+CanESM6-0-MR,esm,h,one scenario,nearest run + difference,0.11,0.154,0.241,0.208,25
+CanESM6-0-MR,esm,h,all scenarios,donor mean,0.696,-0.893,,,25
+CanESM6-0-MR,esm,h,all scenarios,scaled temperature,0.097,0.083,,,25
+CanESM6-0-MR,esm,h,all scenarios,scaled forcing,0.163,-0.225,0.268,-0.312,25
+CanESM6-0-MR,esm,h,all scenarios,anchored temperature,0.138,0.16,,,25
+CanESM6-0-MR,esm,h,all scenarios,anchored forcing,0.058,-0.067,0.141,-0.105,25
+FGOALS-g3-5,concentration,vl,one scenario,donor mean,0.609,0.83,,,12
+FGOALS-g3-5,concentration,vl,one scenario,scaled temperature,0.333,0.502,,,12
+FGOALS-g3-5,concentration,vl,one scenario,scaled forcing,0.261,0.388,0.494,0.615,12
+FGOALS-g3-5,concentration,vl,one scenario,anchored temperature,0.508,0.729,,,12
+FGOALS-g3-5,concentration,vl,one scenario,anchored forcing,0.374,0.533,0.701,0.869,12
 FGOALS-g3-5,concentration,vl,one scenario,CO2 + own non-CO2,0.542,0.863,1.054,1.584,12
-FGOALS-g3-5,concentration,vl,one scenario,nearest run + difference,0.209,0.308,0.419,0.516,12
-FGOALS-g3-5,concentration,vl,all scenarios,donor mean,0.613,0.843,,,12
-FGOALS-g3-5,concentration,vl,all scenarios,scaled temperature,0.802,1.036,,,12
-FGOALS-g3-5,concentration,vl,all scenarios,scaled forcing,0.496,0.651,0.925,1.054,12
-FGOALS-g3-5,concentration,vl,all scenarios,anchored temperature,0.651,0.874,,,12
-FGOALS-g3-5,concentration,vl,all scenarios,anchored forcing,0.379,0.517,0.708,0.82,12
-FGOALS-g3-5,concentration,h,one scenario,donor mean,0.582,0.847,,,12
-FGOALS-g3-5,concentration,h,one scenario,scaled temperature,0.194,-0.11,,,12
-FGOALS-g3-5,concentration,h,one scenario,scaled forcing,0.141,-0.124,0.299,-0.28,12
-FGOALS-g3-5,concentration,h,one scenario,anchored temperature,0.141,0.194,,,12
-FGOALS-g3-5,concentration,h,one scenario,anchored forcing,0.083,0.097,0.168,0.108,12
+FGOALS-g3-5,concentration,vl,one scenario,nearest run + difference,0.202,0.295,0.412,0.496,12
+FGOALS-g3-5,concentration,vl,all scenarios,donor mean,0.609,0.83,,,12
+FGOALS-g3-5,concentration,vl,all scenarios,scaled temperature,0.825,1.048,,,12
+FGOALS-g3-5,concentration,vl,all scenarios,scaled forcing,0.518,0.663,0.967,1.07,12
+FGOALS-g3-5,concentration,vl,all scenarios,anchored temperature,0.674,0.886,,,12
+FGOALS-g3-5,concentration,vl,all scenarios,anchored forcing,0.401,0.529,0.748,0.836,12
+FGOALS-g3-5,concentration,h,one scenario,donor mean,0.592,0.86,,,12
+FGOALS-g3-5,concentration,h,one scenario,scaled temperature,0.186,-0.088,,,12
+FGOALS-g3-5,concentration,h,one scenario,scaled forcing,0.131,-0.109,0.284,-0.257,12
+FGOALS-g3-5,concentration,h,one scenario,anchored temperature,0.168,0.227,,,12
+FGOALS-g3-5,concentration,h,one scenario,anchored forcing,0.109,0.128,0.215,0.159,12
 FGOALS-g3-5,concentration,h,one scenario,CO2 + own non-CO2,0.516,-0.815,1.054,-1.584,12
-FGOALS-g3-5,concentration,h,one scenario,nearest run + difference,0.283,-0.432,0.559,-0.765,12
-FGOALS-g3-5,concentration,h,all scenarios,donor mean,0.582,0.847,,,12
-FGOALS-g3-5,concentration,h,all scenarios,scaled temperature,0.906,1.288,,,12
-FGOALS-g3-5,concentration,h,all scenarios,scaled forcing,0.495,0.693,0.951,1.237,12
-FGOALS-g3-5,concentration,h,all scenarios,anchored temperature,0.759,1.126,,,12
-FGOALS-g3-5,concentration,h,all scenarios,anchored forcing,0.38,0.559,0.736,1.003,12
+FGOALS-g3-5,concentration,h,one scenario,nearest run + difference,0.272,-0.412,0.542,-0.73,12
+FGOALS-g3-5,concentration,h,all scenarios,donor mean,0.592,0.86,,,12
+FGOALS-g3-5,concentration,h,all scenarios,scaled temperature,0.962,1.361,,,12
+FGOALS-g3-5,concentration,h,all scenarios,scaled forcing,0.549,0.76,1.053,1.355,12
+FGOALS-g3-5,concentration,h,all scenarios,anchored temperature,0.816,1.199,,,12
+FGOALS-g3-5,concentration,h,all scenarios,anchored forcing,0.433,0.627,0.837,1.12,12
+MRI-ESM3-4,concentration,vl,one scenario,donor mean,0.149,-0.027,,,1
+MRI-ESM3-4,concentration,vl,one scenario,scaled temperature,0.15,0.015,,,1
+MRI-ESM3-4,concentration,vl,one scenario,scaled forcing,0.124,0.038,0.327,0.052,1
+MRI-ESM3-4,concentration,vl,one scenario,anchored temperature,0.22,-0.178,,,1
+MRI-ESM3-4,concentration,vl,one scenario,anchored forcing,0.219,-0.178,0.447,-0.245,1
+MRI-ESM3-4,concentration,vl,one scenario,CO2 + own non-CO2,0.498,0.8,0.936,1.251,1
+MRI-ESM3-4,concentration,vl,one scenario,nearest run + difference,0.161,0.091,0.485,0.102,1
+MRI-ESM3-4,concentration,vl,all scenarios,donor mean,0.149,-0.027,,,1
+MRI-ESM3-4,concentration,vl,all scenarios,scaled temperature,0.271,-0.207,,,1
+MRI-ESM3-4,concentration,vl,all scenarios,scaled forcing,0.278,-0.207,0.522,-0.256,1
+MRI-ESM3-4,concentration,vl,all scenarios,anchored temperature,0.243,-0.172,,,1
+MRI-ESM3-4,concentration,vl,all scenarios,anchored forcing,0.221,-0.132,0.448,-0.153,1
+MRI-ESM3-4,concentration,h,one scenario,donor mean,0.207,-0.21,,,1
+MRI-ESM3-4,concentration,h,one scenario,scaled temperature,0.189,-0.173,,,1
+MRI-ESM3-4,concentration,h,one scenario,scaled forcing,0.168,-0.149,0.379,-0.167,1
+MRI-ESM3-4,concentration,h,one scenario,anchored temperature,0.294,-0.33,,,1
+MRI-ESM3-4,concentration,h,one scenario,anchored forcing,0.289,-0.323,0.527,-0.407,1
+MRI-ESM3-4,concentration,h,one scenario,CO2 + own non-CO2,0.138,-0.109,0.503,-0.169,1
+MRI-ESM3-4,concentration,h,one scenario,nearest run + difference,0.149,-0.032,0.493,-0.023,1
+MRI-ESM3-4,concentration,h,all scenarios,donor mean,0.207,-0.21,,,1
+MRI-ESM3-4,concentration,h,all scenarios,scaled temperature,0.473,-0.607,,,1
+MRI-ESM3-4,concentration,h,all scenarios,scaled forcing,0.502,-0.651,0.837,-0.919,1
+MRI-ESM3-4,concentration,h,all scenarios,anchored temperature,0.443,-0.573,,,1
+MRI-ESM3-4,concentration,h,all scenarios,anchored forcing,0.44,-0.576,0.747,-0.816,1
+MRI-ESM3-4,esm,vl,one scenario,donor mean,0.142,-0.055,,,2
+MRI-ESM3-4,esm,vl,one scenario,scaled temperature,0.115,-0.012,,,2
+MRI-ESM3-4,esm,vl,one scenario,scaled forcing,0.097,0.01,0.276,0.017,2
+MRI-ESM3-4,esm,vl,one scenario,anchored temperature,0.245,-0.206,,,2
+MRI-ESM3-4,esm,vl,one scenario,anchored forcing,0.243,-0.206,0.454,-0.28,2
+MRI-ESM3-4,esm,vl,one scenario,CO2 + own non-CO2,0.477,0.772,0.887,1.216,2
+MRI-ESM3-4,esm,vl,one scenario,nearest run + difference,0.127,0.063,0.412,0.067,2
+MRI-ESM3-4,esm,vl,all scenarios,donor mean,0.142,-0.055,,,2
+MRI-ESM3-4,esm,vl,all scenarios,scaled temperature,0.306,-0.235,,,2
+MRI-ESM3-4,esm,vl,all scenarios,scaled forcing,0.311,-0.235,0.545,-0.291,2
+MRI-ESM3-4,esm,vl,all scenarios,anchored temperature,0.275,-0.2,,,2
+MRI-ESM3-4,esm,vl,all scenarios,anchored forcing,0.251,-0.16,0.46,-0.188,2
+MRI-ESM3-4,esm,m,one scenario,donor mean,0.149,-0.081,,,1
+MRI-ESM3-4,esm,m,one scenario,scaled temperature,0.135,-0.041,,,1
+MRI-ESM3-4,esm,m,one scenario,scaled forcing,0.128,-0.032,0.355,-0.021,1
+MRI-ESM3-4,esm,m,one scenario,anchored temperature,0.215,-0.167,,,1
+MRI-ESM3-4,esm,m,one scenario,anchored forcing,0.235,-0.201,0.472,-0.254,1
+MRI-ESM3-4,esm,m,one scenario,CO2 + own non-CO2,0.132,-0.106,0.459,-0.19,1
+MRI-ESM3-4,esm,m,one scenario,nearest run + difference,0.15,0.035,0.493,0.027,1
+MRI-ESM3-4,esm,m,all scenarios,donor mean,0.149,-0.081,,,1
+MRI-ESM3-4,esm,m,all scenarios,scaled temperature,0.29,-0.296,,,1
+MRI-ESM3-4,esm,m,all scenarios,scaled forcing,0.352,-0.391,0.631,-0.545,1
+MRI-ESM3-4,esm,m,all scenarios,anchored temperature,0.288,-0.294,,,1
+MRI-ESM3-4,esm,m,all scenarios,anchored forcing,0.328,-0.362,0.598,-0.505,1
+MRI-ESM3-4,esm,h,one scenario,donor mean,0.175,-0.18,,,1
+MRI-ESM3-4,esm,h,one scenario,scaled temperature,0.156,-0.143,,,1
+MRI-ESM3-4,esm,h,one scenario,scaled forcing,0.138,-0.118,0.393,-0.201,1
+MRI-ESM3-4,esm,h,one scenario,anchored temperature,0.269,-0.299,,,1
+MRI-ESM3-4,esm,h,one scenario,anchored forcing,0.263,-0.292,0.53,-0.441,1
+MRI-ESM3-4,esm,h,one scenario,CO2 + own non-CO2,0.137,-0.078,0.493,-0.203,1
+MRI-ESM3-4,esm,h,one scenario,nearest run + difference,0.156,-0.002,0.506,-0.057,1
+MRI-ESM3-4,esm,h,all scenarios,donor mean,0.175,-0.18,,,1
+MRI-ESM3-4,esm,h,all scenarios,scaled temperature,0.452,-0.577,,,1
+MRI-ESM3-4,esm,h,all scenarios,scaled forcing,0.479,-0.62,0.837,-0.953,1
+MRI-ESM3-4,esm,h,all scenarios,anchored temperature,0.421,-0.542,,,1
+MRI-ESM3-4,esm,h,all scenarios,anchored forcing,0.417,-0.546,0.749,-0.85,1
 UKCM2-0-LL,concentration,vl,one scenario,donor mean,0.243,0.203,,,1
-UKCM2-0-LL,concentration,vl,one scenario,scaled temperature,0.142,-0.088,,,1
-UKCM2-0-LL,concentration,vl,one scenario,scaled forcing,0.13,-0.018,0.432,-0.055,1
-UKCM2-0-LL,concentration,vl,one scenario,anchored temperature,0.119,0.031,,,1
-UKCM2-0-LL,concentration,vl,one scenario,anchored forcing,0.129,0.087,0.423,0.1,1
+UKCM2-0-LL,concentration,vl,one scenario,scaled temperature,0.144,-0.089,,,1
+UKCM2-0-LL,concentration,vl,one scenario,scaled forcing,0.13,-0.022,0.425,-0.063,1
+UKCM2-0-LL,concentration,vl,one scenario,anchored temperature,0.125,0.052,,,1
+UKCM2-0-LL,concentration,vl,one scenario,anchored forcing,0.137,0.109,0.421,0.129,1
 UKCM2-0-LL,concentration,vl,one scenario,CO2 + own non-CO2,0.233,0.34,0.575,0.604,1
-UKCM2-0-LL,concentration,vl,one scenario,nearest run + difference,0.144,-0.052,0.469,-0.059,1
+UKCM2-0-LL,concentration,vl,one scenario,nearest run + difference,0.144,-0.06,0.456,-0.07,1
 UKCM2-0-LL,concentration,vl,all scenarios,donor mean,0.243,0.203,,,1
-UKCM2-0-LL,concentration,vl,all scenarios,scaled temperature,0.246,0.214,,,1
-UKCM2-0-LL,concentration,vl,all scenarios,scaled forcing,0.163,0.149,0.448,0.174,1
-UKCM2-0-LL,concentration,vl,all scenarios,anchored temperature,0.183,0.14,,,1
-UKCM2-0-LL,concentration,vl,all scenarios,anchored forcing,0.137,0.099,0.426,0.101,1
-UKCM2-0-LL,concentration,m,one scenario,donor mean,0.547,0.743,,,5
-UKCM2-0-LL,concentration,m,one scenario,scaled temperature,0.125,0.136,,,5
-UKCM2-0-LL,concentration,m,one scenario,scaled forcing,0.108,0.122,0.262,0.146,5
-UKCM2-0-LL,concentration,m,one scenario,anchored temperature,0.234,0.305,,,5
-UKCM2-0-LL,concentration,m,one scenario,anchored forcing,0.19,0.251,0.366,0.337,5
+UKCM2-0-LL,concentration,vl,all scenarios,scaled temperature,0.272,0.238,,,1
+UKCM2-0-LL,concentration,vl,all scenarios,scaled forcing,0.183,0.171,0.458,0.2,1
+UKCM2-0-LL,concentration,vl,all scenarios,anchored temperature,0.206,0.164,,,1
+UKCM2-0-LL,concentration,vl,all scenarios,anchored forcing,0.152,0.121,0.429,0.125,1
+UKCM2-0-LL,concentration,m,one scenario,donor mean,0.543,0.729,,,5
+UKCM2-0-LL,concentration,m,one scenario,scaled temperature,0.128,0.134,,,5
+UKCM2-0-LL,concentration,m,one scenario,scaled forcing,0.108,0.118,0.264,0.134,5
+UKCM2-0-LL,concentration,m,one scenario,anchored temperature,0.252,0.319,,,5
+UKCM2-0-LL,concentration,m,one scenario,anchored forcing,0.212,0.273,0.399,0.363,5
 UKCM2-0-LL,concentration,m,one scenario,CO2 + own non-CO2,0.065,-0.033,0.294,-0.114,5
-UKCM2-0-LL,concentration,m,one scenario,nearest run + difference,0.083,0.029,0.318,0.042,5
-UKCM2-0-LL,concentration,m,all scenarios,donor mean,0.547,0.743,,,5
-UKCM2-0-LL,concentration,m,all scenarios,scaled temperature,0.707,0.961,,,5
-UKCM2-0-LL,concentration,m,all scenarios,scaled forcing,0.441,0.609,0.771,0.923,5
-UKCM2-0-LL,concentration,m,all scenarios,anchored temperature,0.6,0.843,,,5
-UKCM2-0-LL,concentration,m,all scenarios,anchored forcing,0.355,0.504,0.633,0.767,5
-UKCM2-0-LL,concentration,h,one scenario,donor mean,0.478,0.645,,,4
-UKCM2-0-LL,concentration,h,one scenario,scaled temperature,0.105,0.11,,,4
-UKCM2-0-LL,concentration,h,one scenario,scaled forcing,0.09,0.081,0.243,0.088,4
-UKCM2-0-LL,concentration,h,one scenario,anchored temperature,0.166,0.199,,,4
-UKCM2-0-LL,concentration,h,one scenario,anchored forcing,0.136,0.16,0.291,0.205,4
+UKCM2-0-LL,concentration,m,one scenario,nearest run + difference,0.083,0.026,0.324,0.037,5
+UKCM2-0-LL,concentration,m,all scenarios,donor mean,0.543,0.729,,,5
+UKCM2-0-LL,concentration,m,all scenarios,scaled temperature,0.731,0.98,,,5
+UKCM2-0-LL,concentration,m,all scenarios,scaled forcing,0.475,0.646,0.827,0.972,5
+UKCM2-0-LL,concentration,m,all scenarios,anchored temperature,0.63,0.87,,,5
+UKCM2-0-LL,concentration,m,all scenarios,anchored forcing,0.396,0.55,0.7,0.83,5
+UKCM2-0-LL,concentration,h,one scenario,donor mean,0.49,0.662,,,4
+UKCM2-0-LL,concentration,h,one scenario,scaled temperature,0.112,0.115,,,4
+UKCM2-0-LL,concentration,h,one scenario,scaled forcing,0.09,0.08,0.241,0.081,4
+UKCM2-0-LL,concentration,h,one scenario,anchored temperature,0.188,0.227,,,4
+UKCM2-0-LL,concentration,h,one scenario,anchored forcing,0.155,0.186,0.313,0.237,4
 UKCM2-0-LL,concentration,h,one scenario,CO2 + own non-CO2,0.07,-0.02,0.334,-0.054,4
-UKCM2-0-LL,concentration,h,one scenario,nearest run + difference,0.082,-0.027,0.318,-0.04,4
-UKCM2-0-LL,concentration,h,all scenarios,donor mean,0.478,0.645,,,4
-UKCM2-0-LL,concentration,h,all scenarios,scaled temperature,0.492,0.674,,,4
-UKCM2-0-LL,concentration,h,all scenarios,scaled forcing,0.287,0.394,0.519,0.594,4
-UKCM2-0-LL,concentration,h,all scenarios,anchored temperature,0.426,0.6,,,4
-UKCM2-0-LL,concentration,h,all scenarios,anchored forcing,0.248,0.345,0.459,0.521,4
-UKCM2a-0-HH,concentration,vl,one scenario,donor mean,0.307,-0.357,,,2
-UKCM2a-0-HH,concentration,vl,one scenario,scaled temperature,0.182,-0.235,,,2
-UKCM2a-0-HH,concentration,vl,one scenario,scaled forcing,0.146,-0.17,0.323,-0.231,2
-UKCM2a-0-HH,concentration,vl,one scenario,anchored temperature,0.129,-0.154,,,2
-UKCM2a-0-HH,concentration,vl,one scenario,anchored forcing,0.1,-0.101,0.281,-0.136,2
+UKCM2-0-LL,concentration,h,one scenario,nearest run + difference,0.083,-0.025,0.324,-0.036,4
+UKCM2-0-LL,concentration,h,all scenarios,donor mean,0.49,0.662,,,4
+UKCM2-0-LL,concentration,h,all scenarios,scaled temperature,0.547,0.748,,,4
+UKCM2-0-LL,concentration,h,all scenarios,scaled forcing,0.337,0.461,0.597,0.697,4
+UKCM2-0-LL,concentration,h,all scenarios,anchored temperature,0.481,0.674,,,4
+UKCM2-0-LL,concentration,h,all scenarios,anchored forcing,0.297,0.411,0.533,0.622,4
+UKCM2a-0-HH,concentration,vl,one scenario,donor mean,0.294,-0.346,,,2
+UKCM2a-0-HH,concentration,vl,one scenario,scaled temperature,0.177,-0.233,,,2
+UKCM2a-0-HH,concentration,vl,one scenario,scaled forcing,0.142,-0.171,0.315,-0.235,2
+UKCM2a-0-HH,concentration,vl,one scenario,anchored temperature,0.11,-0.124,,,2
+UKCM2a-0-HH,concentration,vl,one scenario,anchored forcing,0.082,-0.07,0.263,-0.098,2
 UKCM2a-0-HH,concentration,vl,one scenario,CO2 + own non-CO2,0.285,0.461,0.575,0.799,2
-UKCM2a-0-HH,concentration,vl,one scenario,nearest run + difference,0.142,-0.181,0.367,-0.255,2
-UKCM2a-0-HH,concentration,vl,all scenarios,donor mean,0.307,-0.357,,,2
-UKCM2a-0-HH,concentration,vl,all scenarios,scaled temperature,0.106,-0.066,,,2
-UKCM2a-0-HH,concentration,vl,all scenarios,scaled forcing,0.091,-0.084,0.279,-0.12,2
-UKCM2a-0-HH,concentration,vl,all scenarios,anchored temperature,0.107,-0.057,,,2
-UKCM2a-0-HH,concentration,vl,all scenarios,anchored forcing,0.087,-0.075,0.276,-0.107,2
-UKCM2a-0-HH,concentration,h,one scenario,donor mean,0.261,-0.299,,,2
-UKCM2a-0-HH,concentration,h,one scenario,scaled temperature,0.177,0.234,,,2
-UKCM2a-0-HH,concentration,h,one scenario,scaled forcing,0.129,0.175,0.32,0.269,2
-UKCM2a-0-HH,concentration,h,one scenario,anchored temperature,0.182,0.241,,,2
-UKCM2a-0-HH,concentration,h,one scenario,anchored forcing,0.126,0.171,0.317,0.263,2
+UKCM2a-0-HH,concentration,vl,one scenario,nearest run + difference,0.144,-0.186,0.371,-0.26,2
+UKCM2a-0-HH,concentration,vl,all scenarios,donor mean,0.294,-0.346,,,2
+UKCM2a-0-HH,concentration,vl,all scenarios,scaled temperature,0.112,-0.032,,,2
+UKCM2a-0-HH,concentration,vl,all scenarios,scaled forcing,0.08,-0.055,0.267,-0.088,2
+UKCM2a-0-HH,concentration,vl,all scenarios,anchored temperature,0.115,-0.026,,,2
+UKCM2a-0-HH,concentration,vl,all scenarios,anchored forcing,0.079,-0.047,0.266,-0.076,2
+UKCM2a-0-HH,concentration,h,one scenario,donor mean,0.237,-0.263,,,2
+UKCM2a-0-HH,concentration,h,one scenario,scaled temperature,0.196,0.266,,,2
+UKCM2a-0-HH,concentration,h,one scenario,scaled forcing,0.142,0.195,0.329,0.291,2
+UKCM2a-0-HH,concentration,h,one scenario,anchored temperature,0.221,0.295,,,2
+UKCM2a-0-HH,concentration,h,one scenario,anchored forcing,0.159,0.217,0.349,0.322,2
 UKCM2a-0-HH,concentration,h,one scenario,CO2 + own non-CO2,0.295,-0.473,0.575,-0.799,2
-UKCM2a-0-HH,concentration,h,one scenario,nearest run + difference,0.192,0.277,0.428,0.414,2
-UKCM2a-0-HH,concentration,h,all scenarios,donor mean,0.261,-0.299,,,2
-UKCM2a-0-HH,concentration,h,all scenarios,scaled temperature,0.251,0.356,,,2
-UKCM2a-0-HH,concentration,h,all scenarios,scaled forcing,0.133,0.187,0.325,0.288,2
-UKCM2a-0-HH,concentration,h,all scenarios,anchored temperature,0.259,0.365,,,2
-UKCM2a-0-HH,concentration,h,all scenarios,anchored forcing,0.14,0.197,0.333,0.301,2
-UKESM1-3-LL,concentration,vl,one scenario,donor mean,0.339,-0.486,,,1
-UKESM1-3-LL,concentration,vl,one scenario,scaled temperature,0.216,-0.307,,,1
-UKESM1-3-LL,concentration,vl,one scenario,scaled forcing,0.147,-0.201,0.339,-0.298,1
-UKESM1-3-LL,concentration,vl,one scenario,anchored temperature,0.47,-0.659,,,1
-UKESM1-3-LL,concentration,vl,one scenario,anchored forcing,0.307,-0.463,0.503,-0.602,1
+UKCM2a-0-HH,concentration,h,one scenario,nearest run + difference,0.199,0.291,0.438,0.433,2
+UKCM2a-0-HH,concentration,h,all scenarios,donor mean,0.237,-0.263,,,2
+UKCM2a-0-HH,concentration,h,all scenarios,scaled temperature,0.317,0.447,,,2
+UKCM2a-0-HH,concentration,h,all scenarios,scaled forcing,0.188,0.267,0.387,0.399,2
+UKCM2a-0-HH,concentration,h,all scenarios,anchored temperature,0.323,0.453,,,2
+UKCM2a-0-HH,concentration,h,all scenarios,anchored forcing,0.195,0.276,0.395,0.411,2
+UKESM1-3-LL,concentration,vl,one scenario,donor mean,0.325,-0.473,,,1
+UKESM1-3-LL,concentration,vl,one scenario,scaled temperature,0.205,-0.304,,,1
+UKESM1-3-LL,concentration,vl,one scenario,scaled forcing,0.145,-0.201,0.339,-0.302,1
+UKESM1-3-LL,concentration,vl,one scenario,anchored temperature,0.434,-0.619,,,1
+UKESM1-3-LL,concentration,vl,one scenario,anchored forcing,0.275,-0.421,0.468,-0.557,1
 UKESM1-3-LL,concentration,vl,one scenario,CO2 + own non-CO2,0.258,0.371,0.459,0.544,1
-UKESM1-3-LL,concentration,vl,one scenario,nearest run + difference,0.159,-0.218,0.33,-0.268,1
-UKESM1-3-LL,concentration,vl,all scenarios,donor mean,0.339,-0.486,,,1
-UKESM1-3-LL,concentration,vl,all scenarios,scaled temperature,0.746,-0.89,,,1
-UKESM1-3-LL,concentration,vl,all scenarios,scaled forcing,0.47,-0.602,0.68,-0.718,1
-UKESM1-3-LL,concentration,vl,all scenarios,anchored temperature,0.569,-0.706,,,1
-UKESM1-3-LL,concentration,vl,all scenarios,anchored forcing,0.298,-0.396,0.473,-0.478,1
-UKESM1-3-LL,concentration,h,one scenario,donor mean,0.522,-0.831,,,1
-UKESM1-3-LL,concentration,h,one scenario,scaled temperature,0.326,-0.534,,,1
-UKESM1-3-LL,concentration,h,one scenario,scaled forcing,0.29,-0.469,0.453,-0.608,1
-UKESM1-3-LL,concentration,h,one scenario,anchored temperature,0.553,-0.828,,,1
-UKESM1-3-LL,concentration,h,one scenario,anchored forcing,0.417,-0.64,0.608,-0.807,1
+UKESM1-3-LL,concentration,vl,one scenario,nearest run + difference,0.164,-0.225,0.348,-0.272,1
+UKESM1-3-LL,concentration,vl,all scenarios,donor mean,0.325,-0.473,,,1
+UKESM1-3-LL,concentration,vl,all scenarios,scaled temperature,0.705,-0.85,,,1
+UKESM1-3-LL,concentration,vl,all scenarios,scaled forcing,0.434,-0.566,0.637,-0.682,1
+UKESM1-3-LL,concentration,vl,all scenarios,anchored temperature,0.534,-0.672,,,1
+UKESM1-3-LL,concentration,vl,all scenarios,anchored forcing,0.268,-0.365,0.443,-0.449,1
+UKESM1-3-LL,concentration,h,one scenario,donor mean,0.49,-0.784,,,1
+UKESM1-3-LL,concentration,h,one scenario,scaled temperature,0.304,-0.501,,,1
+UKESM1-3-LL,concentration,h,one scenario,scaled forcing,0.276,-0.446,0.438,-0.585,1
+UKESM1-3-LL,concentration,h,one scenario,anchored temperature,0.506,-0.764,,,1
+UKESM1-3-LL,concentration,h,one scenario,anchored forcing,0.375,-0.583,0.558,-0.744,1
 UKESM1-3-LL,concentration,h,one scenario,CO2 + own non-CO2,0.191,-0.291,0.341,-0.356,1
-UKESM1-3-LL,concentration,h,one scenario,nearest run + difference,0.238,-0.358,0.374,-0.417,1
-UKESM1-3-LL,concentration,h,all scenarios,donor mean,0.522,-0.831,,,1
-UKESM1-3-LL,concentration,h,all scenarios,scaled temperature,1.194,-1.731,,,1
-UKESM1-3-LL,concentration,h,all scenarios,scaled forcing,0.82,-1.219,1.159,-1.567,1
-UKESM1-3-LL,concentration,h,all scenarios,anchored temperature,1.028,-1.547,,,1
-UKESM1-3-LL,concentration,h,all scenarios,anchored forcing,0.652,-1.012,0.943,-1.327,1
-UKESM1-3-LL,esm,vl,one scenario,donor mean,0.363,-0.525,,,8
-UKESM1-3-LL,esm,vl,one scenario,scaled temperature,0.239,-0.345,,,8
-UKESM1-3-LL,esm,vl,one scenario,scaled forcing,0.155,-0.239,0.307,-0.431,8
-UKESM1-3-LL,esm,vl,one scenario,anchored temperature,0.494,-0.698,,,8
-UKESM1-3-LL,esm,vl,one scenario,anchored forcing,0.329,-0.501,0.524,-0.735,8
+UKESM1-3-LL,concentration,h,one scenario,nearest run + difference,0.231,-0.344,0.374,-0.397,1
+UKESM1-3-LL,concentration,h,all scenarios,donor mean,0.49,-0.784,,,1
+UKESM1-3-LL,concentration,h,all scenarios,scaled temperature,1.12,-1.629,,,1
+UKESM1-3-LL,concentration,h,all scenarios,scaled forcing,0.751,-1.124,1.068,-1.451,1
+UKESM1-3-LL,concentration,h,all scenarios,anchored temperature,0.959,-1.451,,,1
+UKESM1-3-LL,concentration,h,all scenarios,anchored forcing,0.589,-0.923,0.86,-1.218,1
+UKESM1-3-LL,esm,vl,one scenario,donor mean,0.347,-0.511,,,8
+UKESM1-3-LL,esm,vl,one scenario,scaled temperature,0.226,-0.343,,,8
+UKESM1-3-LL,esm,vl,one scenario,scaled forcing,0.151,-0.24,0.304,-0.435,8
+UKESM1-3-LL,esm,vl,one scenario,anchored temperature,0.457,-0.657,,,8
+UKESM1-3-LL,esm,vl,one scenario,anchored forcing,0.295,-0.46,0.482,-0.69,8
 UKESM1-3-LL,esm,vl,one scenario,CO2 + own non-CO2,0.205,0.333,0.308,0.411,8
-UKESM1-3-LL,esm,vl,one scenario,nearest run + difference,0.165,-0.256,0.309,-0.401,8
-UKESM1-3-LL,esm,vl,all scenarios,donor mean,0.363,-0.525,,,8
-UKESM1-3-LL,esm,vl,all scenarios,scaled temperature,0.767,-0.928,,,8
-UKESM1-3-LL,esm,vl,all scenarios,scaled forcing,0.491,-0.641,0.71,-0.851,8
-UKESM1-3-LL,esm,vl,all scenarios,anchored temperature,0.59,-0.744,,,8
-UKESM1-3-LL,esm,vl,all scenarios,anchored forcing,0.316,-0.434,0.482,-0.611,8
-UKESM1-3-LL,esm,m,one scenario,donor mean,0.259,-0.39,,,7
-UKESM1-3-LL,esm,m,one scenario,scaled temperature,0.169,0.047,,,7
-UKESM1-3-LL,esm,m,one scenario,scaled forcing,0.142,0.122,0.195,0.099,7
-UKESM1-3-LL,esm,m,one scenario,anchored temperature,0.212,-0.282,,,7
-UKESM1-3-LL,esm,m,one scenario,anchored forcing,0.106,-0.134,0.189,-0.198,7
+UKESM1-3-LL,esm,vl,one scenario,nearest run + difference,0.169,-0.264,0.325,-0.405,8
+UKESM1-3-LL,esm,vl,all scenarios,donor mean,0.347,-0.511,,,8
+UKESM1-3-LL,esm,vl,all scenarios,scaled temperature,0.726,-0.888,,,8
+UKESM1-3-LL,esm,vl,all scenarios,scaled forcing,0.454,-0.604,0.664,-0.815,8
+UKESM1-3-LL,esm,vl,all scenarios,anchored temperature,0.554,-0.71,,,8
+UKESM1-3-LL,esm,vl,all scenarios,anchored forcing,0.284,-0.403,0.445,-0.582,8
+UKESM1-3-LL,esm,m,one scenario,donor mean,0.233,-0.358,,,7
+UKESM1-3-LL,esm,m,one scenario,scaled temperature,0.168,0.052,,,7
+UKESM1-3-LL,esm,m,one scenario,scaled forcing,0.144,0.122,0.202,0.089,7
+UKESM1-3-LL,esm,m,one scenario,anchored temperature,0.169,-0.235,,,7
+UKESM1-3-LL,esm,m,one scenario,anchored forcing,0.068,-0.083,0.152,-0.148,7
 UKESM1-3-LL,esm,m,one scenario,CO2 + own non-CO2,0.096,0.136,0.233,0.127,7
-UKESM1-3-LL,esm,m,one scenario,nearest run + difference,0.23,0.341,0.363,0.39,7
-UKESM1-3-LL,esm,m,all scenarios,donor mean,0.259,-0.39,,,7
-UKESM1-3-LL,esm,m,all scenarios,scaled temperature,0.794,-1.082,,,7
-UKESM1-3-LL,esm,m,all scenarios,scaled forcing,0.44,-0.609,0.636,-0.812,7
-UKESM1-3-LL,esm,m,all scenarios,anchored temperature,0.656,-0.931,,,7
-UKESM1-3-LL,esm,m,all scenarios,anchored forcing,0.32,-0.464,0.48,-0.644,7
-UKESM1-3-LL,esm,h,one scenario,donor mean,0.494,-0.764,,,8
-UKESM1-3-LL,esm,h,one scenario,scaled temperature,0.29,-0.467,,,8
-UKESM1-3-LL,esm,h,one scenario,scaled forcing,0.254,-0.402,0.401,-0.598,8
-UKESM1-3-LL,esm,h,one scenario,anchored temperature,0.53,-0.761,,,8
-UKESM1-3-LL,esm,h,one scenario,anchored forcing,0.391,-0.573,0.574,-0.797,8
+UKESM1-3-LL,esm,m,one scenario,nearest run + difference,0.223,0.326,0.364,0.371,7
+UKESM1-3-LL,esm,m,all scenarios,donor mean,0.233,-0.358,,,7
+UKESM1-3-LL,esm,m,all scenarios,scaled temperature,0.729,-1.003,,,7
+UKESM1-3-LL,esm,m,all scenarios,scaled forcing,0.38,-0.535,0.558,-0.729,7
+UKESM1-3-LL,esm,m,all scenarios,anchored temperature,0.592,-0.853,,,7
+UKESM1-3-LL,esm,m,all scenarios,anchored forcing,0.259,-0.386,0.402,-0.555,7
+UKESM1-3-LL,esm,h,one scenario,donor mean,0.462,-0.717,,,8
+UKESM1-3-LL,esm,h,one scenario,scaled temperature,0.266,-0.434,,,8
+UKESM1-3-LL,esm,h,one scenario,scaled forcing,0.238,-0.379,0.384,-0.576,8
+UKESM1-3-LL,esm,h,one scenario,anchored temperature,0.481,-0.697,,,8
+UKESM1-3-LL,esm,h,one scenario,anchored forcing,0.346,-0.517,0.52,-0.735,8
 UKESM1-3-LL,esm,h,one scenario,CO2 + own non-CO2,0.154,-0.224,0.264,-0.346,8
-UKESM1-3-LL,esm,h,one scenario,nearest run + difference,0.199,-0.291,0.311,-0.407,8
-UKESM1-3-LL,esm,h,all scenarios,donor mean,0.494,-0.764,,,8
-UKESM1-3-LL,esm,h,all scenarios,scaled temperature,1.175,-1.664,,,8
-UKESM1-3-LL,esm,h,all scenarios,scaled forcing,0.799,-1.152,1.139,-1.558,8
-UKESM1-3-LL,esm,h,all scenarios,anchored temperature,1.007,-1.481,,,8
-UKESM1-3-LL,esm,h,all scenarios,anchored forcing,0.628,-0.945,0.917,-1.318,8
+UKESM1-3-LL,esm,h,one scenario,nearest run + difference,0.193,-0.277,0.311,-0.388,8
+UKESM1-3-LL,esm,h,all scenarios,donor mean,0.462,-0.717,,,8
+UKESM1-3-LL,esm,h,all scenarios,scaled temperature,1.1,-1.562,,,8
+UKESM1-3-LL,esm,h,all scenarios,scaled forcing,0.729,-1.057,1.046,-1.442,8
+UKESM1-3-LL,esm,h,all scenarios,anchored temperature,0.937,-1.384,,,8
+UKESM1-3-LL,esm,h,all scenarios,anchored forcing,0.563,-0.856,0.831,-1.208,8
