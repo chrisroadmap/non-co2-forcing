@@ -1,0 +1,7 @@
+scenario,quantity,n_models,n_total,mean,median,min,max
+scen7-vl,peak_F,8,8,2039.25,2039.0,2035.0,2044.0
+scen7-vl,peak_N,8,8,2032.25,2033.5,2024.0,2037.0
+scen7-vl,peak_T,8,8,2047.12,2046.0,2039.0,2056.0
+scen7-vl,lag_N_minus_F,8,8,-7.0,-6.5,-13.0,-4.0
+scen7-vl,lag_T_minus_F,8,8,7.88,6.0,2.0,16.0
+scen7-vl,lag_T_minus_N,8,8,14.88,13.5,9.0,23.0

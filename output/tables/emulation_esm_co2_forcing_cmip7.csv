@@ -1,0 +1,13 @@
+model,scenario,method,rmse,abs_bias_2081_2100
+CanESM5-1,scen7-vl,used,0.156,0.279
+CanESM5-1,scen7-vl,prescribed concentration,0.086,0.081
+CanESM5-1,scen7-m,used,0.024,0.036
+CanESM5-1,scen7-m,prescribed concentration,0.224,0.36
+CanESM5-1,scen7-h,used,0.024,0.036
+CanESM5-1,scen7-h,prescribed concentration,0.213,0.324
+UKESM1-3-LL,scen7-vl,used,0.049,0.065
+UKESM1-3-LL,scen7-vl,prescribed concentration,0.193,0.246
+UKESM1-3-LL,scen7-m,used,0.038,0.062
+UKESM1-3-LL,scen7-m,prescribed concentration,0.146,0.181
+UKESM1-3-LL,scen7-h,used,0.038,0.062
+UKESM1-3-LL,scen7-h,prescribed concentration,0.182,0.243

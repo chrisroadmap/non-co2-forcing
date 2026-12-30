@@ -1,0 +1,188 @@
+model,experiment,member,status,detail
+CNRM-ESM2-1,ssp434,r1i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp434,r2i1p1f2,skipped,not all four variables on Pangeo
+CNRM-ESM2-1,ssp434,r3i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp434,r4i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp434,r5i1p1f2,ok,2015-2100
+CanESM5,ssp434,r1i1p1f1,ok,2015-2100
+CanESM5,ssp434,r2i1p1f1,ok,2015-2100
+CanESM5,ssp434,r3i1p1f1,ok,2015-2100
+CanESM5,ssp434,r4i1p1f1,ok,2015-2100
+CanESM5,ssp434,r5i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r101i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp434,r102i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r103i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r104i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r105i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r106i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r107i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r108i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r109i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r110i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r111i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r112i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r113i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r114i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r115i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp434,r116i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp434,r117i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp434,r118i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp434,r119i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r120i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r121i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r122i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r123i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r124i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r125i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r126i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r127i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r128i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r129i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r130i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r131i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r132i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r133i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r134i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r135i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r136i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r137i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r138i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r139i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r140i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r141i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r142i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r143i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r144i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r145i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r146i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r147i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r148i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r149i1p1f1,ok,2015-2100
+EC-Earth3,ssp434,r150i1p1f1,ok,2015-2100
+FGOALS-g3,ssp434,r1i1p1f1,ok,2015-2100
+GISS-E2-1-G,ssp434,r1i1p1f2,ok,2015-2100
+GISS-E2-1-G,ssp434,r1i1p3f1,ok,2015-2100
+GISS-E2-1-G,ssp434,r2i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp434,r3i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp434,r4i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp434,r5i1p1f2,skipped,not all four variables on Pangeo
+IPSL-CM6A-LR,ssp434,r1i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp434,r1i1p1f2,skipped,no historical run for this member in the HBF data
+MIROC6,ssp434,r1i1p1f1,ok,2015-2100
+MRI-ESM2-0,ssp434,r1i1p1f1,ok,2015-2100
+UKESM1-0-LL,ssp434,r1i1p1f2,ok,2015-2100
+UKESM1-0-LL,ssp434,r2i1p1f2,ok,2015-2100
+UKESM1-0-LL,ssp434,r3i1p1f2,ok,2015-2100
+UKESM1-0-LL,ssp434,r4i1p1f2,ok,2015-2100
+UKESM1-0-LL,ssp434,r8i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp460,r1i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp460,r2i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp460,r3i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp460,r4i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp460,r5i1p1f2,ok,2015-2100
+CanESM5,ssp460,r1i1p1f1,ok,2015-2100
+CanESM5,ssp460,r2i1p1f1,ok,2015-2100
+CanESM5,ssp460,r3i1p1f1,ok,2015-2100
+CanESM5,ssp460,r4i1p1f1,ok,2015-2100
+CanESM5,ssp460,r5i1p1f1,ok,2015-2100
+FGOALS-g3,ssp460,r1i1p1f1,ok,2015-2100
+GISS-E2-1-G,ssp460,r1i1p1f2,ok,2015-2100
+GISS-E2-1-G,ssp460,r1i1p3f1,ok,2015-2100
+GISS-E2-1-G,ssp460,r2i1p1f2,ok,2015-2100
+GISS-E2-1-G,ssp460,r3i1p1f2,ok,2015-2100
+GISS-E2-1-G,ssp460,r4i1p1f2,ok,2015-2100
+GISS-E2-1-G,ssp460,r5i1p1f2,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r14i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r1i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r1i1p1f2,skipped,no historical run for this member in the HBF data
+IPSL-CM6A-LR,ssp460,r2i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r3i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r4i1p1f1,ok,2015-2100
+IPSL-CM6A-LR,ssp460,r6i1p1f1,ok,2015-2100
+MIROC6,ssp460,r1i1p1f1,ok,2015-2100
+MRI-ESM2-0,ssp460,r1i1p1f1,ok,2015-2100
+CESM2-WACCM,ssp534-over,r1i1p1f1,ok,2040-2100
+CESM2-WACCM,ssp534-over,r2i1p1f1,ok,2040-2100
+CESM2-WACCM,ssp534-over,r5i1p1f1,skipped,no historical run for this member in the HBF data
+CMCC-ESM2,ssp534-over,r1i1p1f1,skipped,not all four variables on Pangeo
+CNRM-ESM2-1,ssp534-over,r1i1p1f2,skipped,not all four variables on Pangeo
+CNRM-ESM2-1,ssp534-over,r2i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp534-over,r3i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp534-over,r4i1p1f2,ok,2015-2100
+CNRM-ESM2-1,ssp534-over,r5i1p1f2,ok,2015-2100
+CanESM5,ssp534-over,r1i1p1f1,ok,2040-2300
+CanESM5,ssp534-over,r2i1p1f1,ok,2040-2100
+CanESM5,ssp534-over,r3i1p1f1,ok,2040-2100
+CanESM5,ssp534-over,r4i1p1f1,ok,2040-2100
+CanESM5,ssp534-over,r5i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r101i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r102i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r103i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r104i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp534-over,r105i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r106i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r107i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r108i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r109i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r110i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r111i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r112i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r113i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r114i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r115i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp534-over,r116i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp534-over,r117i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp534-over,r118i1p1f1,skipped,not all four variables on Pangeo
+EC-Earth3,ssp534-over,r119i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r120i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r121i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r122i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r123i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r124i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r125i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r126i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r127i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r128i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r129i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r130i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r131i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r132i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r133i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r134i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r135i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r136i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r137i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r138i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r139i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r140i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r141i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r142i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r143i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r144i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r145i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r146i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r147i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r148i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r149i1p1f1,ok,2040-2100
+EC-Earth3,ssp534-over,r150i1p1f1,ok,2040-2100
+FGOALS-g3,ssp534-over,r1i1p1f1,ok,2015-2100
+GISS-E2-1-G,ssp534-over,r1i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r1i1p3f1,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r1i1p5f1,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r2i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r2i1p3f1,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r3i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r3i1p3f1,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r4i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r4i1p3f1,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r5i1p1f2,skipped,not all four variables on Pangeo
+GISS-E2-1-G,ssp534-over,r5i1p3f1,skipped,not all four variables on Pangeo
+IPSL-CM6A-LR,ssp534-over,r1i1p1f1,ok,2040-2300
+MIROC-ES2L,ssp534-over,r1i1p1f2,skipped,not all four variables on Pangeo
+MIROC6,ssp534-over,r1i1p1f1,skipped,not all four variables on Pangeo
+MRI-ESM2-0,ssp534-over,r1i1p1f1,skipped,not all four variables on Pangeo
+UKESM1-0-LL,ssp534-over,r1i1p1f2,ok,2040-2100
+UKESM1-0-LL,ssp534-over,r2i1p1f2,ok,2040-2100
+UKESM1-0-LL,ssp534-over,r3i1p1f2,ok,2040-2100
+UKESM1-0-LL,ssp534-over,r4i1p1f2,ok,2040-2100
+UKESM1-0-LL,ssp534-over,r8i1p1f2,skipped,not all four variables on Pangeo

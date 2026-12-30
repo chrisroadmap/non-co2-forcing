@@ -1,0 +1,7 @@
+period,variable,CMIP6_mean,CMIP6_std,CMIP6_n,CMIP7_mean,CMIP7_std,CMIP7_n,CMIP7-CMIP6
+1995-2014,forcing_co2,1.046,0.243,45.0,0.92,0.197,9,-0.127
+1995-2014,forcing_nonco2,-0.046,0.243,45.0,0.08,0.197,9,0.127
+2005-14,forcing_co2,1.022,0.206,45.0,0.914,0.187,9,-0.108
+2005-14,forcing_nonco2,-0.022,0.206,45.0,0.086,0.187,9,0.108
+2012-21,forcing_co2,,,,0.83,0.115,9,
+2012-21,forcing_nonco2,,,,0.17,0.115,9,

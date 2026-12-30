@@ -1,0 +1,10 @@
+era,variable,scenario,n_models,mean,min,max
+CMIP6,total,ssp119,14,3.071,1.866,3.93
+CMIP6,co2,ssp119,14,2.534,1.831,3.037
+CMIP6,nonco2,ssp119,14,0.661,0.198,1.441
+CMIP6,total,ssp126,35,3.425,2.213,5.628
+CMIP6,co2,ssp126,35,3.003,2.144,3.929
+CMIP6,nonco2,ssp126,35,0.621,-0.111,2.387
+CMIP7,total,scen7-vl,8,3.031,2.699,3.359
+CMIP7,co2,scen7-vl,8,2.411,2.215,2.631
+CMIP7,nonco2,scen7-vl,8,0.667,0.133,0.995
